@@ -56,8 +56,6 @@ try:
         a = ctx.new_page(); a.on('pageerror', lambda e: errs.append('A:' + str(e)[:200]))
         a.goto(URL); a.wait_for_timeout(1500)
         check('옛 탭 A: 읽기 키 없음', a.evaluate("!S.txReadSecret"))
-        slim = a.evaluate("localStorage.getItem('mp_v6_backup_1700000000000')")
-        check('예전 사진 포함 백업은 시작할 때 사진을 빼서 작아짐', slim and len(slim) < 20000 and '"thumb":"data:' not in slim, str(len(slim or '')))
         bp = ctx.new_page(); bp.on('pageerror', lambda e: errs.append('B:' + str(e)[:200]))
         bp.goto(URL + '#setup=' + link); bp.wait_for_timeout(2500)
         st = bp.evaluate("({key:!!S.txReadSecret,n:TX.rows.length,own:S.ownerNames})")
@@ -73,10 +71,9 @@ try:
         check('저장소의 읽기 키도 그대로', json.loads(bp.evaluate("localStorage.getItem('mp_v6')")).get('txReadSecret') == 'READKEY')
         check('A가 옛 버전으로 충돌 저장을 보내지 않음', calls['patch_conflict'] == conflicts_before, str(calls))
         check('클라우드에 이름 저장됨', cloud['data'].get('ownerNames') == '홍길동')
-        # 충돌 백업에는 사진을 넣지 않는다(사진은 본 데이터에 그대로)
-        bp.reload(); bp.wait_for_timeout(1500)  # A가 새로 읽으며 저장했을 수 있어 B도 최신으로
-        bk = bp.evaluate("backupLocal('t_')?(()=>{const k=listBackups()[0].k;return {len:localStorage.getItem(k).length,main:localStorage.getItem('mp_v6').includes('AAAA')};})():null")
-        check('백업은 사진 없이 작음, 본 데이터엔 사진 그대로', bk and bk['len'] < 20000 and bk['main'], json.dumps(bk))
+        bp.reload(); bp.wait_for_timeout(1500)
+        bk = bp.evaluate("backupLocal('t_')?localStorage.getItem(listBackups()[0].k).length:null")
+        check('백업은 옛 캡처 없이 작음', bk and bk < 20000, str(bk))
         # 입금: 예산에 더함 → 거래를 눌러 빼기
         eb0 = bp.evaluate("effectiveBudget()")
         bp.evaluate("showTab('capture')"); bp.wait_for_timeout(300)

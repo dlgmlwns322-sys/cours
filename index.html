@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><!-- rebuild trigger -->
+<html lang="ko">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
@@ -9,7 +9,6 @@
 <title>머니페이스</title>
 <link rel="manifest" href="/money-pace/manifest.json"/>
 <script>
-// Service Worker 등록 (공유 받기 기능용)
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('/money-pace/sw.js',{scope:'/money-pace/'}).catch(e=>console.log('SW 등록 실패',e));
 }
@@ -18,7 +17,6 @@ if('serviceWorker' in navigator){
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 :root{
-  /* 인디고 리디자인 시스템 — 전체 화면 공통 토큰 (2026-07-08 전체 탭 적용) */
   --bg:#F5F6FC;--white:#FFFFFF;--border:#EEEFF6;
   --text:#16162E;--text2:#6B6D8C;--text3:#A6A8C6;
   --blue:#4F46E5;--blue-light:#ECEBFD;
@@ -38,49 +36,13 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .safe{height:44px;}
 .header{background:var(--white);padding:16px 20px 10px;display:flex;justify-content:flex-end;align-items:center;position:relative;min-height:20px;}
 .header-title{font-size:16px;font-weight:800;letter-spacing:-0.5px;position:absolute;left:50%;transform:translateX(-50%);}
-.tabs{display:flex;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;}
 .tab{flex:1;padding:10px 0;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s;margin-bottom:-1px;}
 .tab.active{color:var(--blue);border-bottom-color:var(--blue);}
 .sec{padding:14px 16px 0;}
 .card{background:var(--white);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--shadow);}
 .card-title{font-size:12px;font-weight:700;color:var(--text3);margin-bottom:12px;letter-spacing:0.3px;}
 .hero{background:var(--blue);border-radius:var(--r);padding:22px 18px;margin-bottom:12px;box-shadow:0 8px 24px rgba(2,74,216,0.2);color:#fff;}
-.hero-lbl{font-size:11px;font-weight:600;opacity:0.8;margin-bottom:4px;}
-.hero-amt{font-size:34px;font-weight:900;letter-spacing:-1.5px;margin-bottom:16px;}
-.acc-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;}
-.acc-row+.acc-row{border-top:1px solid rgba(255,255,255,0.15);}
-.acc-dot{width:7px;height:7px;border-radius:50%;margin-right:8px;flex-shrink:0;}
-.acc-name{font-size:12px;opacity:0.85;flex:1;}
-.acc-val{font-size:13px;font-weight:700;}
-.brow{display:flex;align-items:center;gap:16px;}
-.ring-w{position:relative;width:78px;height:78px;flex-shrink:0;}
-.ring-w svg{transform:rotate(-90deg);}
-.ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.ring-pct{font-size:15px;font-weight:900;}
-.ring-sub{font-size:9px;color:var(--text3);font-weight:600;}
-.binfo{flex:1;}
-.bitem{display:flex;justify-content:space-between;align-items:center;padding:2px 0;}
-.blbl{font-size:12px;color:var(--text2);}
-.bval{font-size:13px;font-weight:700;}
-.daily-big{font-size:26px;font-weight:900;letter-spacing:-1px;color:var(--blue);}
-.daily-sub{font-size:11px;color:var(--text2);margin-top:3px;}
-.pace-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:30px;font-size:13px;font-weight:700;margin-bottom:10px;}
-.pbars{display:flex;gap:3px;margin-bottom:8px;}
-.pbar{flex:1;height:5px;border-radius:3px;background:var(--border);transition:background 0.3s;}
-.pcmt{background:var(--bg);border-radius:var(--r-xs);padding:9px 11px;font-size:12px;color:var(--text2);line-height:1.6;}
-.pdtl{margin-top:8px;font-size:11px;color:var(--text3);}
-.baseline-box{margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:var(--r-xs);font-size:12px;color:var(--text2);line-height:1.6;}
-.baseline-box b{color:var(--text);}
-.upload-area{border:2px dashed #D6D8EC;border-radius:18px;padding:26px 16px;text-align:center;cursor:pointer;position:relative;background:#F8F9FE;}
-.upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
-.upload-icon{width:52px;height:52px;border-radius:16px;background:var(--blue-light);color:var(--ind);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;}
-.upload-txt{font-size:13px;font-weight:700;margin-bottom:2px;}
-.upload-sub{font-size:11px;color:var(--text3);}
-.loading-row{display:flex;align-items:center;gap:10px;padding:14px 0;color:var(--text2);font-size:13px;justify-content:center;}
-.spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin 0.7s linear infinite;display:inline-block;}
 @keyframes spin{to{transform:rotate(360deg);}}
-.ocr-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:var(--r-xs);padding:11px 13px;margin-bottom:7px;}
-.ocr-bank{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text2);}
 .tx-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer}
 .tx-row:last-child{border-bottom:none}
 .tx-main{flex:1;min-width:0}
@@ -94,73 +56,18 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .tx-periods button{padding:7px 12px;border:1px solid var(--border);border-radius:18px;background:var(--bg);color:var(--text2);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
 .tx-periods button.on{border-color:var(--blue);background:var(--blue-light);color:var(--blue)}
 .tx-period-info{font-size:11px;color:var(--text3);margin-bottom:6px}
-.ocr-inp{background:transparent;border:none;color:var(--text);font-size:15px;font-weight:800;width:140px;text-align:right;outline:none;font-family:inherit;}
 .masked{-webkit-text-security:disc;}
-.eye-btn{position:absolute;right:24px;top:50%;transform:translateY(-50%);background:transparent;border:none;font-size:15px;cursor:pointer;opacity:0.55;padding:4px;}
-.cap-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);}
-.cap-item:last-child{border-bottom:none;}
-.cap-thumb{width:48px;height:48px;border-radius:var(--r-xs);object-fit:cover;background:var(--bg);}
-.cap-date{font-size:13px;font-weight:700;}
-.cap-amts{font-size:11px;color:var(--text2);margin-top:2px;}
-.cap-month{border-bottom:1px solid var(--border);}
-.cap-month:last-child{border-bottom:none;}
-.cap-mhead{display:flex;justify-content:space-between;align-items:center;padding:14px 2px;cursor:pointer;font-weight:800;font-size:15px;}
-.cap-mcount{font-size:12px;color:var(--text2);font-weight:600;}
-.cap-mbody{padding:0 0 6px 4px;}
-.cap-day{margin-bottom:4px;}
-.cap-dhead{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;cursor:pointer;font-size:13px;font-weight:700;color:var(--text2);}
-.cap-dcount{font-size:11px;color:var(--text3);font-weight:600;}
-.cap-dbody{flex-wrap:wrap;gap:8px;padding:4px 0 12px;}
-.cap-cell{position:relative;width:72px;}
-.cap-cell img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:var(--bg);cursor:pointer;display:block;}
-.cap-cell-t{font-size:10px;color:var(--text3);text-align:center;margin-top:3px;}
-.cap-del{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.55);color:#fff;border:none;font-size:13px;line-height:1;cursor:pointer;padding:0;}
-.lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;}
-.lb-inner{max-width:100%;max-height:100%;text-align:center;}
-.lb-inner img{max-width:100%;max-height:80vh;border-radius:10px;}
-.lb-info{color:#fff;font-size:12px;margin-top:12px;line-height:1.5;}
-.amt-wrap{display:flex;align-items:center;background:var(--bg);border-radius:var(--r-sm);padding:13px 15px;gap:6px;margin-bottom:11px;}
-.amt-pfx{font-size:20px;font-weight:900;color:var(--text3);}
-.amt-inp{background:transparent;border:none;color:var(--text);font-size:24px;font-weight:900;flex:1;outline:none;font-family:inherit;}
-.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px;}
-.cat-btn{padding:6px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:20px;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
 .cat-btn.active{background:var(--blue-light);border-color:var(--blue);color:var(--blue);}
-.hdl{font-size:12px;font-weight:700;color:var(--text3);padding:12px 0 5px;}
-.hitem{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
-.hitem:last-child{border-bottom:none;}
-.hcat-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-right:9px;flex-shrink:0;background:var(--bg);}
-.hdesc{font-size:13px;font-weight:600;}
-.hmeta{font-size:11px;color:var(--text3);margin-top:1px;}
-.hamt{font-size:14px;font-weight:800;color:var(--red);}
 .sg{background:var(--white);border-radius:var(--r);margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden;}
-.sgt{font-size:11px;font-weight:700;color:var(--text3);padding:14px 18px 2px;letter-spacing:0.5px;}
 .sr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);}
 .sr:last-child{border-bottom:none;}
 .slbl{font-size:14px;font-weight:600;}
-.sdesc{font-size:11px;color:var(--text3);margin-top:2px;}
 .sinp{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-xs);padding:7px 11px;color:var(--text);font-size:13px;font-weight:700;width:130px;text-align:right;outline:none;font-family:inherit;}
 .sinp:focus{border-color:var(--blue);}
-.sinp-full{width:100%;text-align:left;}
-.sinp-pw{-webkit-text-security:disc;}
-.chat-wrap{display:flex;flex-direction:column;gap:9px;min-height:180px;padding-bottom:6px;}
-.cb{max-width:82%;padding:10px 13px;border-radius:17px;font-size:13px;line-height:1.6;}
-.cb.ai{background:var(--bg);color:var(--text);border-bottom-left-radius:4px;align-self:flex-start;}
-.cb.user{background:var(--blue);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;}
-.cinp-wrap{display:flex;gap:7px;margin-top:10px;}
-.cmt-item{background:var(--bg);border-radius:var(--r-xs);padding:12px 14px;margin-bottom:10px;}
-.cmt-date{font-size:12px;font-weight:700;color:var(--blue);margin-bottom:6px;}
-.cmt-body{font-size:13px;color:var(--text);line-height:1.65;white-space:pre-wrap;}
-.cinp{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:22px;padding:9px 15px;font-size:13px;outline:none;font-family:inherit;color:var(--text);}
-.cinp:focus{border-color:var(--blue);}
-.csend{width:38px;height:38px;border-radius:50%;background:var(--blue);border:none;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.csug-wrap{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
-.csug{padding:5px 11px;background:var(--blue-light);border:none;border-radius:20px;color:var(--blue);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;}
 .btn{width:100%;padding:14px;border:none;border-radius:var(--r-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
 .btn:active{opacity:0.85;}
 .btn-primary{background:var(--blue);color:#fff;}
-.btn-success{background:var(--green);color:#fff;}
 .btn-sm{padding:7px 13px;font-size:12px;width:auto;border-radius:var(--r-xs);}
-.btn-danger{background:var(--red-light);color:var(--red);}
 .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--white);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:7px 0 18px;z-index:50;box-shadow:0 -2px 10px rgba(0,0,0,0.05);}
 .nb{display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:none;color:var(--text3);cursor:pointer;font-family:inherit;padding:4px 10px;}
 .nb.active{color:var(--blue);}
@@ -169,34 +76,12 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(16px);background:#191919;color:#fff;padding:10px 18px;border-radius:28px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:all 0.22s;pointer-events:none;white-space:nowrap;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 .hidden{display:none!important;}
-.api-warn{background:var(--orange-light);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:11px;font-size:12px;color:var(--orange);font-weight:600;}
-/* Calendar */
-.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.cal-title{font-size:16px;font-weight:800;}
-.cal-nav{display:flex;gap:8px;align-items:center;}
-.cal-nav button{width:30px;height:30px;border-radius:9px;border:none;background:var(--bg);color:var(--text2);font-size:15px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;}
-.cal-nav .cal-today-btn{width:auto;padding:7px 11px;font-size:12px;font-weight:700;color:var(--ind);background:var(--blue-light);}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-.cal-dow{text-align:center;font-size:11px;font-weight:700;color:var(--text3);padding:4px 0;}
-.cal-cell{min-height:62px;border-radius:10px;background:var(--bg);padding:5px 4px;cursor:pointer;display:flex;flex-direction:column;position:relative;transition:background 0.15s;overflow:hidden;}
-.cal-cell:active{background:var(--blue-light);}
-.cal-cell.empty{background:transparent;cursor:default;}
 .cal-cell.today{background:var(--blue-light);border:1.5px solid var(--blue);}
-.cal-day{font-size:13px;font-weight:700;color:var(--text2);}
 .cal-cell.today .cal-day{color:var(--blue);}
-.cal-amt{font-size:10px;font-weight:800;color:var(--red);margin-top:2px;line-height:1.1;}
-.cal-memo{font-size:9px;color:var(--text2);line-height:1.25;margin-top:1px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all;}
-.cal-dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--blue);}
-.cal-sun{color:var(--red);}
-.cal-sat{color:var(--blue);}
-/* Memo modal */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;}
 .modal{background:var(--white);border-radius:var(--r);padding:20px;width:100%;max-width:340px;}
 .modal-title{font-size:16px;font-weight:800;margin-bottom:14px;}
-.modal-ta{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-xs);padding:12px;font-size:14px;font-family:inherit;color:var(--text);outline:none;resize:none;min-height:90px;box-sizing:border-box;}
-.modal-ta:focus{border-color:var(--blue);}
 .modal-btns{display:flex;gap:8px;margin-top:14px;}
-/* 알림센터(벨) */
 .bell{position:relative;width:34px;height:34px;border-radius:50%;border:none;background:var(--bg);color:var(--text2);display:grid;place-items:center;cursor:pointer;padding:0;flex:none;}
 .bell svg{width:18px;height:18px;}
 .bell.on-hero{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.2);color:#fff;z-index:2;}
@@ -214,7 +99,6 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .nt-go{font-size:11px;font-weight:700;color:var(--blue);background:none;border:none;padding:4px 0 0;cursor:pointer;font-family:inherit;}
 .nt-empty{font-size:12px;color:var(--text3);padding:14px 0;text-align:center;}
 .nt-foot{font-size:10.5px;color:var(--text3);margin-top:10px;}
-/* Fixed expense */
 .fx-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);}
 .fx-item:last-child{border-bottom:none;}
 .fx-check{width:26px;height:26px;border-radius:8px;border:2px solid var(--border);background:var(--white);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;transition:all 0.15s;}
@@ -223,13 +107,10 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .fx-name{font-size:14px;font-weight:700;}
 .fx-meta{font-size:11px;color:var(--text3);margin-top:2px;}
 .fx-date{color:var(--blue);cursor:pointer;}
-.fx-pencil{font-size:10px;opacity:0.8;}
 .fx-amt{font-size:14px;font-weight:800;color:var(--text);}
 .fx-add-row{display:flex;gap:8px;margin-bottom:10px;}
 .fx-inp{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-xs);padding:10px 12px;font-size:13px;font-family:inherit;color:var(--text);outline:none;}
 .fx-inp:focus{border-color:var(--blue);}
-/* ── 홈 리디자인 (플로팅 히어로 카드 · 세그먼트) ── */
-/* 상태별 컬러 (디자인 "상태별 컬러" 섹션): 좋음(여유 5%↑)=초록, 나쁨(예산 초과 페이스)=빨강, 보통=인디고 */
 .hero2{background:linear-gradient(150deg,var(--ind2) 0%,var(--ind3) 100%);border-radius:30px;padding:20px 20px 22px;color:#fff;box-shadow:0 14px 28px -14px rgba(74,66,220,.5);position:relative;overflow:hidden;margin-bottom:14px;transition:background 0.3s,box-shadow 0.3s;}
 .hero2.good{background:linear-gradient(150deg,#00B08F 0%,#2BC9A4 100%);box-shadow:0 14px 28px -14px rgba(0,176,143,.5);}
 .hero2.blue{background:linear-gradient(150deg,#1E6FE0 0%,#3E9BF0 100%);box-shadow:0 14px 28px -14px rgba(30,111,224,.5);}
@@ -238,25 +119,9 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .hero2::after{content:'';position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.09);pointer-events:none;}
 .hero2-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;position:relative;z-index:1;}
 .hero2-badge .dot{width:7px;height:7px;border-radius:50%;background:#fff;display:inline-block;}
-.hero2-row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;position:relative;z-index:1;}
 .hero2-lbl{font-size:12px;opacity:.85;font-weight:600;}
 .hero2-amt{font-size:45px;font-weight:800;letter-spacing:-1.5px;line-height:1;margin-top:5px;}
-.ring2-w{position:relative;width:82px;height:82px;flex-shrink:0;}
-.ring2-w svg{transform:rotate(-90deg);}
-.ring2-w circle{transition:stroke-dashoffset 0.3s;}
-.ring2-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.ring2-pct{font-size:18px;font-weight:800;}
-.ring2-sub{font-size:8px;opacity:.85;font-weight:700;}
-.seg2{display:flex;background:rgba(255,255,255,.15);border-radius:14px;padding:4px;margin-top:18px;position:relative;z-index:1;}
-.seg2-item{flex:1;text-align:center;padding:9px 0;color:rgba(255,255,255,.85);font-size:12px;font-weight:700;border-radius:11px;cursor:pointer;background:none;border:none;font-family:inherit;}
 .seg2-item.active{background:#fff;color:var(--ind);font-weight:800;}
-.mini3{display:flex;margin-top:14px;position:relative;z-index:1;}
-.mini3-item{flex:1;text-align:center;}
-.mini3-lbl{font-size:11px;opacity:.8;}
-.mini3-val{font-size:13px;font-weight:800;margin-top:3px;}
-.mini3-div{width:1px;background:rgba(255,255,255,.2);}
-.hero2-cap{font-size:10.5px;opacity:.78;margin-top:10px;position:relative;z-index:1;line-height:1.5;}
-/* 홈 A안: 오늘 권장 지출 + 오늘·이번 주·이번 달 막대 (2026-09-26) */
 .hero2-main{margin-top:16px;position:relative;z-index:1;}
 .hero2-sub{font-size:11.5px;opacity:.85;margin-top:6px;}
 .gg{margin-top:14px;position:relative;z-index:1;}
@@ -269,9 +134,6 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .gg-meta{font-size:10.5px;opacity:.8;margin-top:5px;display:flex;justify-content:space-between;gap:8px;}
 .gg.over .gg-fill{background:#FFD1D7;}
 .gg-over{font-weight:800;opacity:1;}
-.gg-empty{font-size:11px;opacity:.75;margin-top:6px;}
-.gg-legend{font-size:10px;opacity:.7;margin-top:12px;position:relative;z-index:1;display:flex;align-items:center;gap:6px;}
-.gg-legend b{display:inline-block;width:2px;height:10px;border-radius:2px;background:#fff;}
 .cat-card{background:#fff;border-radius:20px;padding:18px;box-shadow:var(--tile-shadow);margin-bottom:14px;}
 .cat-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
 .cat-hd .t{font-size:14px;font-weight:800;}
@@ -311,7 +173,6 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .tile2-lbl{font-size:11px;color:var(--ink-w);font-weight:700;}
 .tile2-val{font-size:clamp(17px,5.4vw,22px);font-weight:800;margin-top:5px;white-space:nowrap;}
 .tile2-sub{font-size:10px;color:var(--ink-w2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.conn-toggle{display:block;margin:18px auto 6px;background:none;border:none;color:var(--text3);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;}
 .fx-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .wk2-card{background:#fff;border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:var(--tile-shadow);}
 .wk2-hd{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;color:var(--ink-s);}
@@ -322,27 +183,17 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
 .wk2-bar-lbl{font-size:10px;color:var(--ink-w2);}
 .wk2-bar-lbl.hi{color:var(--ind);font-weight:700;}
 .wk2-tip{position:absolute;top:-24px;background:var(--ink-s);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;}
-.cta2{width:100%;padding:15px;border:none;border-radius:999px;background:var(--ink-s);color:#fff;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;margin-bottom:6px;}
-.cta2:active{opacity:.85;}
 </style>
 </head>
 <body>
 <div style="position:absolute;width:0;height:0;overflow:hidden">
 <svg xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 10.7 12 4l9 6.7V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
-<symbol id="ic-cal" viewBox="0 0 24 24"><path d="M4 6.5h16V20H4zM4 10h16M8 3.5v4M16 3.5v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
 <symbol id="ic-wallet" viewBox="0 0 24 24"><path d="M3.5 7.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM16.5 13h3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><circle cx="16.5" cy="13.5" r="1.1" fill="currentColor"></circle></symbol>
 <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s6-5.4 6-10a6 6 0 1 0-12 0c0 4.6 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><circle cx="12" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.7"></circle></symbol>
-<symbol id="ic-ai" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-9l-4 4v-4h-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M9 10h6M9 12.6h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
 <symbol id="ic-set" viewBox="0 0 24 24"><path d="M4 8h7M16 8h4M4 16h4M13 16h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path><circle cx="13.5" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"></circle><circle cx="9.5" cy="16" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"></circle></symbol>
 <symbol id="ic-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><path d="M10 20.2a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></symbol>
-<symbol id="ic-chevL" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-<symbol id="ic-chevR" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
 <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></symbol>
-<symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
-<symbol id="ic-send" viewBox="0 0 24 24"><path d="M4 12l16-7-7 16-2-6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path></symbol>
-<symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle></symbol>
-<symbol id="ic-cam" viewBox="0 0 24 24"><path d="M3.5 8h3l1.4-2h6.2L15.5 8h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 2 17.5v-8A1.5 1.5 0 0 1 3.5 8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><circle cx="11" cy="13" r="3" fill="none" stroke="currentColor" stroke-width="1.6"></circle></symbol>
 </defs></svg>
 </div>
 <div class="safe"></div>
@@ -353,10 +204,8 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
     <div id="syncBadge" style="font-size:10px;color:var(--text3)"></div>
   </div>
 </div>
-<!-- HOME -->
 <div id="tab-home" class="sec">
 
-  <!-- 히어로 카드: 오늘 권장 지출 + 오늘·이번 주·이번 달 막대(버튼 없이 한 화면, 2026-09-26 A안) -->
   <div class="hero2">
     <button class="bell on-hero" data-bell onclick="openNotices()" aria-label="알림"><svg><use href="#ic-bell"/></svg></button>
     <div class="hero2-badge" id="heroBadge"><span class="dot"></span><span id="heroBadgeText">순항 중</span></div>
@@ -370,7 +219,6 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
     <div class="gg" id="ggMonth"></div>
   </div>
 
-  <!-- 오늘/어제 2-업 타일 -->
   <div class="tile2-row">
     <div class="tile2">
       <div class="tile2-lbl">통장 잔액</div>
@@ -384,7 +232,6 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
     </div>
   </div>
 
-  <!-- 주간 소진 추이 (실데이터 막대) -->
   <div class="wk2-card">
     <div class="wk2-hd"><div>주간 소진 추이</div><div class="num hidden" id="wk2Range"></div></div>
     <div class="wk2-bars" id="wk2Bars"></div>
@@ -406,11 +253,9 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
   <div class="modal">
     <div class="modal-title">알림</div>
     <div class="nt-list" id="noticeList"></div>
-    <div class="nt-foot" id="noticeFoot"></div>
     <div class="modal-btns"><button class="btn btn-sm" style="flex:1" onclick="closeNotices()">닫기</button></div>
   </div>
 </div>
-<!-- 거래(은행 알림으로 기록된 거래·계좌 잔액). 탭 id는 호환을 위해 capture 유지 -->
 <div id="tab-capture" class="sec hidden">
   <div class="card">
     <div class="card-title">계좌 잔액</div>
@@ -425,7 +270,6 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
   </div>
 </div>
 
-<!-- 고정지출 -->
 <div id="tab-fixed" class="sec hidden">
   <div class="card">
     <div class="card-title">고정 항목 추가</div>
@@ -454,7 +298,6 @@ body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-seri
   </div>
 </div>
 
-<!-- SETTINGS -->
 <div id="tab-settings" class="sec hidden">
   <div class="sg" style="margin-top:14px">
     <div class="sr"><div class="slbl">회사명</div><input type="text" class="sinp" id="sPayer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="오피엠에스"/></div>
@@ -494,23 +337,14 @@ const DEFICIT=[
   {max:999,txt:'지금 당장 줄여야 해요',em:'🚨',bg:'var(--red-light)',cl:'var(--red)'},
 ];
 
-function defState(){return{budget:700000,weeklyBudget:200000,budgetStart:'',budgetEnd:'',weekStartDay:1,alarmTime:'09:00',balances:{kakao:0,kb:0,shinhan:0},expenses:[],captures:[],memos:{},fixed:[],comments:{},lastPace:null,visionKey:'',claudeKey:'',supabaseUrl:'',supabaseKey:'',txReadSecret:'',ownerNames:'',txOverrides:{},txSince:'',balanceAt:{}};}
+function defState(){return{budget:700000,weeklyBudget:200000,budgetStart:'',budgetEnd:'',weekStartDay:1,alarmTime:'09:00',balances:{kakao:0,kb:0,shinhan:0},expenses:[],fixed:[],comments:{},lastPace:null,visionKey:'',claudeKey:'',supabaseUrl:'',supabaseKey:'',txReadSecret:'',ownerNames:'',txOverrides:{},txSince:'',balanceAt:{}};}
 let S=(()=>{try{const r=localStorage.getItem('mp_v6');if(r)return{...defState(),...JSON.parse(r)};}catch(e){}return defState();})();
 
-// ── 저장: localStorage(즉시) + Supabase(백그라운드 백업) ──
-// 동기화 상태(이 기기에만 저장)
-//  rev: 마지막으로 클라우드와 맞춘 데이터 버전(data.rev). 예전 데이터(rev 없음)는 0으로 본다.
-//  seq: 이 기기에서 바뀐 횟수, sentSeq: 클라우드에 올라간 변경 번호. 둘이 다르면 아직 못 올린 변경이 있다.
 const syncMeta=(()=>{try{return JSON.parse(localStorage.getItem('mp_sync')||'{}');}catch(e){return{};}})();
-// 같은 앱이 탭 여러 개로 열려 있으면(같은 저장 공간을 같이 씀) 다른 탭이 저장한 순간 이 탭의 메모리 상태는 낡는다.
-// 낡은 탭은 저장·동기화하지 않고 화면으로 돌아올 때 새로 읽는다 — 옛 상태로 덮어 읽기 키·최신 잔액을 지우거나 동기화 충돌이 반복되지 않게(2026-09-30).
-// 쓰기 표식(mp_writer): 이 탭이 상태를 쓸 때마다 남기고, 저장·클라우드 적용·동기화·화면 복귀 때 비교한다.
-// storage 이벤트를 못 받은 탭(멈춘 백그라운드 탭·뒤로 가기 캐시에서 돌아온 탭)도 알아챈다(검토 반영).
 const TAB_ID=Math.random().toString(36).slice(2,10);
 let staleTab=false,lastWriter=(()=>{try{return localStorage.getItem('mp_writer');}catch(e){return null;}})(),pendingOwnerName=null;
 const isStale=()=>{if(!staleTab){try{if(localStorage.getItem('mp_writer')!==lastWriter)staleTab=true;}catch(e){}}return staleTab;};
 const markWrite=()=>{lastWriter=TAB_ID+':'+Date.now();try{localStorage.setItem('mp_writer',lastWriter);}catch(e){}};
-// 저장하려다 새로 읽으면 방금 바꾼 것이 반영되지 않았을 수 있어 알려 준다
 function reloadStale(fromSave){try{if(fromSave)sessionStorage.setItem('mp_stale_reload','1');}catch(e){}location.reload();}
 window.addEventListener('storage',e=>{if(e.key===null||e.key==='mp_v6'||e.key==='mp_sync'||e.key==='mp_writer')staleTab=true;});
 window.addEventListener('pageshow',e=>{if(e.persisted&&isStale())reloadStale(false);});
@@ -520,62 +354,41 @@ let syncTimer=null, syncing=false, syncAgain=false;
 let syncChain=Promise.resolve();
 const serialSync=fn=>(syncChain=syncChain.then(()=>isStale()?false:fn()).catch(e=>{console.error('sync chain',e);return false;}));
 const queueSync=()=>serialSync(syncToCloud);
-// 사용자가 쌓은 데이터가 있는지(예산 기간·고정지출·잔액 캡처·지난 주기 중 하나라도) — 새로 설치한 빈 기기 판별용
-const hasUserData=d=>!!(d&&(d.budgetStart||(d.fixed||[]).length||(d.captures||[]).length||(d.cycles||[]).length));
-// 로컬 백업: 이 기기 데이터(키·접속정보·캡처 사진 제외). 실패하면 false.
-// 사진까지 넣으면 백업 하나가 1MB를 넘어 저장 공간이 차고, 그러면 동기화 충돌 처리가 멈춘다(2026-09-30). 사진은 본 데이터(mp_v6)에 그대로 있다.
+const hasUserData=d=>!!(d&&(d.budgetStart||(d.fixed||[]).length||(d.cycles||[]).length));
 function backupLocal(tag){
   pruneBackups(4);
-  const d={...S};LOCAL_ONLY_KEYS.forEach(k=>delete d[k]);d.captures=(S.captures||[]).map(({thumb,...c})=>c);
+  const d={...S};LOCAL_ONLY_KEYS.forEach(k=>delete d[k]);
   const put=()=>localStorage.setItem('mp_v6_backup_'+(tag||'')+Date.now(),JSON.stringify(d));
   try{put();return true;}
-  catch(e){pruneBackups(1);try{put();return true;}catch(e2){return false;}} // 예전 사진 포함 백업이 자리를 차지하면 최근 1개만 남기고 다시
+  catch(e){pruneBackups(1);try{put();return true;}catch(e2){return false;}}
 }
-// 백업 목록(새것부터). 키 끝의 숫자가 만든 시각.
 function listBackups(){
   const out=[];
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mp_v6_backup_'))out.push({k,t:Number((k.match(/(\d+)$/)||[])[1])||0});}
   return out.sort((a,b)=>b.t-a.t);
 }
 function pruneBackups(keep){listBackups().slice(keep).forEach(b=>{try{localStorage.removeItem(b.k);}catch(e){}});}
-// 예전 백업(사진 포함, 하나에 1MB 넘음)이 저장 공간을 차지해 충돌 백업이 실패하던 문제(2026-09-30):
-// 시작할 때 사진을 빼서 다시 저장한다(작아지니 저장 가능). 다시 저장도 못 하면 그 백업은 지운다. 사진은 본 데이터(mp_v6)에 그대로 있다.
-function slimOldBackups(){
-  listBackups().forEach(b=>{
-    try{
-      const v=localStorage.getItem(b.k);if(!v||!/"thumb":\s*"data:/.test(v))return;
-      const d=JSON.parse(v);d.captures=(d.captures||[]).map(({thumb,...c})=>c);
-      localStorage.setItem(b.k,JSON.stringify(d));
-    }catch(e){try{localStorage.removeItem(b.k);}catch(e2){}}
-  });
-}
-// 가장 최근 백업으로 되돌리기. 되돌리기 직전 상태도 백업해 둔다.
-// 빈 백업(새로 설치한 기기의 초기값 등)은 건너뛰고 내용이 있는 가장 최근 백업을 고른다. 되돌리기 전에 요약을 보여 준다(2026-09-30 사고).
 function restoreLatestBackup(){
   let b=null,data=null;
   for(const x of listBackups()){let d;try{d=JSON.parse(localStorage.getItem(x.k));}catch(e){continue;}if(hasUserData(d)){b=x;data=d;break;}}
   if(!b){showToast('되돌릴 백업이 없어요');return;}
   const when=new Date(b.t).toLocaleString('ko-KR');
   const kind=b.k.includes('_cloud_')?'클라우드 데이터':'이 기기 데이터';
-  const sum=`예산 기간 ${data.budgetStart||'없음'}~${data.budgetEnd||''} · 예산 ${won(data.budget||0)} · 고정지출 ${(data.fixed||[]).length}개 · 잔액 캡처 ${(data.captures||[]).length}개`;
+  const sum=`예산 기간 ${data.budgetStart||'없음'}~${data.budgetEnd||''} · 예산 ${won(data.budget||0)} · 고정지출 ${(data.fixed||[]).length}개`;
   if(!confirm(`${when}에 백업한 ${kind}로 되돌릴까요?\n\n${sum}\n\n(지금 상태도 백업해 둬요)`))return;
   const local={};LOCAL_ONLY_KEYS.forEach(k=>{local[k]=S[k];});
   if(!backupLocal('prerestore_')){showToast('저장 공간이 부족해 되돌리지 못했어요');return;}
   const prevS=S;
-  const thumbs=new Map((S.captures||[]).filter(c=>c.thumb).map(c=>[c.id,c.thumb])); // 백업엔 사진이 없으니 지금 사진을 이어 붙인다
   S={...defState(),...data,...local};delete S.rev;
-  S.captures=(S.captures||[]).map(c=>({...c,thumb:c.thumb||thumbs.get(c.id)||null}));
   if(!save()){S=prevS;render();return;}
   render();showToast('백업으로 되돌렸어요 ✓');
 }
-// 이 기기에 저장하고 성공 여부를 돌려준다(실패하면 호출한 쪽이 '완료' 표시를 하지 않는다).
 function save(){
-  if(isStale()){reloadStale(true);return false;} // 다른 탭이 더 새 상태를 저장함 → 옛 상태로 덮지 않고 새로 읽는다
+  if(isStale()){reloadStale(true);return false;}
   syncMeta.seq=(syncMeta.seq||0)+1;saveSyncMeta();
   let stored=true;
   try{localStorage.setItem('mp_v6',JSON.stringify(S));markWrite();}
   catch(e){stored=false;if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}showToast('이 기기 저장 공간이 부족해 저장하지 못했어요');}
-  // Supabase 동기화는 0.8초 디바운스 (연속 저장 시 마지막 것만 업로드). 이 기기 저장에 실패했으면 올리지 않는다.
   if(stored&&S.supabaseUrl&&S.supabaseKey){
     if(syncTimer)clearTimeout(syncTimer);
     syncTimer=setTimeout(queueSync,800);
@@ -583,19 +396,15 @@ function save(){
   return stored;
 }
 
-const ROW_ID='my_money_data'; // 혼자 쓰는 단일 데이터 행
-// API 키·접속정보는 기기(localStorage)에만 두고 클라우드에는 올리지 않음
+const ROW_ID='my_money_data';
 const LOCAL_ONLY_KEYS=['visionKey','claudeKey','supabaseUrl','supabaseKey','txReadSecret'];
-// 캡처 사진(썸네일)도 이 기기에만 둔다. 계산에는 잔액 숫자만 쓰므로, 클라우드 데이터 크기(=전송량)를 크게 줄인다.
 function cloudPayload(s,rev){
   const d={...s};LOCAL_ONLY_KEYS.forEach(k=>delete d[k]);
-  d.captures=(s.captures||[]).map(({thumb,...c})=>c);
   if(rev!=null)d.rev=rev;
   return d;
 }
 const sbHeaders=extra=>({'apikey':S.supabaseKey,'Authorization':'Bearer '+S.supabaseKey,...(extra||{})});
 
-// 클라우드 데이터 버전만 받기(수십 바이트). 행이 없으면 exists:false.
 async function fetchCloudRev(){
   const res=await fetch(`${S.supabaseUrl}/rest/v1/app_data?id=eq.${ROW_ID}&select=rev:data->>rev`,{headers:sbHeaders()});
   if(!res.ok)throw new Error(await res.text());
@@ -616,15 +425,12 @@ async function syncToCloud(){
     const body={data:cloudPayload(S,next),updated_at:new Date().toISOString()};
     let ok=false;
     if(known!=null){
-      // 조건부 갱신(원자적): 클라우드 버전이 내가 아는 버전일 때만 바꾼다. 0행이면 다른 기기가 먼저 저장한 것.
       const cond=known===0?'data->>rev=is.null':`data->>rev=eq.${known}`;
       const res=await fetch(`${S.supabaseUrl}/rest/v1/app_data?id=eq.${ROW_ID}&${cond}&select=id`,{
         method:'PATCH',headers:sbHeaders({'Content-Type':'application/json','Prefer':'return=representation'}),body:JSON.stringify(body)});
       if(!res.ok)throw new Error(await res.text());
       ok=(await res.json()).length===1;
     }else{
-      // 이 기기가 한 번도 맞춘 적 없음: 클라우드가 비어 있을 때만 새로 만든다.
-      // 클라우드가 있으면 자동으로 고르지 않고, 양쪽 백업 후 사용자에게 묻는다.
       const c=await fetchCloudRev();
       if(c.exists){syncing=false;await firstSyncPickNewer(c.rev);return;}
       if(!c.exists){
@@ -635,7 +441,6 @@ async function syncToCloud(){
       }
     }
     if(!ok&&known!=null){
-      // 조건부 갱신이 0행: 다른 기기가 먼저 저장했거나, 클라우드 행이 지워졌다. 지워졌으면 다시 만든다.
       const c=await fetchCloudRev();
       if(!c.exists){
         const res=await fetch(`${S.supabaseUrl}/rest/v1/app_data`,{
@@ -645,7 +450,7 @@ async function syncToCloud(){
     }
     if(ok){
       syncMeta.rev=next;syncMeta.sentSeq=seqAtSend;saveSyncMeta();
-      if(pendingOwnerName!=null&&S.ownerNames===pendingOwnerName)pendingOwnerName=null; // 이름이 클라우드에 올라감
+      if(pendingOwnerName!=null&&S.ownerNames===pendingOwnerName)pendingOwnerName=null;
       updateSyncBadge('saved');
     }else conflict=true;
   }catch(e){
@@ -655,15 +460,10 @@ async function syncToCloud(){
   }
   syncing=false;
   if(conflict){await takeCloudKeepLocalBackup();return;}
-  // 오류(인증·서버 장애·한도 초과 등)면 자동으로 다시 보내지 않는다. 다음 저장이나 앱 시작 때 다시 시도한다.
-  // (계속 재시도하면 요청이 쌓여 Supabase 사용량을 낭비한다)
   if(failed){syncAgain=false;return;}
-  // 올리는 사이 또 바뀌었으면 한 번 더 올린다
   if(syncAgain||isDirty()){syncAgain=false;if(isDirty()){if(syncTimer)clearTimeout(syncTimer);syncTimer=setTimeout(queueSync,800);}}
 }
 
-// 다른 기기 변경이 더 새로우면 그걸 쓰고, 이 기기의 못 올린 변경은 따로 보관한다.
-// 보관에 실패하면(저장 공간 부족 등) 아무것도 바꾸지 않고 알린다.
 async function takeCloudKeepLocalBackup(){
   if(!backupLocal()){updateSyncBadge('error');showToast('다른 기기 변경과 겹쳤는데 백업 공간이 부족해요');return false;}
   const ok=await loadFromCloud();
@@ -671,7 +471,6 @@ async function takeCloudKeepLocalBackup(){
   return ok;
 }
 
-// 앱 시작 시: 버전만 먼저 확인하고, 클라우드가 다를 때만 전체를 받는다. (Supabase 월 5GB 한도)
 async function syncOnStart(){
   if(!S.supabaseUrl||!S.supabaseKey)return false;
   try{
@@ -688,41 +487,33 @@ async function syncOnStart(){
   }catch(e){updateSyncBadge('error');console.error('sync check error',e);return false;}
 }
 
-// 새 동기화 방식으로 처음 맞출 때: 어느 쪽이 최신인지 코드로는 확실히 알 수 없다
-// (예: Supabase가 멈춘 동안 이 기기에만 저장됨). 양쪽을 모두 백업한 뒤 사용자에게 한 번 묻는다.
 async function firstSyncPickNewer(cloudRev){
   const res=await fetch(`${S.supabaseUrl}/rest/v1/app_data?id=eq.${ROW_ID}&select=data`,{headers:sbHeaders()});
   if(!res.ok)throw new Error(await res.text());
   const rows=await res.json();
   const cloud=(rows&&rows[0]&&rows[0].data)||{};
-  const lastCap=d=>{const c=[...(d.captures||[])].sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0))[0];return c?`${c.date} ${c.time||''}`:'없음';};
+  const lastCap=d=>d.budgetStart||'없음';
   let cloudSaved=true;
   try{localStorage.setItem('mp_v6_backup_cloud_'+Date.now(),JSON.stringify(cloud));}catch(e){cloudSaved=false;}
   if(!cloudSaved||!backupLocal()){updateSyncBadge('error');showToast('백업 공간이 부족해 동기화를 멈췄어요');return false;}
-  // 이 기기가 비어 있으면(새로 설치 등) 묻지 않고 클라우드를 가져온다: 빈 기기가 클라우드를 덮던 사고(2026-09-30) 방지
-  const useLocal=hasUserData(S)&&confirm(`동기화 방식이 바뀌어 한 번만 확인할게요.\n\n이 기기 마지막 잔액 기록: ${lastCap(S)}\n클라우드 마지막 잔액 기록: ${lastCap(cloud)}\n\n[확인] 이 기기 데이터로 클라우드를 맞춤\n[취소] 클라우드 데이터를 이 기기로 가져옴\n\n(어느 쪽이든 양쪽 모두 이 기기에 백업돼 있어요)`);
+  const useLocal=hasUserData(S)&&confirm(`동기화 방식이 바뀌어 한 번만 확인할게요.\n\n이 기기 예산 주기 시작: ${lastCap(S)}\n클라우드 예산 주기 시작: ${lastCap(cloud)}\n\n[확인] 이 기기 데이터로 클라우드를 맞춤\n[취소] 클라우드 데이터를 이 기기로 가져옴\n\n(어느 쪽이든 양쪽 모두 이 기기에 백업돼 있어요)`);
   if(useLocal){
     syncMeta.rev=cloudRev;syncMeta.seq=(syncMeta.seq||0)+1;saveSyncMeta();
     await syncToCloud();
     return false;
   }
-  // 방금 백업한 그 클라우드 데이터를 그대로 적용(다시 받지 않음)
   const ok=applyCloudData(cloud);
   if(ok)render();
   return ok;
 }
 
-// 받은 클라우드 데이터 적용 (로컬 전용 키·접속정보와 이 기기의 캡처 사진은 유지)
 function applyCloudData(cloud){
-  if(isStale()){reloadStale(false);return false;} // 옛 탭 메모리(읽기 키 없음 등)로 저장소를 덮지 않게
+  if(isStale()){reloadStale(false);return false;}
   const prevS=S;
   const local={};LOCAL_ONLY_KEYS.forEach(k=>{local[k]=S[k];});
-  const thumbs=new Map((S.captures||[]).filter(c=>c.thumb).map(c=>[c.id,c.thumb]));
   const rev=cloud.rev==null?0:Number(cloud.rev);
   S={...defState(),...cloud,...local};
   delete S.rev;
-  S.captures=(S.captures||[]).map(c=>({...c,thumb:c.thumb||thumbs.get(c.id)||null}));
-  // 이번에 설정 링크로 넣은 이름은 클라우드 값(예전 빈 이름)으로 되돌리지 않고 다시 올린다(검토 반영)
   const keepName=pendingOwnerName!=null&&S.ownerNames!==pendingOwnerName;
   if(keepName)S.ownerNames=pendingOwnerName;
   try{localStorage.setItem('mp_v6',JSON.stringify(S));markWrite();}
@@ -743,7 +534,6 @@ async function loadFromCloud(){
     if(!res.ok){const t=await res.text();throw new Error(t);}
     const rows=await res.json();
     if(rows&&rows.length&&rows[0].data){
-      // 받는 사이 이 기기에서 또 바뀌었으면 덮지 않는다(다음 저장 때 조건부 갱신이 충돌을 처리)
       if((syncMeta.seq||0)!==seqBefore){updateSyncBadge('error');return false;}
       return applyCloudData(rows[0].data);
     }
@@ -766,62 +556,21 @@ function updateSyncBadge(status){
   el.textContent=map[status]||'';
   el.style.color=status==='error'?'var(--red)':'var(--text3)';
 }
-// 실제로 쓰는 계좌(2026-09-25 사용자: 카카오뱅크·국민은행만 사용). 예전 기록의 신한 값은 모든 계산에서 똑같이 빠진다.
 const ACCOUNTS=[{id:'kakao',n:'카카오뱅크',c:'#FFEB00'},{id:'kb',n:'국민은행',c:'#FFB800'}];
 const sumAcc=b=>ACCOUNTS.reduce((a,x)=>a+((b&&b[x.id])||0),0);
 const won=n=>Math.abs(Math.round(n)).toLocaleString('ko-KR')+'원';
-// 가계부 하루는 한국시간 새벽 6시에 시작한다(2026-09-25 사용자: 새벽 3~4시 결제도 전날 지출로).
-// 00:00~05:59의 결제·캡처는 전날로 센다. 모든 '가계부 날짜'는 실제 시각에서 6시간을 뺀 KST 날짜다.
 const DAY_START_HOUR=6;
 const LEDGER_FMT=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'});
 const ledgerDate=ms=>LEDGER_FMT.format(new Date(ms-DAY_START_HOUR*3600e3));
-// 오늘(가계부 기준) 날짜 YYYY-MM-DD. toISOString()은 UTC라 사용 금지.
 const toStr=()=>ledgerDate(Date.now());
-// "오전/오후 h:mm" 문자열을 자정 기준 분(0~1439)으로 변환(실제 시각이 없는 예전 캡처용). 문자열 그대로 비교하면
-// "오후 12:32"가 "오후 11:00"보다 커져서(문자 '2'>'1') 실제로는 더 이른 정오가 늦은 11시로 오인되는 버그가 있어
-// 같은 날 캡처 중 진짜 최신을 고르려면 반드시 이 숫자로 비교해야 한다.
-function timeToMinutes(t){
-  const m=/^(오전|오후)\s*(\d{1,2}):(\d{2})/.exec(t||'');
-  if(!m)return 0;
-  let h=parseInt(m[2],10);
-  const isPM=m[1]==='오후';
-  if(isPM&&h!==12)h+=12;
-  if(!isPM&&h===12)h=0;
-  return h*60+parseInt(m[3],10);
-}
-// 캡처가 찍힌 실제 시각(ms). 새 캡처는 at, 예전 캡처(at 없음)는 기록된 날짜·시각(한국시간, 자정 기준)으로 해석.
-// 예전 기록의 날짜는 옮기지 않고(다른 기기·옛 버전 앱과 어긋나지 않게), 순서 비교만 실제 시각으로 통일한다.
-const capMs=c=>c.at?Date.parse(c.at):Date.parse(c.date+'T00:00:00+09:00')+timeToMinutes(c.time)*60000;
-// 계산에 쓰는 캡처 날짜 = 찍은 실제 시각의 가계부 날짜(예전 새벽 캡처도 전날로 계산). 가계부 d일 시작 = d일 06:00 KST.
-const capDate=c=>ledgerDate(capMs(c));
-const ledgerStartMs=d=>Date.parse(d+'T00:00:00+09:00')+DAY_START_HOUR*3600e3;
 
-// 고정 항목 부호: 지출은 +금액(예산 차감), 입금(type:'income')은 −금액(예산 가산).
-// type 없으면 지출로 취급(기존 저장 데이터 하위호환).
 const fxSigned=f=>((f.type==='income'?-1:1)*(f.amount||0));
-// 고정 항목 순합계(지출 − 입금) = 예산에서 차감할 순액. (체크 여부 무관)
 const totFixed=()=>(S.fixed||[]).reduce((a,f)=>a+fxSigned(f),0);
-// 표시용 분리 합계
-const totFixedExpense=()=>(S.fixed||[]).filter(f=>f.type!=='income').reduce((a,f)=>a+(f.amount||0),0);
-const totFixedIncome=()=>(S.fixed||[]).filter(f=>f.type==='income').reduce((a,f)=>a+(f.amount||0),0);
-// 실제 사용 가능 월 예산 = 월 예산 - 고정지출 + 예정입금 (= 월예산 - 순액)
-// 쓸 수 있는 돈 = (월급 + 지난 주기 이월) − 고정지출 − 이번 주기 저축
-// + 이번 주기 월급 아닌 입금(경비정산·더치페이 등, 2026-09-30)
 const effectiveBudget=()=>Math.max(0, S.budget - totFixed() - cycleSavings() + cycleIncome());
-// 화면·페이스·주간·오늘에 쓰는 '쓸 수 있는 돈'(2026-10-14 사용자: 실제 잔액 기준).
-// 모든 계좌 잔액을 알림으로 알면 = 이번 주기 쓴 돈 + 지금 실제로 남은 돈(잔액 − 아직 안 나간 고정지출) → 남은 돈이 늘 통장과 맞는다.
-// 손으로 넣은 예산·추정 지출이 틀려도 따라가지 않는다. 잔액을 모르면 예전처럼 장부(effectiveBudget).
 const balKnown=()=>!!S.txSince&&ACCOUNTS.every(a=>S.balanceTxId&&S.balanceTxId[a.id]!=null&&S.balanceAt&&S.balanceAt[a.id]);
-// 아직 안 나간 고정 "지출"만 뺀다(안 들어온 고정 입금은 실제 돈이 아니라 더하지 않음 — Codex 검토 반영)
 const realLeft=()=>totBal()-(S.fixed||[]).filter(f=>!f.paid&&f.type!=="income"&&f.affectsBalance!==false).reduce((a,f)=>a+(f.amount||0),0);
 const spendable=()=>balKnown()?Math.max(0,totSpent()+realLeft()):effectiveBudget();
-// 미납(아직 안 빠져나간 지출 / 아직 안 들어온 입금)의 순액 = 잔액엔 아직 미반영이지만 곧 반영될 돈.
-// 입금은 음수라 여기서 빼면(usableBal) 예정입금만큼 쓸 수 있는 돈이 늘어난다(A방식: 즉시 반영).
 const unpaidFixed=()=>(S.fixed||[]).filter(f=>!f.paid).reduce((a,f)=>a+fxSigned(f),0);
-// d일 시작 시점에 아직 안 나간 고정비(오늘·이후 납부로 표시된 것 포함) — 하루 시작 잔액과 같은 시점으로 맞춘다
-// 단, 납부일 d인 고정비가 전날 새벽(실제 d일 0~6시)에 이미 빠져나갔으면 시작 잔액에 반영돼 있으니 빼지 않는다(fixedMatchedOn ①과 같은 짝)
-// 알림 기간엔 d일에 같은 금액 출금이 있을 때만 뺀다. 출금 없이 체크만 한 것(알림 연결 전에 이미 빠져나간 저축을 오늘 체크 등)은
-// 시작 잔액에 이미 없으니 빼면 이중 차감(2026-10-01: 저축을 오늘 체크 → 오늘 권장 지출이 크게 음수). 거래가 연결된 항목은 그 거래 날짜가 납부일이라 그대로.
 const unpaidFixedAt=d=>{
   const prev=dayBefore(d);
   const early=S.txSince?(txDerived().byDate.get(prev)||[]).filter(r=>r.type==='out'&&!r.isTransfer&&isEarlyOf(r,prev)).map(r=>r.amount):[];
@@ -837,19 +586,9 @@ const unpaidFixedAt=d=>{
     return true;
   }).reduce((a,f)=>a+fxSigned(f),0);
 };
-// 기간(from~to, 포함) 중 실제로 빠져나간(paid) 고정지출 합계.
-// 고정지출은 unpaidFixed()로 이미 예산에서 선차감돼 있으므로, 실제 빠져나간 날의 잔액 감소분에서
-// 이 금액을 다시 빼줘야 일별/주간 "쓴 돈"에 이중으로 잡히지 않는다.
-// affectsBalance:false인 항목(예: 추적 안 하는 별도 저축통장으로 빠지는 저축)은 애초에 카카오/국민/신한
-// 잔액 diff에 안 잡히므로 여기서도 빼면 안 됨 — 명시적으로 false가 아닌 한(기본값 true) 포함.
-// 지난 주기에 납부한 기록(fixedPaidLog)도 함께 본다. 주기가 넘어가며 체크가 풀려도 과거 지출 보정이 바뀌지 않게.
 const fixedPaidInRange=(from,to)=>[...(S.fixed||[]).filter(f=>f.paid),...(S.fixedPaidLog||[])].filter(f=>f.paidDate&&f.paidDate>=from&&f.paidDate<=to&&f.affectsBalance!==false).reduce((a,f)=>a+fxSigned(f),0);
-// 실제 쓸 수 있는 잔액 = 총잔액 - 미납 고정지출
 const usableBal=()=>Math.max(0, totBal() - unpaidFixed());
 
-// ── 예산 주기 자동 전환 ──
-// 오늘이 예산 종료일을 지나면: 지난 주기 결산을 cycles에 남기고, 납부한 고정항목은 fixedPaidLog로 옮긴 뒤 체크를 푼다.
-// 새 주기 = 종료일 다음 날부터 한 달 뒤 전날까지(예: 9/25~10/24). 여러 달 안 열었으면 한 주기씩 반복한다.
 function addMonthsKeepDay(dateStr,n){
   const[y,m,d]=dateStr.split('-').map(Number);
   const last=new Date(Date.UTC(y,m-1+n+1,0)).getUTCDate();
@@ -857,43 +596,32 @@ function addMonthsKeepDay(dateStr,n){
 }
 const dayAfter=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+1)).toISOString().slice(0,10);};
 const dayBefore=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd-1)).toISOString().slice(0,10);};
-// 모든 경로에서 '거래를 먼저 받고, 받기에 성공했을 때만' 주기를 마감한다(미수신 출금이 지난 주기 결산에서 빠지지 않게).
-// 알림을 안 쓰면(읽기 키 없음) 바로 마감한다. 받기 실패면 다음 기회로 미룬다.
-// ═══ 월급으로 예산 주기 자동(2026-09-26) ═══
-// 월급 = 입금 + 보낸 곳에 S.payer(기본 '오피엠에스') 포함 + 200만 원 이상 + 예상 월급일(연휴 반영) ±7일. payday.js 참고.
-// 같은 달 후보가 둘 이상이면 자동으로 정하지 않고 벨에서 고르게 한다. 잘못 잡으면 벨의 '월급 아님'으로 되돌린다.
 const SALARY_MIN=2000000;
 function salaryCandidates(){
   if(!window.Payday||!S.txSince&&!TX.rows.length)return[];
-  // 월급 계좌(기본 카카오)로 들어온 입금만 후보(2026-09-26 사용자: 월급은 카카오로 들어옴)
   const bank=S.payBank||'kakao';
   const rows=txWithFlags().filter(r=>!bank||r.bank===bank).map(r=>({id:r.id,type:r.type,amount:r.amount,counterparty:r.counterparty,method:r.method,date:r.date}));
-  // 회사명(기본 오피엠에스) 또는 '급여'로 들어온 200만 원 이상
   return Payday.findSalaries(rows,{payer:[S.payer??'오피엠에스','급여'],min:SALARY_MIN,payDay:S.payDay||25,rejected:new Set(S.salaryReject||[])})
     .map(f=>{
       const pickId=(S.salaryPick||{})[f.month];
-      // 후보가 둘 이상이면 사용자가 고른 것만(이미 자동 반영한 달에 두 번째 후보가 늦게 와도 다시 묻는다)
       const row=f.picks.length===1?f.picks[0]:f.picks.find(p=>p.id===pickId);
       return row?{month:f.month,row}:{month:f.month,ambiguous:f.picks};
     });
 }
 const salaryIds=()=>new Set(salaryCandidates().filter(c=>c.row).map(c=>c.row.id));
-// 입금 계산용: 아직 고르지 않은 후보(같은 달 둘 이상)까지 전부 월급 쪽으로 본다(두 후보가 모두 입금으로 더해지지 않게)
 const salaryAllIds=()=>{const s=new Set();salaryCandidates().forEach(c=>{if(c.row)s.add(c.row.id);(c.ambiguous||[]).forEach(p=>s.add(p.id));});if(S.salaryTxId!=null)s.add(S.salaryTxId);return s;};
 function syncSalaryCycle(){
   let changed=false;
   for(const c of salaryCandidates()){
     if(!c.row)continue;
-    if(S.salaryMonth&&c.month<=S.salaryMonth)continue; // 이미 반영한 달(또는 그 전)
-    // 월급으로 시작한 적이 없는(직접 정한) 주기면, 그 시작일보다 이른 월급은 과거 기록이므로 무시
+    if(S.salaryMonth&&c.month<=S.salaryMonth)continue;
     if(!S.salaryMonth&&S.budgetStart&&c.row.date<S.budgetStart)continue;
     startSalaryCycle(c.row,c.month);changed=true;
   }
   return changed;
 }
-// 새 주기 시작: 지난 주기를 마감(남은 돈·적자는 이월)하고, 월급+이월로 새 예산, 종료일은 다음 예상 월급일 전날
 function startSalaryCycle(r,month){
-  linkFixedTx(); // 마감 전에 지난 주기 고정지출 연결부터(저축·고정지출 이중 계산 방지)
+  linkFixedTx();
   const fixedState=(S.fixed||[]).map(f=>({id:f.id,paid:f.paid,paidDate:f.paidDate,txId:f.txId,actual:f.actual}));
   S.salaryUndo=JSON.parse(JSON.stringify({budget:S.budget,budgetStart:S.budgetStart,budgetEnd:S.budgetEnd,salaryTxId:S.salaryTxId,salaryMonth:S.salaryMonth,
     salaryAmount:S.salaryAmount,carry:S.carry,cycles:S.cycles||[],fixedState,fixedPaidLog:S.fixedPaidLog||[],txId:r.id}));
@@ -901,11 +629,9 @@ function startSalaryCycle(r,month){
   if(S.budgetStart&&r.date>S.budgetStart){
     const end=dayBefore(r.date);
     const spent=sumSpentInRange(S.budgetStart,end),savings=cycleSavings(S.budgetStart,end),income=cycleIncome(S.budgetStart,end);
-    // 지난 주기 기간 안의 저축·입금만, 적자도 그대로(0으로 자르지 않음)
     const effective=S.budget-totFixed()-savings+income;
     S.cycles=[...(S.cycles||[]),{start:S.budgetStart,end,budget:S.budget,effective,spent,savings,income,closedAt:toStr()}].slice(-24);
     carry=effective-spent;
-    // 지난 주기에 낸 고정지출은 기록으로 옮기고 체크를 푼다(새 주기에 이미 낸 것은 그대로)
     const paid=(S.fixed||[]).filter(f=>f.paid&&f.paidDate&&f.paidDate<r.date);
     S.fixedPaidLog=[...(S.fixedPaidLog||[]),...paid.map(f=>({name:f.name,amount:f.amount,type:f.type||'expense',paidDate:f.paidDate,affectsBalance:f.affectsBalance,txId:f.txId,actual:f.actual}))]
       .filter(f=>f.paidDate>=addMonthsKeepDay(r.date,-3));
@@ -914,10 +640,8 @@ function startSalaryCycle(r,month){
   S.carry=carry;S.salaryAmount=r.amount;S.salaryTxId=r.id;S.salaryMonth=month;
   S.budget=r.amount+carry;S.budgetStart=r.date;S.budgetEnd=Payday.cycleEndFor(month,S.payDay||25);
   S.salaryNotice=r.id;
-  linkFixedTx(); // 새 주기 고정지출 연결
+  linkFixedTx();
 }
-// '월급 아님'(reject) 또는 다른 후보로 바꾸기: 방금 시작한 주기를 되돌린다.
-// 고정지출은 전환이 바꾼 체크·연결만 되돌리고, 그 뒤 사용자가 추가·수정한 항목·이름·금액은 그대로 둔다.
 function revertSalaryStart(reject){
   const u=S.salaryUndo;if(!u)return false;
   if(reject)S.salaryReject=[...(S.salaryReject||[]),u.txId];
@@ -931,16 +655,13 @@ function undoSalary(){
   if(!revertSalaryStart(true))return;
   syncSalaryCycle();linkFixedTx();save();render();showToast('월급이 아닌 걸로 되돌렸어요');
 }
-// 후보 고르기. 이미 다른 입금으로 이 달을 시작했으면 되돌린 뒤 고른 것으로 다시 시작
 function pickSalary(month,id){
-  if(S.salaryMonth&&month<S.salaryMonth)return; // 이미 지난 달은 바꿀 수 없음(마감·이월이 꼬이지 않게)
+  if(S.salaryMonth&&month<S.salaryMonth)return;
   S.salaryPick={...(S.salaryPick||{}),[month]:id};
   if(S.salaryMonth===month&&S.salaryTxId!==id&&S.salaryUndo)revertSalaryStart(false);
   applyTxToState(null);
 }
 
-// ═══ 고정지출 자동 체크: 알림에 뜨는 이름(kw)이 들어간 출금이 이번 주기에 오면 연결 ═══
-// 금액은 예정액의 ±20%(최소 1,000원) 안이어야 한다(같은 이름의 다른 결제와 구분). 거래 하나는 항목 하나에만.
 const normKw=x=>String(x||'').replace(/\s/g,'').toLowerCase();
 function linkFixedTx(){
   if(!S.budgetStart||!S.txSince)return false;
@@ -948,7 +669,6 @@ function linkFixedTx(){
   const used=new Set((S.fixed||[]).filter(f=>f.txId!=null).map(f=>f.txId));
   let changed=false;
   (S.fixed||[]).forEach(f=>{
-    // 이번 주기에 사용자가 연결을 푼 항목(skipIn)은 자동으로 다시 체크하지 않는다(같은 이름 출금이 여럿이면 번갈아 붙던 문제). '아니에요'(fixedNo)한 거래도 제외.
     if(f.type==='income'||f.txId!=null||!f.kw||f.skipIn===S.budgetStart)return;
     const kw=normKw(f.kw);
     const hit=rows.find(r=>!used.has(r.id)&&!(S.fixedNo||[]).includes(f.id+':'+r.id)&&normKw(r.counterparty).includes(kw)&&Math.abs(r.amount-(f.amount||0))<=Math.max(1000,(f.amount||0)*0.2));
@@ -957,7 +677,6 @@ function linkFixedTx(){
   });
   return changed;
 }
-// 이름으로 못 찾았지만 금액이 같은 출금(확인 필요 후보)
 function fixedCandidates(){
   if(!S.budgetStart||!S.txSince)return[];
   const used=new Set((S.fixed||[]).filter(f=>f.txId!=null).map(f=>f.txId));
@@ -977,50 +696,35 @@ function confirmFixed(fid,txId,yes){
   else S.fixedNo=[...(S.fixedNo||[]),fid+':'+txId];
   save();render();
 }
-// 주간 몫: 이번 주 시작 때 남은 돈 ÷ 그때 남은 일수 × 이번 주 중 주기 안 일수(주간 예산 입력 없음).
-// 지난주에 더 쓰거나 아낀 만큼 이번 주 몫이 바뀐다(2026-09-30 사용자 결정, 예전엔 주기 평균 ×7로 매주 같았음). 주 중간엔 입금·저축이 아니면 그대로.
 const kstDayDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const weeklyShare=()=>{
   if(!S.budgetStart||!S.budgetEnd){const{total}=getBD();return total>0?Math.round(spendable()*7/total):0;}
   const{weekStartStr}=getWeekInfo();
-  const ws=weekStartStr<S.budgetStart?S.budgetStart:weekStartStr; // 주기 첫 주는 주기 시작일부터
+  const ws=weekStartStr<S.budgetStart?S.budgetStart:weekStartStr;
   let we=weekStartStr;for(let i=0;i<6;i++)we=dayAfter(we);
-  if(we>S.budgetEnd)we=S.budgetEnd; // 주기 마지막 주는 종료일까지
-  // 실제 잔액을 알면: 지금 남은 실제 돈 + 이번 주에 이미 쓴 돈 = 주 시작 때 남아 있던 돈
+  if(we>S.budgetEnd)we=S.budgetEnd;
   const left=balKnown()?realLeft()+sumSpentInRange(ws,toStr()):effectiveBudget()-(ws>S.budgetStart?sumSpentInRange(S.budgetStart,dayBefore(ws)):0);
   const daysLeft=kstDayDiff(ws,S.budgetEnd)+1,days=Math.max(0,kstDayDiff(ws,we)+1);
-  if(daysLeft<=0||!days)return Math.max(0,left); // 종료일이 지나 월급을 기다리는 중: 남은 돈 전부
+  if(daysLeft<=0||!days)return Math.max(0,left);
   return Math.max(0,Math.round(left*days/daysLeft));
 };
 
-// 예산 주기는 날짜가 아니라 '월급 입금 알림'으로 넘어간다(applyTxToState → syncSalaryCycle). 월급이 늦으면 주기가 이어진다.
 async function refreshAndRoll(){await fetchTx();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(isStale()){reloadStale(false);return;}refreshAndRoll();});
 setInterval(refreshAndRoll,30*60*1000);
 
-// ── 입출금 알림 거래 ──
-// 거래는 서버(tx-read)에서 읽어 이 기기에만 캐시한다(mp_tx). 앱 데이터(app_data)에는 넣지 않아 동기화 크기가 늘지 않는다.
-// 알림이 시작된 다음 날(txSince)부터는 지출을 '출금 − 내 계좌끼리 이동 − 그날 빠져나간 고정지출'로 계산하고,
-// 그 전 날짜는 예전처럼 캡처 잔액 차이로 계산한다.
 const TX_STORE='mp_tx';
-// 서버(tx-read)는 최근 45일만 준다 → 주기 시작 전날이 44일 안이어야 다시 받아 확정할 수 있다
 const txRecoverable=c=>Date.parse(dayBefore(c.start)+'T00:00:00+09:00')>=Date.now()-44*86400e3;
 let TX=(()=>{try{return JSON.parse(localStorage.getItem(TX_STORE)||'{}');}catch(e){return{};}})();
 TX.rows=TX.rows||[];
-// 포맷터는 한 번만 만든다(매번 만들면 거래가 많을 때 매우 느림)
 const KST_DATE_FMT=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'});
 const KST_TIME_FMT=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false});
-const txDate=at=>ledgerDate(Date.parse(at)); // 가계부 날짜(새벽 6시 전 거래는 전날)
+const txDate=at=>ledgerDate(Date.parse(at));
 const txTime=at=>KST_TIME_FMT.format(new Date(at));
-// 목록 표시: 가계부 날짜 + 시각. 새벽(6시 전) 거래는 실제 날짜를 같이 적어 헷갈리지 않게: '09-23 · 24일 새벽 03:00'
 const txWhen=at=>{const d=txDate(at),real=KST_DATE_FMT.format(new Date(at));return real===d?`${d.slice(5)} ${txTime(at)}`:`${d.slice(5)} · ${Number(real.slice(8))}일 새벽 ${txTime(at)}`;};
 const ownerNameList=()=>String(S.ownerNames||'').split(',').map(x=>x.trim()).filter(Boolean);
-// 거래마다 '내 계좌끼리 이동' 여부: 사용자가 직접 정한 값이 있으면 그걸, 없으면 자동 판정(짝+본인 이름)
 function txWithFlags(){return txDerived().flags;}
-// 거래 파생값을 한 번만 계산해 둔다: 거래 목록·내 이름·사용자 지정이 바뀔 때만 다시 계산
 let txMemo=null;
-// KB Pay 승인 알림(힌트)의 실제 가게 이름을 국민은행 카드 출금과 짝짓기: 같은 금액, 시각 차 3분 이내, 1:1.
-// 이체는 후보에서 뺀다. 같은 금액이 여러 번이면 시간 순서대로(앞 힌트 ↔ 앞 출금).
 function matchCardHints(rows){
   const m=new Map(),used=new Set();
   const outs=rows.filter(r=>r.type==='out'&&r.bank==='kb'&&!r.transfer&&!r.transferGuess&&(!r.method||/카드/.test(r.method)))
@@ -1037,21 +741,16 @@ function txDerived(){
   const ov=JSON.stringify(S.txOverrides||{}),own=S.ownerNames||'';
   if(txMemo&&txMemo.rows===TX.rows&&txMemo.hints===TX.hints&&txMemo.ov===ov&&txMemo.own===own)return txMemo;
   const overrides=S.txOverrides||{};
-  // 새 수입/지출로 직접 정한 거래는 자동 짝짓기에서도 뺀다. 한쪽만 이동으로 남으면 예산이 부풀려진다.
   const autoRows=TX.rows.filter(r=>overrides[r.id]?.transfer!==false);
   const autoMarked=(window.TxParse&&window.TxParse.markTransfers)?window.TxParse.markTransfers(autoRows,ownerNameList()):autoRows.map(r=>({...r,transfer:false,transferGuess:false}));
   const byId=new Map(autoMarked.map(r=>[r.id,r]));
   const marked=TX.rows.map(r=>byId.get(r.id)||{...r,transfer:false,transferGuess:false});
-  // 저축: 본인 이름으로 나갔는데 국민·카카오로 들어온 짝이 없는 돈(토스증권·신한 등 내 다른 계좌). 사용자가 직접 지정하면 그 값.
-  // 카카오뱅크 저금통(잔돈 자동 모으기, 알림 '입출금통장(0000) → 저금통')으로 옮긴 돈도 저축(2026-09-30).
   const hintOf=matchCardHints(marked);
   const flags=marked.map(r=>{const o=overrides[r.id],set=o&&typeof o.transfer==='boolean';return{...r,merchant:hintOf.get(r.id)||r.counterparty,date:txDate(r.at),isTransfer:set?o.transfer:!!r.transfer,ownGuess:!set&&!r.transfer&&!!r.transferGuess,savings:!set&&!r.transfer&&r.type==='out'&&(!!r.transferGuess||isPiggyBank(r))};});
   const byDate=new Map();flags.forEach(r=>{if(!byDate.has(r.date))byDate.set(r.date,[]);byDate.get(r.date).push(r);});
   const perBank={},gaps=[];
   ACCOUNTS.forEach(a=>{
     const all=flags.filter(r=>r.bank===a.id).sort((x,y)=>Date.parse(x.at)-Date.parse(y.at)||x.id-y.id);
-    // 잔액 없는 거래는 예상 잔액에만 반영하고, 다음 잔액 있는 거래에서 비교(같은 돈을 누락으로 다시 세지 않게).
-    // perBank: 거래 후 잔액(알림에 없으면 마지막 확인 잔액 ± 이후 거래로 추정, estimated 표시). 확인 잔액이 한 번도 없으면 제외.
     perBank[a.id]=[];
     let expected=null;
     all.forEach(r=>{
@@ -1063,8 +762,6 @@ function txDerived(){
     });
   });
   const missingByDate=new Map();gaps.forEach(g=>{if(g.amount>0)missingByDate.set(g.date,(missingByDate.get(g.date)||0)+g.amount);});
-  // 환불 ↔ 원래 결제 짝(1:1): 같은 은행·같은 금액·환불 전 7일 안의 출금. 가게 이름이 같으면 그걸, 아니면 가장 최근 것.
-  // 국민은행 취소 알림은 가게 이름 대신 '출금취소'로 와서 이름만으로는 못 짝짓는다(2026-10-13 배달 환불이 '기타'에서 빠지던 문제)
   const refundOf=new Map(),usedOut=new Set();
   flags.filter(r=>r.type==='in'&&isRefund(r)).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||a.id-b.id).forEach(r=>{
     const t=Date.parse(r.at);
@@ -1076,41 +773,26 @@ function txDerived(){
   return txMemo;
 }
 const txMode=d=>!!S.txSince&&d>=S.txSince;
-// 가계부 기준 '날짜 시각' 비교용 값(분 단위, 하루 시작 새벽 6시부터)
 
-// 그날 0시 직전 총잔액: 계좌마다 그 전 마지막 거래 잔액과 마지막 캡처 중 더 늦은 것
-// 한 계좌라도 그 전 잔액을 알 수 없으면 null(모르는 잔액을 0원으로 치지 않는다)
 function balanceBefore(d){
   const perBank=txDerived().perBank;
   let sum=0;
   for(const a of ACCOUNTS){
     const rs=perBank[a.id];let lastTx=null;
     for(let i=rs.length-1;i>=0;i--){if(rs[i].date<d){lastTx=rs[i];break;}}
-    const cap=(S.captures||[]).filter(c=>capMs(c)<ledgerStartMs(d)&&c.balances&&c.balances[a.id]!=null).sort((x,y)=>capMs(y)-capMs(x))[0];
-    if(lastTx&&(!cap||Date.parse(lastTx.at)>=capMs(cap)))sum+=lastTx.balance;
-    else if(cap)sum+=cap.balances[a.id];
-    else return null;
+    if(!lastTx)return null;
+    sum+=lastTx.balance;
   }
   return sum;
 }
-// 알림 누락 감지: 같은 계좌의 앞 거래 잔액 ± 이번 금액이 이번 잔액과 다르면 그 사이 거래가 빠진 것.
-// 빠진 돈이 나간 쪽(+)이면 그날 지출로 센다(비관적으로), 들어온 쪽(−)이면 표시만.
 function txGaps(){return txDerived().gaps;}
-// 환불·취소 입금: 원래 출금을 지출에서 되돌린다
 const isRefund=r=>r.type==='in'&&/취소|환불/.test(String(r.method||'')+String(r.counterparty||''));
-// 그날 빠져나간 고정'지출' 중 같은 금액의 실제 출금과 짝지어지는 것만(고정입금은 제외: 알림 기간엔 입금이 지출 계산에 안 들어감).
-// 납부 표시만 있고 출금 알림이 없는 고정비는 차감하지 않는다(일반 지출이 사라지지 않게).
-// 새벽(6시 전) 자동이체: 가계부상 전날 거래지만 납부 표시는 실제 날짜로 했을 수 있다.
-// 납부일 P인 고정지출은 ① P-1일의 새벽 출금(실제 P일 0~6시)을 먼저, 없으면 ② P일 출금과 짝짓는다.
-// 과거·당일 거래만 보므로 나중에 들어온 거래가 이미 마감된 날의 결과를 바꾸지 않는다. 한 출금·한 고정지출은 한 번만.
-const isEarlyOf=(r,d)=>KST_DATE_FMT.format(new Date(r.at))===dayAfter(d); // 가계부 d일의 새벽(실제 d+1일) 거래
+const isEarlyOf=(r,d)=>KST_DATE_FMT.format(new Date(r.at))===dayAfter(d);
 function fixedMatchedOn(d,outs){
-  const paidFixed=[...(S.fixed||[]).filter(f=>f.paid),...(S.fixedPaidLog||[])].filter(f=>f.type!=='income'&&f.affectsBalance!==false&&f.txId==null); // 거래가 연결된 건 txDailySpent에서 처리
+  const paidFixed=[...(S.fixed||[]).filter(f=>f.paid),...(S.fixedPaidLog||[])].filter(f=>f.type!=='income'&&f.affectsBalance!==false&&f.txId==null);
   const pool=outs.map(r=>({a:r.amount,early:isEarlyOf(r,d)}));let sum=0;
   const take=(f,cond)=>{const i=pool.findIndex(p=>cond(p)&&p.a===(f.amount||0));if(i<0)return false;sum+=pool[i].a;pool.splice(i,1);return true;};
-  // ① 다음 날 납부로 표시된 것 ↔ 오늘의 새벽 출금
   paidFixed.filter(f=>f.paidDate===dayAfter(d)).forEach(f=>take(f,p=>p.early));
-  // ② 오늘 납부로 표시된 것: 어제 새벽 출금과 이미 짝지어졌으면 건너뜀(어제 계산과 같은 순서로 재현)
   const prev=dayBefore(d);
   const prevEarly=(txDerived().byDate.get(prev)||[]).filter(r=>r.type==='out'&&!r.isTransfer&&isEarlyOf(r,prev)).map(r=>r.amount);
   paidFixed.filter(f=>f.paidDate===d).forEach(f=>{
@@ -1119,30 +801,23 @@ function fixedMatchedOn(d,outs){
   });
   return sum;
 }
-// 고정지출에 자동 연결된 거래: 거래 id → 예정 금액(예정액은 주기 시작 때 이미 예산에서 빠져 있음)
 function fixedLinks(){
   const m=new Map();
   [...(S.fixed||[]),...(S.fixedPaidLog||[])].forEach(f=>{if(f.txId!=null&&f.type!=='income')m.set(f.txId,f.amount||0);});
   return m;
 }
-// 저축 합계(가계부 날짜 from~to). 고정지출로 연결된 저축(예: 신한 2만 원)은 고정지출로만 센다.
 function cycleSavings(from=S.budgetStart,to=toStr()){
   if(!from||!S.txSince)return 0;
   const linked=fixedLinks();
   return txWithFlags().filter(r=>r.savings&&!linked.has(r.id)&&r.date>=from&&r.date<=to).reduce((a,r)=>a+r.amount,0);
 }
-// 월급 아닌 입금(경비정산·더치페이 등)은 쓸 수 있는 돈에 더한다(2026-09-30 사용자 결정). 거래를 눌러 하나씩 뺄 수 있다(S.txIncomeOff).
-// 대상 아님: 내 계좌 이동·본인 이름 입금(추정 이동)·저금통에서 꺼낸 돈·환불(지출에서 차감)·월급(후보 포함).
-// 고정 입금 항목은 이미 예산에 들어 있으니 비슷한 금액(±1천 원 또는 ±20%, 고정지출 연결과 같은 기준) 입금 하나씩은 빼고 센다(이중 계산 방지).
 const incomeEligible=(r,sal)=>r.type==='in'&&!r.isTransfer&&!r.ownGuess&&!isPiggyBank(r)&&!isRefund(r)&&!sal.has(r.id);
-// 본인 이름만 일치하는 입금은 이동으로 확정하지 않고, 현재 주기에서 직접 확인한다.
 function pendingOwnIncomeRows(){
   if(!S.budgetStart||!S.txSince)return[];
   const sal=salaryAllIds(),today=toStr();
   return txWithFlags().filter(r=>r.ownGuess&&incomeEligible({...r,ownGuess:false},sal)&&r.date>=S.budgetStart&&r.date>=S.txSince&&r.date<=today&&!(S.txIncomeOff||{})[r.id]);
 }
 function resolveOwnIncome(id,transfer){
-  // 알림을 연 뒤 대응 출금이 도착했거나 이미 선택한 경우, 낡은 버튼으로 덮지 않는다.
   if(typeof transfer!=='boolean'||!pendingOwnIncomeRows().some(r=>r.id===id)){render();return;}
   const before=S;
   const next={...S,txOverrides:{...(S.txOverrides||{}),[id]:{...(S.txOverrides||{})[id],transfer}}};
@@ -1178,13 +853,9 @@ function txDailySpent(d){
   const spent=out+missing-fixedMatchedOn(d,outs)-refunds+linkedDiff;
   return{spent,missing,todayDate:d,prevTotal:balanceBefore(d),todayTotal:null,source:'tx'};
 }
-// 받은 거래로 상태 갱신: 시작일(txSince)과 계좌별 최신 잔액.
-// coveredFromMs: 이번에 빠짐없이 받은 범위의 시작(없으면 null)
 function applyTxToState(coveredFromMs){
   let changed=false;
   if(!S.txSince){
-    // 첫 알림이 온 다음 날부터 알림으로 집계(그날은 알림 전 거래가 빠져 있을 수 있음).
-    // 캡처가 없어져서 두 은행을 모두 기다리면 그동안 아무것도 안 잡힌다 → 먼저 온 은행 기준, 아직 안 온 은행은 벨·잔액 카드로 안내.
     const firsts=ACCOUNTS.map(a=>TX.rows.filter(r=>r.bank===a.id).map(r=>txDate(r.at)).sort()[0]).filter(Boolean);
     if(firsts.length){S.txSince=dayAfter(firsts.sort()[0]);changed=true;}
   }
@@ -1192,13 +863,10 @@ function applyTxToState(coveredFromMs){
   S.balanceEst={...(S.balanceEst||{})};
   const pb=txDerived().perBank;
   ACCOUNTS.forEach(a=>{
-    // 마지막 거래 후 잔액(알림에 잔액이 없었으면 추정). 추정이면 표시에 '추정'을 붙인다.
     const last=[...pb[a.id]].sort((x,y)=>Date.parse(y.at)-Date.parse(x.at)||y.id-x.id)[0];
     if(!last)return;
     const prevAt=S.balanceAt[a.id]?Date.parse(S.balanceAt[a.id]):-Infinity,lastAt=Date.parse(last.at);
-    // 더 늦은 시각이거나, 같은 분이면 더 나중에 저장된 거래(id가 큰 것)가 최신. 캡처로 맞춘 뒤엔 balanceTxId가 비어 있음.
     const newer=lastAt>prevAt||(lastAt===prevAt&&S.balanceTxId[a.id]!=null&&last.id>S.balanceTxId[a.id]);
-    // 같은 마지막 거래라도 그 사이 빠졌던 거래가 늦게 들어오면 추정 잔액이 바뀐다 → 값·추정 표시를 다시 맞춘다
     const same=S.balanceTxId[a.id]!=null&&S.balanceTxId[a.id]===last.id;
     if(newer||same){
       if(!!S.balanceEst[a.id]!==!!last.estimated){S.balanceEst[a.id]=!!last.estimated;changed=true;}
@@ -1206,47 +874,37 @@ function applyTxToState(coveredFromMs){
       if(S.balanceAt[a.id]!==last.at||S.balanceTxId[a.id]!==last.id){S.balanceAt[a.id]=last.at;S.balanceTxId[a.id]=last.id;changed=true;}
     }
   });
-  // 받기 실패 중 강제로 마감된 주기가 있으면, 이제 받은 거래로 그 주기 지출을 다시 계산
-  // 불완전 주기 각각: 받은 범위가 그 주기 시작 전날까지 덮을 때만 다시 계산하고 확정(일부만 받았으면 불완전 유지)
   (S.cycles||[]).forEach(c=>{
     if(c.incomplete&&coveredFromMs!=null&&coveredFromMs<=Date.parse(dayBefore(c.start)+'T00:00:00+09:00')){
       c.spent=sumSpentInRange(c.start,c.end);delete c.incomplete;changed=true;
-      if(c.income!=null){const inc=cycleIncome(c.start,c.end);c.effective+=inc-c.income;c.income=inc;} // 입금도 다시(입금 반영 전에 마감된 주기는 그대로)
+      if(c.income!=null){const inc=cycleIncome(c.start,c.end);c.effective+=inc-c.income;c.income=inc;}
     }
   });
-  if(linkFixedTx())changed=true; // 마감 전 연결
+  if(linkFixedTx())changed=true;
   if(syncSalaryCycle())changed=true;
   if(linkFixedTx())changed=true;
   if(changed)save();
   render();
 }
-// 새 거래만 받는다(after=마지막 id−20으로 겹쳐 읽어 동시에 들어온 거래 누락 방지). 하루 한 번은 최근 7일 전체로 빈 곳을 채운다.
-// 실패하면 다시 시도하지 않고 다음에 앱을 열거나 화면으로 돌아올 때 받는다. (Supabase 월 5GB 한도)
-let txFetching=false,txRefetchPending=false; // 받는 중에 다시 받기 요청이 오면 끝난 뒤 한 번 더
-// 돌려주는 값: 주기를 마감해도 되는지(알림 미사용·방금 받음·받기 성공 → true, 진행 중·실패 → false)
+let txFetching=false,txRefetchPending=false;
 async function fetchTx(){
   if(!S.supabaseUrl||!S.txReadSecret)return true;
   if(txFetching||isStale())return false;
-  if(TX.lastFetch&&Date.now()-TX.lastFetch<60e3)return !TX.error; // 1분 안에 또 열면 건너뜀(전송량 절약)
+  if(TX.lastFetch&&Date.now()-TX.lastFetch<60e3)return !TX.error;
   txFetching=true;TX.lastFetch=Date.now();
   try{
     const full=!TX.lastFull||Date.now()-TX.lastFull>20*3600e3;
-    // 다시 받아야 할 시작점(가장 이른 것, 최대 45일 — 서버도 45일로 제한):
-    //  캐시가 비었으면 이번 주기 시작 전날 / 불완전하게 마감된 주기가 있으면 그 주기 시작 전날 /
-    //  마지막 전체 확인이 7일보다 오래됐으면 그때 하루 전 / 그 밖엔 하루 한 번 최근 7일
     const kstDay0=d=>Date.parse(d+'T00:00:00+09:00');
     const needFrom=[];
     if(!TX.rows.length&&S.budgetStart)needFrom.push(kstDay0(dayBefore(S.budgetStart)));
-    (S.cycles||[]).filter(c=>c.incomplete&&txRecoverable(c)).forEach(c=>needFrom.push(kstDay0(dayBefore(c.start)))); // 다시 받을 수 있는 불완전 주기
+    (S.cycles||[]).filter(c=>c.incomplete&&txRecoverable(c)).forEach(c=>needFrom.push(kstDay0(dayBefore(c.start))));
     if(TX.lastFull&&Date.now()-TX.lastFull>7*86400e3)needFrom.push(TX.lastFull-86400e3);
     const backfill=needFrom.length>0;
     const sinceMs=Math.max(backfill?Math.min(...needFrom):Date.now()-7*86400e3,Date.now()-45*86400e3);
     const q=(full||backfill)?`since=${encodeURIComponent(new Date(sinceMs).toISOString())}`:`after=${Math.max(0,(TX.maxId||0)-3)}`;
-    // 응답이 15초 안에 안 오면 끊는다(무한 대기로 주기 마감이 막히지 않게)
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),15000);
     let res,rows=[],truncated=false,appliedSince=NaN;
     try{
-      // 한 번에 최대 500건 → 500건이 오면 마지막 id 뒤를 이어서(최대 20쪽) 읽는다. 본문 읽기까지 15초 안에.
       let after=null;
       for(let page=0;page<20;page++){
         const qq=after==null?q:(q.startsWith('since=')?`${q}&after=${after}`:`after=${after}`);
@@ -1256,20 +914,18 @@ async function fetchTx(){
         const part=await res.json();rows.push(...part);
         if(part.length<500)break;
         after=part[part.length-1].id;
-        if(page===19)truncated=true; // 20쪽(1만 건)을 다 채웠으면 끝까지 못 받은 것
+        if(page===19)truncated=true;
       }
     }finally{clearTimeout(to);}
     if(!res.ok){TX.error=res.status===401?'읽기 키가 맞지 않아요':`오류 ${res.status}`;saveTxCache();renderTx();renderBell();return false;}
     const byId=new Map(TX.rows.map(r=>[r.id,r]));rows.forEach(r=>byId.set(r.id,r));
-    const cut=Date.now()-100*86400e3; // 이 기기엔 최근 100일만(캡처 보관 3개월보다 길게)
+    const cut=Date.now()-100*86400e3;
     TX.rows=[...byId.values()].filter(r=>Date.parse(r.at)>=cut).sort((a,b)=>a.id-b.id);
     TX.maxId=Math.max(TX.maxId||0,0,...TX.rows.map(r=>r.id));
     const sinceRead=(full||backfill)&&!truncated;
     if(sinceRead)TX.lastFull=Date.now();
     TX.error=truncated?'거래가 너무 많아 일부만 받았어요':null;
     try{localStorage.setItem(TX_STORE,JSON.stringify(TX));}catch(e){}
-    // 끝까지 받은 전체 범위(since)만 '확인된 범위'로 넘긴다 → 불완전 주기는 그 범위가 주기 시작을 덮을 때만 확정
-    // 서버가 알려준 실제 시작점이 있으면 그걸로(없으면 요청값과 45일 중 늦은 쪽)
     applyTxToState(sinceRead?(Number.isFinite(appliedSince)?Math.max(appliedSince,sinceMs):sinceMs):null);
     TX.lastOk=Date.now();
     await fetchTxStatus();
@@ -1282,8 +938,6 @@ async function fetchTx(){
   }
 }
 const saveTxCache=()=>{try{localStorage.setItem(TX_STORE,JSON.stringify(TX));}catch(e){}};
-// 알림센터용 수집 상태(생존 신호·미해석·은행별 마지막 거래). 실패하면 이전 값을 두고 '확인 못 함'으로 표시.
-// KB Pay 가게 이름 힌트: 마지막으로 받은 id 뒤만(행당 수십 바이트). 실패해도 거래·상태엔 영향 없음.
 async function fetchCardHints(signal){
   try{
     const have=new Map((TX.hints||[]).map(h=>[h.id,h]));let after=TX.hintMax||0;
@@ -1313,14 +967,12 @@ async function fetchTxStatus(){
   try{localStorage.setItem(TX_STORE,JSON.stringify(TX));}catch(e){}
 }
 const bankName=id=>(ACCOUNTS.find(a=>a.id===id)||{n:id}).n;
-// 계좌 잔액: 은행 알림(거래 후 잔액)으로만 갱신. 언제 알림 기준인지 같이 보여준다(오래된 값을 '현재'처럼 보이지 않게).
 const fromTx=id=>!!(S.balanceTxId&&S.balanceTxId[id]!=null&&S.balanceAt&&S.balanceAt[id]);
 function balWhen(id){return fromTx(id)?txWhen(S.balanceAt[id]):null;}
 function renderBalTile(){
   const el=document.getElementById('balTotal'),sub=document.getElementById('balSub');if(!el)return;
   const known=ACCOUNTS.filter(a=>fromTx(a.id));
   const waiting=ACCOUNTS.filter(a=>!fromTx(a.id)).map(a=>a.n);
-  // 모든 계좌 잔액을 알 때만 합계. 가장 오래된 계좌 기준으로 '언제 값인지' 표시, 추정이 섞였으면 표시.
   el.textContent=waiting.length?'—':won(ACCOUNTS.reduce((s,a)=>s+(S.balances[a.id]||0),0));
   const oldest=known.length?Math.min(...known.map(a=>Date.parse(S.balanceAt[a.id]))):0;
   const est=known.some(a=>S.balanceEst&&S.balanceEst[a.id]);
@@ -1334,16 +986,10 @@ function renderAccBal(){
   }).join('');
 }
 
-// ── 알림센터(벨) ──
-// 텔레그램·서버 크론 없이, 앱을 열거나 새로고침할 때 이 기기에서 계산한다(서버 호출은 거래 받기 때 상태 한 번뿐).
-// 앱을 열지 않으면 알 수 없으므로 '마지막으로 확인한 시각'을 함께 보여준다.
-// 확인 표시는 이 기기에만 저장(기기 간 덮어쓰기 충돌 없음). 알림 id에 발생 시각을 넣어 같은 문제가 다시 생기면 새 알림이 된다.
 const NOTICE_SEEN_KEY='mp_notice_seen';
 let noticeSeen=(()=>{try{return JSON.parse(localStorage.getItem(NOTICE_SEEN_KEY)||'[]');}catch(e){return[];}})();
 const HOUR_MS=3600e3;
 const agoText=ms=>{const h=Math.floor((Date.now()-ms)/HOUR_MS);return h<1?'방금':h<48?`${h}시간 전`:`${Math.floor(h/24)}일 전`;};
-// 계속되는 장애(동기화·거래 받기·상태 확인)는 '정상→장애'로 바뀐 순간을 사건 시작으로 기억한다.
-// 장애가 이어지는 동안은 같은 알림(날짜가 바뀌어도), 복구 뒤 다시 나면 새 알림.
 const INCIDENT_KEY='mp_incidents';
 let incidents=(()=>{try{return JSON.parse(localStorage.getItem(INCIDENT_KEY)||'{}');}catch(e){return{};}})();
 function incidentStart(key,active,resolved){
@@ -1354,9 +1000,7 @@ function incidentStart(key,active,resolved){
   return now;
 }
 function computeNotices(){
-  // 설명은 첫 문장만(부가 문구 없이, 2026-09-26 사용자)
   const out=[];const add=(id,level,title,body,tab,acts)=>out.push({id,level,title,body:String(body||'').split(/(?<=[요다]). /)[0].replace(/.$/,''),tab,acts});
-  // 월급·주기
   salaryCandidates().filter(c=>c.ambiguous&&(!S.salaryMonth||c.month>=S.salaryMonth)).forEach(c=>add('salpick-'+c.month,'warn','어느 입금이 월급이에요?',
     `${c.month.replace('-','년 ')}월 월급 후보가 ${c.ambiguous.length}건이에요(200만 원 이상). 월급을 골라 주세요.`,null,
     c.ambiguous.map(p=>({t:`${p.date.slice(5).replace('-','/')} ${won(p.amount)}`,js:`pickSalary('${c.month}',${Number(p.id)})`}))));
@@ -1375,20 +1019,16 @@ function computeNotices(){
   if(syncErr)add('sync-'+syncErr,'warn','동기화 실패',`${agoText(syncErr)}부터 이 기기 변경이 클라우드에 저장되지 않았어요. 연결을 확인하고 앱을 다시 열어 주세요. 계속되면 설정에서 클라우드 불러오기로 정리해요.`,'settings');
   (S.cycles||[]).filter(c=>c.incomplete).forEach(c=>add('cyc-'+c.start,'info','지난 예산 주기 결산이 임시값이에요',txRecoverable(c)?`${c.start.slice(5)}~${c.end.slice(5)} 주기는 거래를 다 받지 못했거나 고정지출 납부 표시가 바뀌었어요. 거래를 다시 받으면 자동으로 계산돼요.`:`${c.start.slice(5)}~${c.end.slice(5)} 주기는 서버 보관 기간(45일)이 지나 다시 계산할 수 없어요. 기존 결산을 그대로 둬요.`,'home'));
   const useTx=!!S.txReadSecret;
-  // 거래 받기: 오류가 보이면 시작, 받기 성공(오류 없음)이면 해제. 상태 조회: 상태 조회가 성공해야 해제(거래 받기 실패로는 해제 안 함)
   const txErr=incidentStart('tx',useTx&&!!TX.error,!TX.error&&(TX.lastOk||0)>(incidents.tx||0));
   const stErr=incidentStart('status',useTx&&!!TX.statusError,!TX.statusError&&(TX.statusAt||0)>(incidents.status||0));
-  if(!useTx)return out; // 입출금 알림을 안 쓰면 여기까지
+  if(!useTx)return out;
   if(txErr)add('txerr-'+txErr,'warn','거래를 받지 못했어요',`${TX.error||'연결 확인 중'}. 마지막 성공: ${TX.lastOk?agoText(TX.lastOk):'없음'}. 그동안의 지출은 반영되지 않았을 수 있어요.`,'capture');
-  // 한 은행만 알림이 오고 있으면: 다른 은행 지출은 아직 안 잡힌다
   if(TX.rows.length){const none=ACCOUNTS.filter(a=>!TX.rows.some(r=>r.bank===a.id));
     none.forEach(a=>add('wait-'+a.id,'info',`${a.n} 지출은 아직 집계되지 않아요`,`${a.n} 알림을 한 번도 받지 못했어요. 첫 알림이 오면 그때부터 자동으로 잡혀요(MacroDroid 매크로·은행 앱 알림 확인).`,'capture'));}
-  // 로컬에 받아 둔 거래로 계산하는 알림(상태 조회와 무관)
   const since=S.budgetStart||toStr();
   const rows=txWithFlags().filter(r=>txDate(r.at)>=since);
   const review=rows.filter(r=>r.needs_review);
   if(review.length)add('rev-'+review[review.length-1].id,'info',`확인이 필요한 거래 ${review.length}건`,'알림 내용이 애매해서 금액·방향을 확인해야 하는 거래가 있어요.','capture');
-  // 서버 수집 상태(마지막으로 확인한 시점 기준으로 판정)
   if(stErr)add('sterr-'+stErr,'warn','자동화 상태를 확인하지 못했어요',`폰 자동화 상태를 못 읽었어요. 마지막 확인: ${TX.statusAt?agoText(TX.statusAt):'없음'}. 아래 상태 알림은 그 시점 기준이에요.`,'capture');
   const st=TX.status;
   if(!st||!TX.statusAt){if(!stErr&&!txErr)add('st-none','info','자동화 상태를 아직 확인하지 못했어요','거래를 한 번 받으면 폰 자동화 상태가 표시돼요.','capture');return out;}
@@ -1403,9 +1043,7 @@ function computeNotices(){
   const anyCollected=!!st.heartbeatAt||ACCOUNTS.some(a=>lastTx[a.id]);
   ACCOUNTS.forEach(a=>{
     const at=lastTx[a.id];
-    // 2일(2026-10-15, 14일→2일): 카카오뱅크가 알림톡→앱 푸시로 바꿔 사흘간 조용히 끊긴 일 재발 방지. 평소 은행별 최대 공백 2~4일이라 가끔 회색 점이 뜰 수 있다.
     if(at&&asOf-Date.parse(at)>2*24*HOUR_MS)add(`quiet-${a.id}-${at}`,'info',`${a.n} 알림이 2일 넘게 없어요`,'거래가 없었다면 괜찮아요. 아니라면 은행 앱 알림 설정과 MacroDroid 매크로를 확인해 주세요.','capture');
-    // 자동화는 돌고 있는데 이 은행 알림은 한 번도 안 왔으면(처음부터 설정이 빠졌을 수 있음)
     if(!at&&anyCollected&&!out.some(n=>n.id==='wait-'+a.id))add(`never-${a.id}`,'info',`${a.n} 알림을 아직 한 번도 받지 못했어요`,`MacroDroid에 ${a.n} 매크로가 있는지, 은행 앱 알림이 켜져 있는지 확인해 주세요(설정 가이드 참고).`,'settings');
   });
   return out;
@@ -1426,10 +1064,7 @@ function openNotices(){
   const list=renderBell();
   const el=document.getElementById('noticeList');
   el.innerHTML=list.length?list.map(n=>`<div class="nt-item ${n.level}${noticeSeen.includes(n.id)?' seen':''}"><span class="nt-mark"></span><div><div class="nt-t">${escapeHtml(n.title)}</div><div class="nt-b">${escapeHtml(n.body)}</div>${(n.acts||[]).map(a=>`<button class="nt-go" style="margin-right:12px" onclick="closeNotices();${a.js}">${escapeHtml(a.t)}</button>`).join('')}${n.tab?`<button class="nt-go" onclick="closeNotices();showTab('${n.tab}')">보러 가기</button>`:''}</div></div>`).join(''):'<div class="nt-empty">확인할 알림이 없어요</div>';
-  const checked=S.txReadSecret?(TX.statusAt?`자동화 상태 확인: ${agoText(TX.statusAt)}${TX.statusError?' (최근 확인 실패)':''}`:'자동화 상태 확인 전'):'';
-  document.getElementById('noticeFoot').textContent='';void checked;
   document.getElementById('noticeModal').classList.remove('hidden');
-  // 열어서 본 것은 확인 처리(지금 목록에 없는 오래된 id는 정리)
   const ids=new Set(list.map(n=>n.id));
   noticeSeen=[...new Set([...noticeSeen.filter(id=>ids.has(id)),...list.map(n=>n.id)])];
   try{localStorage.setItem(NOTICE_SEEN_KEY,JSON.stringify(noticeSeen));}catch(e){}
@@ -1466,7 +1101,6 @@ function renderTx(){
     return `<div class="tx-row" onclick="openTxSheet(${Number(r.id)})"><div style="width:7px;height:7px;border-radius:50%;background:${a.c};flex:none"></div><div class="tx-main"><div class="tx-cp">${escapeHtml(r.merchant||r.counterparty||r.method||'')}</div><div class="tx-sub">${txWhen(r.at)} · ${bankName(r.bank)}${tags}</div></div><div class="tx-amt ${r.type==='in'?'in':''}">${r.type==='in'?'+':'−'}${won(r.amount)}</div></div>`;
   }).join('')+(adjustment?`<div class="tx-row"><div class="tx-main"><div class="tx-cp">${escapeHtml(S.spentAdjust.note||'직접 기록')}</div><div class="tx-sub">${S.spentAdjust.date.slice(5).replace('-','/')} · 거래 알림 연결 전</div></div><div class="tx-amt">−${won(adjustment)}</div></div>`:'');
 }
-// 거래를 눌러 '내 계좌끼리 이동'인지 직접 정한다(지출 계산에 반영, 다른 기기에도 동기화)
 function toggleTxTransfer(id,want){
   const r=txWithFlags().find(x=>x.id===id);if(!r)return;
   const before=S,next={...S,txOverrides:{...(S.txOverrides||{}),[id]:{...(S.txOverrides||{})[id],transfer:typeof want==='boolean'?want:!r.isTransfer}}};
@@ -1474,15 +1108,12 @@ function toggleTxTransfer(id,want){
   if(!save()&&S===next)S=before;
   render();
 }
-// ═══ 카테고리(2026-09-26): 가맹점 이름 규칙(category.js) → 사용자가 정한 가게(S.catMap) → 이 거래만(S.txCat) 순으로 우선 ═══
 const CAT_COLORS={식비:'#4F46E5',카페:'#8B6CF6',편의점:'#14B8A6',쇼핑:'#F59E0B',옷:'#D946EF',교통:'#22C55E',약속:'#FB923C',병원:'#EF6A7B',배달:'#38BDF8',피시방:'#64748B',직접:'#84CC16',기타:'#CBD5E1'};
-// '직접' 칸은 사용자가 정한 이름으로 보인다(저장 키는 '직접' 그대로라 이름을 바꿔도 지정한 거래가 유지됨, 2026-10-07)
 const catName=c=>c==='직접'?(S.customCat||'직접 입력'):c;
-// 내가 만든 카테고리(S.customCats): 거래마다 '＋ 직접 입력'으로 이름을 정하면 하나씩 늘어난다(버스·키보드…, 2026-10-13 사용자). 예전 '직접' 한 칸은 migrateCustomCat이 이름 카테고리로 옮긴다.
 const allCats=()=>[...Category.CATS.filter(c=>c!=='직접'&&c!=='기타'),...(S.customCats||[]).filter(c=>!Category.CATS.includes(c)),'기타'];
 const CUSTOM_COLORS=['#84CC16','#06B6D4','#A855F7','#F43F5E','#EAB308','#0EA5E9','#10B981','#F97316'];
 const catColor=c=>CAT_COLORS[c]||CUSTOM_COLORS[Math.max(0,(S.customCats||[]).indexOf(c))%CUSTOM_COLORS.length];
-const cleanCatName=v=>catLabel(String(v||'').replace(/["'`<>\\]/g,'')); // 버튼 onclick에 들어가므로 따옴표 등은 뺀다
+const cleanCatName=v=>catLabel(String(v||'').replace(/["'`<>\\]/g,''));
 function migrateCustomCat(){
   const n=cleanCatName(S.customCat);let changed=false;
   if(n){
@@ -1493,18 +1124,15 @@ function migrateCustomCat(){
   if(S.customCat!=null){delete S.customCat;changed=true;}
   return changed;
 }
-const catLabel=v=>Array.from(String(v||'').trim()).slice(0,10).join(''); // 이모지를 반으로 자르지 않게 글자 단위 10자
-const ownCat=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)&&(Category.CATS.includes(o[k])||(S.customCats||[]).includes(o[k]))?o[k]:null; // 상속 속성·엉뚱한 값 무시
+const catLabel=v=>Array.from(String(v||'').trim()).slice(0,10).join('');
+const ownCat=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)&&(Category.CATS.includes(o[k])||(S.customCats||[]).includes(o[k]))?o[k]:null;
 function txCategory(r){
   const t=ownCat(S.txCat,r.id);if(t)return t;
-  // 환불은 원래 구매(같은 가게·같은 금액, 먼저 나간 출금)와 같은 카테고리
   if(r.type==='in'&&isRefund(r)){const oid=txDerived().refundOf.get(r.id);const o=oid!=null&&txWithFlags().find(x=>x.id===oid);if(o)return txCategory(o);}
   const name=r.merchant||r.counterparty;
   const key=Category.key(name);const m=key&&ownCat(S.catMap,key);if(m)return m;
   return Category.categorize(name);
 }
-// 선택한 월급 주기 카테고리별 지출. 저축·내 계좌 이동·고정지출 연결 출금은 빼고, 환불은 그 가게 카테고리에서 뺀다.
-// 합계가 이번 달 막대(totSpent: 누락 의심·고정비 차이 포함)와 같도록 차이는 '기타'에 둔다.
 function cycleCategoryTotals(from=S.budgetStart,to=toStr(),total=Math.max(0,totSpent())){
   const out=Object.fromEntries([...allCats(),'직접'].map(c=>[c,0]));
   if(!from||!S.txSince)return{out,total:0};
@@ -1515,7 +1143,6 @@ function cycleCategoryTotals(from=S.budgetStart,to=toStr(),total=Math.max(0,totS
     if(r.type==='out')out[c]+=r.amount;
     else if(isRefund(r))out[c]-=r.amount;
   });
-  // 합계는 항상 이번 달 막대(totSpent)와 같다. 환불이 더 커서 음수인 카테고리는 0으로 보이고, 나머지 차이는 기타.
   const named=Object.keys(out).filter(c=>c!=='기타').reduce((a,c)=>a+out[c],0);
   out['기타']+=total-named-out['기타'];
   Object.keys(out).forEach(c=>{if(out[c]<0)out[c]=0;});
@@ -1532,7 +1159,6 @@ function renderCatCard(){
   const title=previous?'지난 주기 지출':'이번 달 지출';
   const header=`<div class="cat-hd"><span class="t">${title}</span><span class="v num">${won(total)}</span></div>`
     +(prev?`<div class="tx-periods"><button type="button" class="${previous?'':'on'}" aria-pressed="${!previous}" onclick="selectCatPeriod('current')">이번 주기</button><button type="button" class="${previous?'on':''}" aria-pressed="${previous}" onclick="selectCatPeriod('previous')">지난 주기</button></div><div class="tx-period-info">${from.slice(5).replace('-','/')}~${to.slice(5).replace('-','/')}</div>`:'');
-  // 제목은 위 '이번 달' 막대와 같은 월급 주기라 '이번 달 지출'(2026-10-09 사용자 A안 — 시작 달 '9월'이 달력과 어긋나 보여서)
   const list=Object.keys(out).map(c=>({c,v:out[c]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
   if(!list.length){el.innerHTML=header+`<div class="cat-empty">아직 지출이 없어요</div>`;return;}
   if(catSel&&!list.some(x=>x.c===catSel))catSel=null;
@@ -1547,7 +1173,6 @@ function renderCatCard(){
       <div class="cat-list">${list.map(x=>`<div class="cat-row${catSel===x.c?' on':''}" onclick="selCat('${x.c}')"><i style="background:${catColor(x.c)}"></i><span class="nm">${escapeHtml(catName(x.c))}</span><span class="pc num">${pct(x.v)}%</span><span class="am num">${won(x.v)}</span></div>`).join('')}</div>
     </div>${sel?catTxHtml(sel.c,sel.v,from,to):''}`;
 }
-// 고른 카테고리의 선택한 주기 거래(최근 순). 누르면 카테고리 바꾸기. 알림 누락 추정분은 기타에만 한 줄.
 function catTxHtml(cat,catTotal,from=S.budgetStart,to=toStr()){
   const linked=fixedLinks();
   const rows=txWithFlags().filter(r=>r.date>=from&&r.date<=to&&r.date>=S.txSince&&!r.isTransfer&&!r.savings&&!linked.has(r.id)
@@ -1559,7 +1184,6 @@ function catTxHtml(cat,catTotal,from=S.budgetStart,to=toStr()){
   return`<div class="cat-tx">${adjRow}${rows.map(r=>`<div class="cat-tx-row" onclick="openTxSheet(${Number(r.id)})"><span class="d num">${txDate(r.at).slice(5).replace('-','/')}</span><span class="m">${escapeHtml(r.merchant||r.counterparty||r.method||'')}</span><span class="a num">${r.type==='in'?'+':''}${won(r.amount)}</span></div>`).join('')}${extra>0?`<div class="cat-tx-row"><span class="d"></span><span class="m" style="color:var(--text3)">누락 추정</span><span class="a num">${won(extra)}</span></div>`:''}</div>`;
 }
 function selCat(c){catSel=catSel===c?null:c;renderCatCard();}
-// 거래 누르면: 카테고리 고르기(같은 가게 기억) + 내 계좌 이동 표시
 function openTxSheet(id){
   const r=txWithFlags().find(x=>x.id===id);if(!r)return;
   const cur=txCategory(r);
@@ -1569,7 +1193,6 @@ function openTxSheet(id){
   mv.textContent=r.isTransfer?(r.type==='in'?'새로 받은 돈으로':'지출로 표시'):'내 계좌 이동으로';
   const wantTransfer=!r.isTransfer;
   mv.onclick=()=>{document.getElementById('txModal').classList.add('hidden');if(pending)resolveOwnIncome(id,true);else toggleTxTransfer(id,wantTransfer);};
-  // 월급 아닌 입금: 쓸 수 있는 돈에 더할지(기본 더함)
   const pending=pendingOwnIncomeRows().some(x=>x.id===id);
   const inc=document.getElementById('txmIncome'),canInc=pending||incomeEligible(r,salaryAllIds())&&r.date>=S.budgetStart&&r.date>=(S.txSince||'');
   inc.classList.toggle('hidden',!canInc);
@@ -1577,7 +1200,6 @@ function openTxSheet(id){
   inc.onclick=()=>{document.getElementById('txModal').classList.add('hidden');if(pending)resolveOwnIncome(id,false);else toggleTxIncome(id);};
   document.getElementById('txModal').classList.remove('hidden');
 }
-// 새 이름으로 카테고리 만들기: 칠 때마다 정한다. 같은 이름이 있으면 그걸 쓴다.
 function setTxCatNew(id){
   const n=cleanCatName(prompt('카테고리 이름을 입력해 주세요 (예: 버스, 키보드)'));if(!n)return;
   if(!Category.CATS.includes(n)&&!(S.customCats||[]).includes(n))S.customCats=[...(S.customCats||[]),n];
@@ -1595,19 +1217,15 @@ function setTxCat(id,cat){
 function getBD(){
   if(!S.budgetStart||!S.budgetEnd)return{total:30,elapsed:15,remaining:15};
   const st=new Date(S.budgetStart),en=new Date(S.budgetEnd);
-  const[ty,tm,tdd]=toStr().split('-').map(Number);const td=new Date(Date.UTC(ty,tm-1,tdd)); // KST 오늘(UTC 자정) 기준
+  const[ty,tm,tdd]=toStr().split('-').map(Number);const td=new Date(Date.UTC(ty,tm-1,tdd));
   const total=Math.max(1,Math.round((en-st)/86400000)+1);
   const elapsed=Math.max(0,Math.min(total,Math.round((td-st)/86400000)+1));
   const remaining=Math.max(1,total-elapsed+1);
   return{total,elapsed,remaining};
 }
-// 쓴 돈 = 실사용예산(월예산-고정지출) - 쓸 수 있는 잔액(총잔액-미납고정지출)
 const totSpent=()=>{
-  // 예산기간이 설정돼 있으면 기간 내 '실제 하루지출 합산'(입금 무시)으로 계산.
-  // 순잔액차이(예산-사용가능잔액) 방식은 예산 시작일 등에 입금이 들어오면 소진이 0으로 뭉개져서 바꿈.
-  if(S.budgetStart&&S.budgetEnd&&((S.captures&&S.captures.length)||S.txSince)){
+  if(S.budgetStart&&S.budgetEnd&&S.txSince){
     const today=toStr();
-    // 월급 자동 판정이면 주기는 다음 월급이 와야 닫힌다 → 종료일이 지나 월급을 기다리는 동안에도 오늘까지 합산(결산과 같게)
     const end=today<S.budgetEnd||(S.payer&&today>S.budgetEnd)?today:S.budgetEnd;
     return sumSpentInRange(S.budgetStart, end);
   }
@@ -1615,143 +1233,59 @@ const totSpent=()=>{
   if(tb<=0)return 0;
   return Math.max(0, effectiveBudget() - usableBal());
 };
-const ydSpent=()=>{const[y,m,d]=toStr().split('-').map(Number);const yd=new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10);return getMemos(yd).filter(c=>c.type!=='income').reduce((a,c)=>a+(c.amt||0),0);};
-// 어제 실제 지출/입금 — 캡처가 있으면 잔액 차이(부호 있음, 입금이면 음수)를 우선 쓰고, 캡처가 없을 때만 메모 합계(지출만)로 대체.
-// 양수=지출, 음수=입금, 0=변동없음.
-function getYesterdaySpent(){
-  const[y,m,d]=toStr().split('-').map(Number);
-  const ydStr=new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10);
-  const ydDaily=getDailySpent(ydStr);
-  return (ydDaily&&!ydDaily.noCaptureToday)?ydDaily.spent:ydSpent();
-}
-// 어제 지출/입금을 문장으로 표현 (양수=지출, 음수=입금, 0=변동없음)
-function ydSpentPhrase(amt){
-  if(amt>0)return`어제 ${won(amt)} 썼어요`;
-  if(amt<0)return`어제 ${won(Math.abs(amt))} 입금됐어요`;
-  return'어제는 지출이 없었어요';
-}
 const totBal=()=>sumAcc(S.balances);
 
-// ── 주간 계산 ──────────────────────────────
-// 이번 주(월~일) 시작일과 경과/총 일수 구하기
 function getWeekInfo(){
   const[y,m,d]=toStr().split('-').map(Number);
-  const now=new Date(Date.UTC(y,m-1,d)); // KST 오늘(UTC 자정) 기준
-  const dow=now.getUTCDay(); // 0=일 1=월 ...
-  // 월요일 시작 기준
+  const now=new Date(Date.UTC(y,m-1,d));
+  const dow=now.getUTCDay();
   const offsetToMon=(dow===0)?6:(dow-1);
   const weekStart=new Date(now); weekStart.setUTCDate(now.getUTCDate()-offsetToMon);
   const weekStartStr=weekStart.toISOString().slice(0,10);
-  const elapsed=offsetToMon+1; // 오늘 포함 경과일 (1~7)
+  const elapsed=offsetToMon+1;
   const remaining=7-elapsed+1;
   return {weekStartStr, elapsed, total:7, remaining};
 }
 
-// 이번 주 쓴 돈 = 주 시작일 잔액 - 현재 잔액 (캡처 기반)
 function getWeeklySpent(){
   const {weekStartStr}=getWeekInfo();
   const today=toStr();
-  // 이번 주(월~오늘) 안에 캡처도 알림 기간도 없으면 계산 불가 → null ("캡처 올리면 계산돼요" 표시)
-  const hasCap=(S.captures||[]).some(c=>capDate(c)>=weekStartStr&&capDate(c)<=today);
-  if(!hasCap&&!txMode(today))return null;
-  // 순잔액차이 대신 '실제 하루지출 합산'(입금 무시). 예산 시작일 등에 입금이 들어와도
-  // 주간 지출이 0으로 뭉개지지 않고 진짜 쓴 돈만 잡힌다(막대그래프와 동일 소스).
+  if(!txMode(today))return null;
   return {spent: sumSpentInRange(weekStartStr, today)};
 }
 
-// 캡처 기록에서 '오늘'(실제 달력 기준)과 오늘 이전 가장 최근 날짜의 잔액 차이로 일일 지출 계산.
-// 오늘 캡처가 없어도 날짜는 항상 실제 오늘(toStr()) 기준이며, 00시가 지나면 자동으로 새 날짜로 전환되고
-// 그날 캡처가 없으면 지출 0원으로 처리한다(전날 이전 캡처와 비교해 stale하게 보여주지 않음).
 function getDailySpent(dateStr){
-  if(txMode(dateStr||toStr()))return txDailySpent(dateStr||toStr());
-  if(!S.captures||S.captures.length<1)return null;
-  const todayStr=dateStr||toStr();
-  // 각 캡처에 총잔액 추가 후, 날짜별로 그룹화(같은 날이면 시간 최신 것만 남김)
-  const withTotal=S.captures.map(c=>({
-    date:capDate(c),
-    minutes:capMs(c), // 실제 시각(ms): 같은 날 캡처 중 가장 늦은 것
-    total:sumAcc(c.balances)
-  }));
-  const byDate={};
-  withTotal.forEach(c=>{
-    if(!byDate[c.date]||c.minutes>byDate[c.date].minutes)byDate[c.date]=c;
-  });
-  // 오늘보다 이전인 날짜 중 가장 최근 것 = 비교 기준일
-  const prevDate=Object.keys(byDate).filter(d=>d<todayStr).sort((a,b)=>b.localeCompare(a))[0];
-  if(!prevDate)return null; // 오늘 이전 캡처가 아예 없으면 비교 불가
-  const prevTotal=byDate[prevDate].total;
-  const todayCap=byDate[todayStr];
-  if(!todayCap){
-    // 오늘 캡처가 아직 없으면 지출 0원으로 표시
-    return {spent:0, todayDate:todayStr, prevDate, todayTotal:null, prevTotal, noCaptureToday:true};
-  }
-  // 쓴 돈 = 전일 잔액 - 금일 잔액 (양수면 지출, 음수면 입금/충전)
-  // 오늘 실제로 빠져나간 고정지출은 제외 (이미 예산에서 선차감돼 있어 이중차감 방지)
-  const spent=prevTotal - todayCap.total - fixedPaidInRange(todayStr, todayStr);
-  return {spent, todayDate:todayStr, prevDate, todayTotal:todayCap.total, prevTotal};
+  const d=dateStr||toStr();
+  return txMode(d)?txDailySpent(d):null;
 }
 
-// 범위 [fromStr, toStr] 내 '실제 쓴 돈' 합계 — 각 캡처일의 하루지출(getDailySpent)을 더하되
-// 입금(음수 지출)·미캡처일은 제외한다. 순잔액차이 방식과 달리 기간 중 입금이 들어와도
-// 지출이 0으로 뭉개지지 않는다(예: 예산 시작일 입금). 캡처가 띄엄띄엄이어도
-// getDailySpent가 '직전 캡처'와 비교하므로 텔레스코핑으로 총액이 보존된다.
-// 알림으로 못 잡은 지출을 한 번에 적어 둔 조정 지출(기타). 예: 9월 주기 알림 연결 전 9/23~9/29 지출(2026-09-29 사용자).
-// S.spentAdjust={date,amount,note} — 그 날짜가 범위 안이면 합계에 더한다(이번 달·권장 지출·주기 결산에 같이 반영).
-// 금액은 유한한 양수만(음수·Infinity 등은 무시). 알림·캡처로 이미 잡힌 기간과 겹치지 않는 금액이어야 한다.
 const spentAdjustIn=(from,to)=>{const a=S.spentAdjust,v=a?Number(a.amount):0;return a&&a.date&&a.date>=from&&a.date<=to&&Number.isFinite(v)&&v>0?Math.round(v):0;};
 function sumSpentInRange(fromStr, toStr){
-  const adj=spentAdjustIn(fromStr,toStr);
-  // 캡처가 있는 날 + 알림 기간(txSince 이후)의 모든 날
-  const days=new Set((S.captures||[]).map(capDate));
-  if(S.txSince){for(let d=S.txSince>fromStr?S.txSince:fromStr;d<=toStr;d=dayAfter(d))days.add(d);}
-  if(!days.size)return Math.max(0,adj);
-  const dates=[...days].filter(d=>d>=fromStr&&d<=toStr).sort();
-  let sum=0;
-  for(const d of dates){
-    const ds=getDailySpent(d);
-    if(ds&&ds.source==='tx')sum+=ds.spent; // 알림 기간: 환불로 음수인 날도 반영
-    else if(ds&&!ds.noCaptureToday&&ds.spent>0)sum+=ds.spent;
-  }
-  return Math.max(0,sum+adj);
+  let sum=spentAdjustIn(fromStr,toStr);
+  if(S.txSince)for(let d=S.txSince>fromStr?S.txSince:fromStr;d<=toStr;d=dayAfter(d))sum+=txDailySpent(d).spent;
+  return Math.max(0,sum);
 }
 
-// 오늘 쓸 수 있는 돈 = 오늘 하루치 배정액(어제 마감 잔액 기준 남은예산÷남은일수) - 오늘 실제 지출.
-// 남은 날짜 전체에 오늘 지출을 나눠 스며들게 하지 않고, 오늘 배정액에서 바로 차감해 마이너스도 그대로 보여준다.
-// 오늘 쓴 돈: 알림 기간이면 순지출(환불로 음수 가능), 캡처 기간이면 양수만
-const spentTodayOf=ds=>!ds?0:ds.source==='tx'?ds.spent:(!ds.noCaptureToday&&ds.spent>0?ds.spent:0);
+const spentTodayOf=ds=>ds?ds.spent:0;
 function getTodayBudget(){
   const eff=spendable();
   const{remaining:dl}=getBD();
   const ds=getDailySpent();
-  // 오늘 시작 시점의 남은 예산 = 사용 예산 − 어제까지 쓴 돈. 통장 잔액(−미납 고정비)이 더 적으면 그만큼만.
-  // (예전엔 예산 전체를 잔액으로만 눌러서, 잔액이 예산보다 많으면 이미 쓴 돈이 하루 몫에 반영되지 않았다)
   const today=toStr();
   const spentBefore=S.budgetStart&&today>S.budgetStart?sumSpentInRange(S.budgetStart,dayBefore(today)):0;
-  const budgetLeft=balKnown()?realLeft()+spentTodayOf(getDailySpent()):eff-spentBefore; // 실제 잔액을 알면 지금 남은 돈 + 오늘 쓴 돈
-  // 이번 주기 시작 전의 옛 캡처 잔액은 기준으로 쓰지 않는다(캡처 폐지 뒤 남은 기록, 2026-09-29) → 지금 잔액(알림 기준)
-  // 알림을 쓰기 시작한 뒤(txSince 있음)에만 해당. 캡처만 쓰는 경우는 예전 그대로(주기 첫날 전날 캡처도 정상 기준).
-  const staleCap=!!(S.txSince&&ds&&ds.source!=='tx'&&S.budgetStart&&ds.prevDate&&ds.prevDate<S.budgetStart);
-  const useDayStart=!!(ds&&ds.prevTotal!=null&&!staleCap);
-  // 지금 잔액은 모든 계좌 잔액을 알림으로 받았을 때만 쓴다. 모르면 예산 기준(모르는 잔액을 0원으로 치지 않음).
-  const nowBalKnown=ACCOUNTS.every(a=>S.balanceTxId&&S.balanceTxId[a.id]!=null&&S.balanceAt&&S.balanceAt[a.id]);
-  const useNow=!useDayStart&&staleCap&&nowBalKnown;
-  // 오늘 시작 잔액이면 그 시점 미납분(오늘 낸 것 포함), 지금 잔액이면 지금 미납분만 뺀다(이미 빠져나간 고정비 이중 차감 방지)
-  // 지금 잔액은 오늘 쓴 뒤라 오늘 쓴 돈을 더해 하루 시작 잔액으로 맞춘다(아래에서 다시 빼므로 이중 차감 방지)
-  // 오늘 들어온 입금은 하루 시작 잔액에 없으니 더한다. 새 월급 주기 첫날에는 월급도 포함한다.
-  // 월급은 cycleIncomeRows에서 제외되지만 전날 잔액은 월급 입금 전이라, 빠뜨리면 새 주기 첫날 몫이 크게 음수가 된다.
+  const budgetLeft=balKnown()?realLeft()+spentTodayOf(getDailySpent()):eff-spentBefore;
+  const useDayStart=!!(ds&&ds.prevTotal!=null);
   const incToday=useDayStart?cycleIncomeRows().filter(r=>r.date===today).reduce((a,r)=>a+r.amount,0):0;
   const salaryToday=useDayStart&&S.budgetStart===today&&S.salaryTxId!=null
     ?(txWithFlags().find(r=>r.id===S.salaryTxId&&r.date===today)?.amount||0):0;
-  const avail=useDayStart?ds.prevTotal-unpaidFixedAt(today)+incToday+salaryToday:useNow?totBal()+spentTodayOf(ds)-unpaidFixed():null;
-  // 모자라면 0으로 자르지 않고 음수 그대로 보여준다(2026-09-29 사용자)
+  const avail=useDayStart?ds.prevTotal-unpaidFixedAt(today)+incToday+salaryToday:null;
   const remainAtDayStart=avail!=null?Math.min(budgetLeft, avail):budgetLeft;
   const baseline=dl>0?Math.floor(remainAtDayStart/dl):Math.min(0,remainAtDayStart);
   return baseline-spentTodayOf(ds);
 }
 
-// 범용 페이스 계산: 예산, 쓴돈, 경과/총일수를 받아 5단계 판정
 function calcPace(budget, spent, elapsed, total){
-  const expected=budget*(elapsed/total); // 지금까지 썼어야 할 금액
+  const expected=budget*(elapsed/total);
   const diff=spent-expected;
   const pct=Math.abs(diff)/Math.max(budget,1)*100;
   const isSurplus=diff<=0;
@@ -1774,7 +1308,6 @@ function render(){
   setv('sPayer',S.payer??'오피엠에스');setv('sPayDay',S.payDay||25);
   renderAccBal();renderTx();renderFixed();renderHeroSeg();renderWeekBars();renderCatCard();
 }
-// 어제 대비 오늘 타일
 function renderTodayTile(){
   const ds=getDailySpent();
   const tsEl=document.getElementById('todaySpent'),tsSub=document.getElementById('todaySpentSub');
@@ -1782,30 +1315,20 @@ function renderTodayTile(){
   if(ds&&ds.source==='tx'&&!S.txReadSecret){tsEl.textContent='—';tsEl.style.color='var(--text3)';tsSub.textContent='이 기기엔 거래 연결 전';}
   else if(ds&&ds.source==='tx'){
     const yd=getDailySpent(dayBefore(toStr()));
-    if(yd&&yd.source==='tx'){ // 어제도 알림 기간일 때만 비교(캡처 기간 값과는 비교하지 않음)
-      // 큰 글씨 = 오늘과 어제 차이를 말로(덜 쓰면 초록 '덜 씀', 더 쓰면 빨강 '더 씀', 2026-10-01 사용자), 작은 글씨 = 어제 쓴 돈
-      // '덜 씀/더 씀'은 금액 뒤에 작게 붙여 칸 너비·줄맞춤을 금액 표시와 같게 둔다
+    if(yd&&yd.source==='tx'){
       const diff=ds.spent-yd.spent;
       if(diff)tsEl.innerHTML=`${won(diff)}<span style="font-size:.5em;font-weight:600;margin-left:3px;letter-spacing:0">${diff>0?'더 씀':'덜 씀'}</span>`;
       else tsEl.textContent='어제와 같음';
       tsEl.style.color=diff>0?'var(--red)':diff<0?'var(--green)':'var(--text3)';
-      tsSub.textContent=yd.spent<0?`어제 ${won(yd.spent)} 환불`:`어제 ${won(yd.spent)}`; // 환불이 더 많았던 날은 '환불'로
+      tsSub.textContent=yd.spent<0?`어제 ${won(yd.spent)} 환불`:`어제 ${won(yd.spent)}`;
     }else{
       tsEl.textContent=(ds.spent<0?'+':'')+won(ds.spent);
-      tsEl.style.color='var(--text3)'; // 비교할 어제 기록이 없으면 오늘 금액만, 증감 색 없이
+      tsEl.style.color='var(--text3)';
       tsSub.textContent='어제 기록 없음';
     }
-  }else if(ds&&!ds.noCaptureToday){
-    tsEl.textContent=(ds.spent<0?'+':'')+won(ds.spent);tsEl.style.color=ds.spent>0?'var(--red)':'var(--green)';
-    tsSub.textContent=`${won(ds.prevTotal)} → ${won(ds.todayTotal)}`;
   }else{tsEl.textContent='—';tsEl.style.color='var(--text3)';tsSub.textContent='은행 알림이 들어오면 계산돼요';}
 }
 
-// ═══ 홈 히어로 카드(A안): 오늘 권장 지출 + 오늘·이번 주·이번 달 막대 ═══
-const fmtSigned=n=>(n<0?'-':'')+won(Math.abs(n));
-// 소진 페이스에 따라 히어로 카드 배경색 5단계 전환 (예산 대비 |편차|% 기준):
-//   초록(good) 여유50%+ · 파랑(blue) 여유30~50% · 보라(기본) ±30% 순항 · 주황(orange) 초과30~50% · 빨강(bad) 초과50%+
-//   ±30% 순항(및 데이터 없음)은 클래스 없이 기본 인디고 그라디언트 유지. (2026-07-11: 빨강 50%·주황/파랑 30% 대칭)
 function setHeroState(pace){
   const hero=document.querySelector('.hero2');
   if(!hero)return;
@@ -1813,16 +1336,13 @@ function setHeroState(pace){
   if(!pace)return;
   const p=pace.pct;
   if(pace.isSurplus){
-    if(p>=50)hero.classList.add('good');        // 초록: 아주 여유
-    else if(p>=30)hero.classList.add('blue');   // 파랑: 여유 있음
-    // else 여유<30% → 기본(보라) 순항
+    if(p>=50)hero.classList.add('good');
+    else if(p>=30)hero.classList.add('blue');
   }else{
-    if(p>=50)hero.classList.add('bad');         // 빨강: 많이 초과
-    else if(p>=30)hero.classList.add('orange'); // 주황: 살짝 초과
-    // else 초과<30% → 기본(보라) 순항
+    if(p>=50)hero.classList.add('bad');
+    else if(p>=30)hero.classList.add('orange');
   }
 }
-// 막대 하나: 사용/예산, 남은(또는 초과) 금액, 세로 눈금(기간 균등 참고선, 없으면 생략)
 function gaugeHtml(label,spent,budget,tickPct,leftMeta){
   const over=spent>budget;
   const pct=budget>0?Math.max(0,Math.min(100,spent/budget*100)):(spent>0?100:0);
@@ -1838,7 +1358,6 @@ function renderHeroSeg(){
   if(!amtEl)return;
   const eff=spendable();
   const hasPeriod=!!(S.budgetStart&&S.budgetEnd);
-  // 월 페이스 → 배지·카드 색
   const pace=getPace();
   badgeText.textContent=hasPeriod?pace.item.txt:'예산 미설정';
   setHeroState(hasPeriod?pace:null);
@@ -1847,32 +1366,25 @@ function renderHeroSeg(){
     ['ggToday','ggWeek','ggMonth'].forEach(id=>setGauge(id,'',false));
     return;
   }
-  // 오늘: 하루 몫(오늘 시작 시점 남은 예산 ÷ 오늘 포함 남은 날) − 오늘 쓴 돈
   const ds=getDailySpent();
   const spentToday=spentTodayOf(ds);
   const todayLeft=getTodayBudget();
   const share=todayLeft+spentToday;
   const{remaining:dl,elapsed,total}=getBD();
   amtEl.textContent=todayLeft<0?'−'+won(-todayLeft):won(todayLeft);
-  sub.textContent=''; // 부가 문구 없음(2026-09-26 사용자)
+  sub.textContent='';
   setGauge('ggToday',gaugeHtml('오늘',spentToday,share,null,''),spentToday>share);
-  // 이번 주(월요일 시작)
   const wBudget=weeklyShare(),wInfo=getWeekInfo();
   if(wBudget>0){
     const ws=getWeeklySpent();const wSpent=ws?ws.spent:0;
-    const dayNames=['월','화','수','목','금','토','일'];
     setGauge('ggWeek',gaugeHtml('이번 주',wSpent,wBudget,wInfo.elapsed/wInfo.total*100,`${wInfo.elapsed}/7일`),wSpent>wBudget);
   }else setGauge('ggWeek','<div class="gg-top"><span>이번 주</span></div>',false);
-  // 이번 달(예산 주기)
   const spent=totSpent();
   const pendingIncome=pendingOwnIncomeRows().reduce((a,r)=>a+r.amount,0);
   const pendingHtml=pendingIncome?`<button class="nt-go" style="color:inherit" onclick="openNotices()">확인할 입금 ${won(pendingIncome)} · 본인 이름 입금 제외</button>`:'';
   setGauge('ggMonth',gaugeHtml('이번 달',spent,eff,elapsed/total*100,`${S.budgetStart.slice(5).replace('-','/')}~${S.budgetEnd.slice(5).replace('-','/')} · ${elapsed}/${total}일`)+pendingHtml,spent>eff);
 }
 
-// ═══ 주간 소진 추이 막대 (이번 주 월~일, 잔액 캡처 기반 일별 지출 — getDailySpent와 동일한 소스) ═══
-// 메모 카드 금액은 선택 입력이라 입력 안 하면 실제로 쓴 돈이 있어도 0으로 잡히는 문제가 있어서
-// "오늘 쓸 수 있는 돈" 등 다른 곳과 동일하게 캡처 잔액 차이 기반으로 계산하도록 통일.
 let weekBarsData=[];
 function renderWeekBars(){
   const wrap=document.getElementById('wk2Bars');
@@ -1885,9 +1397,8 @@ function renderWeekBars(){
     const dt=new Date(Date.UTC(sy,sm-1,sd+i));
     const ds=dt.toISOString().slice(0,10);
     const daily=getDailySpent(ds);
-    // 잔액이 늘어난 날(입금/충전)도 막대에 표시 — spent<0이면 입금, amt는 절대값으로 저장
-    const isIncome=!!(daily&&!daily.noCaptureToday&&daily.spent<0);
-    const amt=(daily&&!daily.noCaptureToday&&daily.spent)?Math.abs(daily.spent):0;
+    const isIncome=!!(daily&&daily.spent<0);
+    const amt=daily&&daily.spent?Math.abs(daily.spent):0;
     return{ds,label,amt,isIncome,isToday:ds===todayS};
   });
   weekBarsData=days;
@@ -1920,20 +1431,8 @@ function showWeekBarInfo(idx){
   });
 }
 
-// 예전 메모 기록 읽기(과거 날짜 '어제 지출' 보조용). 새로 쓰는 화면은 없다.
-function getMemos(dateStr){
-  const m=(S.memos||{})[dateStr];
-  if(!m)return[];
-  if(Array.isArray(m))return m;
-  if(typeof m==='string')return m?[{id:'legacy',category:'',amt:0,text:m}]:[];
-  return(m.amt>0||m.text)?[{id:'legacy',category:'',amt:m.amt||0,text:m.text||''}]:[];
-}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-// ═══ 고정지출 ═══
-// 예산기간이 달력상 매월 1일과 무관하게 사용자가 설정한 시작일~종료일 기준이라
-// 달이 바뀐다고 자동으로 체크 해제하지 않는다. 해제는 사용자가 직접 토글.
-// 추가 폼 현재 선택 타입: 'expense'(지출) | 'income'(예정입금)
 let fxAddType='expense';
 function setFxType(t){
   fxAddType=t;
@@ -1954,9 +1453,6 @@ function addFixed(){
   save();renderFixed();render();showToast(fxAddType==='income'?'예정 입금이 추가됐어요 ✓':'고정지출이 추가됐어요 ✓');
 }
 
-// 손으로 체크할 때 이을 출금: 이번 주기(알림 시작 뒤~오늘)의 예정액 ±20%(최소 1,000원) 출금 중 금액이 가장 가깝고 최근인 것.
-// 같은 금액이 딱 한 건이면 묻지 않고 잇고, 금액이 조금 다르거나 여러 건이거나 전에 연결을 푼 거래거나
-// 그 출금과 금액이 똑같은 다른 미연결 항목이 있으면(복싱·필라테스 둘 다 10만 등 — 누구 것인지 모름) 한 번 묻는다(2026-10-01 사용자 결정).
 function checkLinkPick(f){
   if(!S.txSince||!S.budgetStart||f.type==='income'||f.affectsBalance===false||!(f.amount>0))return null;
   const today=toStr(),amt=f.amount,no=S.fixedNo||[];
@@ -1969,15 +1465,10 @@ function checkLinkPick(f){
   const rival=(S.fixed||[]).some(x=>x!==f&&x.type!=='income'&&x.txId==null&&x.amount===r.amount);
   return{r,ask:!(exact.length===1&&r.id!==f.skipTx)||rival};
 }
-// 체크: 이을 출금이 있으면 그 출금과 연결하고 날짜도 출금일로(없거나 거절하면 오늘 날짜, 거절한 거래는 그 체크 동안 다시 권하지 않음).
-// 체크 해제: 연결도 푼다(예전엔 txId가 남아 그 출금이 계속 지출에서 빠지고 다음 날부터 미납으로 또 빠졌다).
-//   연결을 푼 항목은 이번 주기 동안 알림 이름으로 자동 연결하지 않고(skipIn), 푼 거래는 다시 체크할 때 묻는다(skipTx).
-//   '아니에요' 기록도 지운다 → 잘못 거절했으면 풀었다 다시 체크하면 다시 묻는다.
 function toggleFixed(id){
   const f=S.fixed.find(x=>x.id===id);if(!f)return;
   const before=f.paidDate;
   let msg='';
-  // 연결 풀기(예전 버전이 남긴 '미납인데 연결'도 여기서 정리)
   if(f.txId!=null){f.skipTx=f.txId;f.skipIn=S.budgetStart;delete f.txId;delete f.actual;}
   if(f.paid){
     f.paid=false;f.paidDate='';
@@ -1996,10 +1487,6 @@ function toggleFixed(id){
   save();renderFixed();render();
   if(msg)showToast(msg);
 }
-// 마감된 주기 결산(spent)은 저장값이라, 그 기간의 고정비 납부 표시가 바뀌면 다시 계산해야 한다.
-// 바로 덮어쓰지 않고 '불완전'으로 표시만 한다 → 곧바로 그 주기 범위를 서버에서 끝까지 다시 받고,
-// 빠짐없이 받았을 때만 applyTxToState가 다시 계산해 확정한다(이 기기 캐시에 빈 곳이 있어도 결산이 틀어지지 않게).
-// 거래 알림 기간과 겹치고 서버 보관 기간(45일) 안인 주기만. 그보다 오래된 주기는 다시 받을 수 없어 기존 값 유지.
 function recomputeClosedCycles(paidDates){
   if(!S.txSince)return;
   const days=new Set();paidDates.filter(Boolean).forEach(p=>{days.add(p);days.add(dayBefore(p));});
@@ -2009,16 +1496,14 @@ function recomputeClosedCycles(paidDates){
     c.incomplete=true;marked=true;
   });
   if(marked&&S.txReadSecret){
-    if(txFetching)txRefetchPending=true; // 지금 받는 중이면(그 읽기엔 이 주기 범위가 없을 수 있음) 끝난 뒤 다시
+    if(txFetching)txRefetchPending=true;
     else{TX.lastFetch=0;setTimeout(()=>refreshAndRoll(),0);}
   }
 }
 
-// 체크된 고정지출의 빠져나간 날짜 수정 (연필 클릭 → 달력)
 function editFixedDate(id){
   const f=S.fixed.find(x=>x.id===id);
   if(!f||!f.paid)return;
-  // 출금과 연결된 항목의 날짜는 출금일이다(바꾸면 이미 나간 돈을 그날 시작 잔액에서 또 뺀다). 바꾸려면 체크를 풀었다 다시.
   if(f.txId!=null){showToast('출금과 연결돼 있어 날짜를 바꿀 수 없어요');return;}
   const inp=document.createElement('input');
   inp.type='date';
@@ -2086,12 +1571,10 @@ function renderFixed(){
   document.getElementById('fxSummary').style.display='block';
 }
 
-function toggleEye(id,btn){const el=document.getElementById(id);el.classList.toggle("masked");btn.style.opacity=el.classList.contains("masked")?"0.55":"1";}
 function onMoneyInput(el){
   const raw=el.value.replace(/[^0-9]/g,'');
   el.value=raw?parseInt(raw).toLocaleString('ko-KR'):'';
 }
-function parseMoney(id){return parseInt((document.getElementById(id).value||'').replace(/[^0-9]/g,''))||0;}
 
 function saveSets(){
   const pay=(document.getElementById('sPayer')||{}).value;if(pay!==undefined)S.payer=pay.trim();
@@ -2099,15 +1582,12 @@ function saveSets(){
   if(!save())return;
   applyTxToState(null);showToast('저장됐어요 ✓');
 }
-// 설정 링크: 앱 주소#setup=<base64url JSON {u:Supabase URL, k:anon 키, t:읽기 키, n:내 이름}> 를 한 번 열면 이 기기에 저장.
-// # 뒤는 서버로 전송되지 않는다. 저장 후 주소창에서 바로 지운다. 연결 값은 화면에 보이지 않는다.
 function applySetupLink(){
   const m=/[#&]setup=([A-Za-z0-9_-]+)/.exec(location.hash||'');
   if(!m)return false;
-  if(isStale()){location.reload();return false;} // 다른 탭이 저장한 뒤면 링크를 지우기 전에 새로 읽는다(새로 읽으면 시작할 때 적용)
+  if(isStale()){location.reload();return false;}
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   let c;try{c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));}catch(e){c=null;}
-  // 검사: 모든 값은 문자열, 주소는 https://*.supabase.co, 주소와 anon 키는 반드시 함께(예전 키가 다른 주소로 가지 않게)
   const str=v=>v==null||typeof v==='string';
   const norm=u=>String(u||'').trim().replace(/\/+$/,'');
   if(!c||typeof c!=='object'||!['u','k','t','n'].every(k=>str(c[k]))||!c.u||!c.k||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(norm(c.u))){
@@ -2115,13 +1595,12 @@ function applySetupLink(){
   }
   const url=norm(c.u),prev={u:S.supabaseUrl,k:S.supabaseKey,t:S.txReadSecret,n:S.ownerNames},prevRev=syncMeta.rev;
   const urlChanged=url!==norm(S.supabaseUrl);
-  // 이미 다른 곳에 연결돼 있으면 바꾸기 전에 확인
   if(S.supabaseUrl&&urlChanged&&!confirm('다른 저장소로 연결을 바꿀까요?'))return false;
   S.supabaseUrl=url;S.supabaseKey=c.k.trim();
   if(c.t!=null)S.txReadSecret=c.t.trim();else if(urlChanged)S.txReadSecret='';
   if(c.n!=null){S.ownerNames=c.n.trim();pendingOwnerName=S.ownerNames;}
   if(urlChanged){delete syncMeta.rev;saveSyncMeta();}
-  if(!save()){ // 저장 실패면 원래대로
+  if(!save()){
     S.supabaseUrl=prev.u;S.supabaseKey=prev.k;S.txReadSecret=prev.t;S.ownerNames=prev.n;
     if(urlChanged){if(prevRev===undefined)delete syncMeta.rev;else syncMeta.rev=prevRev;saveSyncMeta();}
     return false;
@@ -2130,18 +1609,15 @@ function applySetupLink(){
   return true;
 }
 
-// 클라우드에서 수동으로 불러오기 (다른 기기 데이터 가져올 때)
 
 
 const TABS=['home','capture','fixed','settings'];
-// 홈은 디자인상 최상단에 타이틀 없이 바로 히어로 카드로 시작 — 나머지 탭만 화면명을 상단에 표시
 const TAB_TITLES={home:'',capture:'거래',fixed:'고정지출',settings:'설정'};
 function showTab(name){
   TABS.forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden',t!==name);
     const n=document.getElementById('nav-'+t);if(n)n.classList.toggle('active',t===name);
   });
-  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',TABS[i]===name));
   document.getElementById('appHeader').classList.toggle('hidden',name==='home');
   document.getElementById('headerTitle').textContent=TAB_TITLES[name]||'';
 }
@@ -2151,11 +1627,9 @@ function showToast(msg){const el=document.getElementById('toast');el.textContent
 
 render();
 
-// 앱 시작 시: 클라우드 동기화 → 공유 이미지 체크 (AI 코멘트는 자동 생성 안 함)
-slimOldBackups();
-if(migrateCustomCat())save(); // 예전 '직접' 한 칸 → 이름 카테고리
+delete S.captures;delete S.memos;
+if(migrateCustomCat())save();
 try{if(sessionStorage.getItem('mp_stale_reload')){sessionStorage.removeItem('mp_stale_reload');setTimeout(()=>showToast('다른 창에서 바뀐 내용을 불러왔어요. 방금 바꾼 게 있으면 다시 해 주세요'),300);}}catch(e){}
-// 이미 열린 앱 창에서 설정 링크를 열면 주소의 # 뒤만 바뀌어 새로 읽지 않는다 → 그때도 적용(검토 반영)
 window.addEventListener('hashchange',()=>{if(/[#&]setup=/.test(location.hash)&&applySetupLink()){TX.lastFetch=0;refreshAndRoll();}});
 applySetupLink();
 (async function initApp(){
@@ -2163,9 +1637,7 @@ applySetupLink();
     const ok=await serialSync(syncOnStart);
     if(ok)render();
   }
-  // 은행 알림으로 기록된 새 거래를 먼저 받고(주기 마감 합계에 넣기 위해), 예산 주기가 끝났으면 다음 주기로 넘긴다
   await refreshAndRoll();
-  // AI 코멘트는 여기서 자동 생성하지 않음 — '오늘 코멘트 생성' 버튼을 눌러야 생성
 })();
 </script>
 </body>

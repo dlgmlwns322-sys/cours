@@ -99,7 +99,7 @@ try:
         check('첫 동기화: 한 번 물어봄', len(state['dialogs']) == 1 and '동기화 방식이 바뀌어' in state['dialogs'][0])
         pu = state['patch']
         check('첫 동기화 [확인]: rev 없는 행에만 조건부 갱신, rev 1', pu and 'data-%3E%3Erev=is.null' in pu[0].replace('->>', '-%3E%3E') and pu[1]['data']['rev'] == 1, pu[0] if pu else 'no patch')
-        check('첫 동기화: 캡처 사진은 올리지 않음', pu and all('thumb' not in c for c in pu[1]['data']['captures']))
+        check('첫 동기화: 예전 캡처는 올리지 않음', pu and 'captures' not in pu[1]['data'])
         bk = p.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('mp_v6_backup_'))")
         check('첫 동기화: 양쪽 백업 존재', any('_cloud_' in k for k in bk) and any('_cloud_' not in k for k in bk), str(bk))
         # ④ 설정: 백업 되돌리기 표시

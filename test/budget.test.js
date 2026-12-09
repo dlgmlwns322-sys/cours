@@ -86,19 +86,6 @@ const app={setS:v=>A.set({S:v}),getS:()=>A.S,setTX:v=>A.set({TX:v}),...A.fn};
     assert.strictEqual(app.getTodayBudget(),100000,'잔액 모름 → 예산 기준(옛 캡처도 안 씀)');
     console.log('ok - 오늘 권장 지출: 주기 시작 전 옛 캡처 무시, 부족하면 음수');n++;
   }
-  // (Codex) 캡처만 쓰는 경우(txSince 없음) 주기 첫날의 전날 캡처는 정상 기준 — 오늘 지출을 두 번 빼지 않는다
-  {
-    const S3={budget:1000000,budgetStart:'2026-09-29',budgetEnd:'2026-10-08',txSince:'',fixed:[],balances:{kakao:90000,kb:0},
-      captures:[{id:'1',date:'2026-09-28',time:'오후 1:00',balances:{kakao:100000,kb:0}},{id:'2',date:'2026-09-29',time:'오후 1:00',balances:{kakao:90000,kb:0}}]};
-    setToday('2026-09-29');app.setS(JSON.parse(JSON.stringify(S3)));app.setTX({rows:[]});
-    assert.strictEqual(app.getTodayBudget(),100000/10-10000,'캡처 사용자 주기 첫날');
-    // (Codex 2차) 알림 전환 당일: txSince=내일, 오늘 캡처(1만 지출)도 있고 두 계좌 알림 잔액 합 9만 → 0원(오늘 지출 이중 차감 없음)
-    const S4={...S3,budgetStart:'2026-09-29',txSince:'2026-09-30',captures:[{id:'1',date:'2026-09-20',time:'오후 1:00',balances:{kakao:100000,kb:0}},{id:'2',date:'2026-09-29',time:'오후 1:00',balances:{kakao:90000,kb:0}}],
-      balanceAt:{kakao:'2026-09-29T05:00:00Z',kb:'2026-09-29T05:00:00Z'},balanceTxId:{kakao:1,kb:2}};
-    app.setS(JSON.parse(JSON.stringify(S4)));
-    assert.strictEqual(app.getTodayBudget(),0,'알림 전환 당일 오늘 지출 이중 차감 없음');
-    console.log('ok - 오늘 권장 지출: 캡처만 쓰는 주기 첫날은 예전 계산 그대로, 알림 전환 당일도 이중 차감 없음');n++;
-  }
   // (Codex) 음수 하루 몫이면 막대 오른쪽 예산도 − 부호
   {
     const h=app.gaugeHtml('오늘',0,-6250,null,'');

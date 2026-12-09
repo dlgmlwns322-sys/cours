@@ -37,34 +37,6 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-20', budg
     }
     assert.deepStrictEqual(calc.txGaps(tx), [], '경계 넘는 연속 거래에 누락 오탐 없음');
   });
-  await t('캡처 순서: 모두 실제 시각으로(새 캡처 at, 예전 캡처는 기록된 날짜·시각을 한국시간으로)', async () => {
-    assert.ok(app.capMs({ at: at('2026-09-24', '02:00') }) > app.capMs({ at: at('2026-09-23', '23:00') }));
-    assert.strictEqual(app.capMs({ at: '2026-09-23T21:00:00Z' }), Date.parse(at('2026-09-24', '06:00')), 'UTC 표기도 같은 결과');
-    assert.strictEqual(app.capMs({ date: '2026-09-23', time: '오후 8:00' }), Date.parse(at('2026-09-23', '20:00')));
-    assert.ok(app.capMs({ date: '2026-09-23', time: '오전 2:00' }) < app.capMs({ date: '2026-09-23', time: '오후 11:00' }), '예전 캡처는 옮기지 않고 자정 기준');
-    // (Codex 재현) 같은 날 예전 캡처 20시 9만 + 새 캡처 23시 7만 → 그날 마지막은 7만(새 캡처), 지출 3만
-    nowMs = Date.parse(at('2026-09-24', '12:00'));
-    const M = { ...base({ txSince: null }), captures: [
-      { id: 'p', date: '2026-09-22', time: '오후 9:00', balances: { kakao: 0, kb: 100000 } },
-      { id: 'o', date: '2026-09-23', time: '오후 8:00', balances: { kakao: 0, kb: 90000 } },
-      { id: 'n', at: at('2026-09-23', '23:00'), date: '2026-09-23', time: '오후 11:00', balances: { kakao: 0, kb: 70000 } },
-    ] };
-    app.setS(JSON.parse(JSON.stringify(M))); app.setTX({ rows: [] });
-    assert.strictEqual(app.getDailySpent('2026-09-23').spent, 30000);
-    assert.strictEqual(calc.getDailySpent(M, '2026-09-23', []).spent, 30000);
-    // 캡처 기반(알림 전) 지출: 23일 밤 11시 98만 → 24일 새벽 2시(가계부 23일) 95만 = 23일 마지막 잔액은 95만
-    nowMs = Date.parse(at('2026-09-24', '12:00'));
-    const S = { ...base({ txSince: null }), captures: [
-      { id: 'a', date: '2026-09-22', time: '오후 9:00', balances: { kakao: 0, kb: 1000000 } },
-      { id: 'b', at: at('2026-09-23', '23:00'), date: '2026-09-23', time: '오후 11:00', balances: { kakao: 0, kb: 980000 } },
-      { id: 'c', at: at('2026-09-24', '02:00'), date: '2026-09-23', time: '오전 02:00', balances: { kakao: 0, kb: 950000 } },
-    ] };
-    app.setS(JSON.parse(JSON.stringify(S))); app.setTX({ rows: [] });
-    const r = app.getDailySpent('2026-09-23');
-    assert.ok(r && r.spent === 50000, JSON.stringify(r));
-    const c = calc.getDailySpent(S, '2026-09-23', []);
-    assert.ok(c && c.spent === 50000, '리포트 ' + JSON.stringify(c));
-  });
   await t('새벽 자동이체 고정비(25일 00:30 출금, 납부 표시 25일): 24일에서 한 번만 빼고, 25일엔 영향 없음(앱=리포트)', async () => {
     nowMs = Date.parse(at('2026-09-26', '12:00'));
     const tx = [
@@ -141,30 +113,6 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-20', budg
     app.setS(S3); app.setTX({ rows: [] });
     app.toggleFixed('f1');
     assert.strictEqual(S3.cycles[0].spent, 777); assert.ok(!S3.cycles[0].incomplete, '45일 넘은 주기는 다시 받을 수 없어 그대로');
-  });
-  await t('(Codex 재현) 예전 새벽 캡처도 계산에선 전날: 22일 10만 → 예전 24일 02시 9만 → 새 24일 03시 8만 → 25일 정오 7만 = 합계 3만', async () => {
-    nowMs = Date.parse(at('2026-09-25', '18:00'));
-    const S = { ...base({ txSince: null }), captures: [
-      { id: 'a', date: '2026-09-22', time: '오후 9:00', balances: { kakao: 0, kb: 100000 } },
-      { id: 'b', date: '2026-09-24', time: '오전 2:00', balances: { kakao: 0, kb: 90000 } },
-      { id: 'c', at: at('2026-09-24', '03:00'), date: '2026-09-23', time: '오전 03:00', balances: { kakao: 0, kb: 80000 } },
-      { id: 'd', at: at('2026-09-25', '12:00'), date: '2026-09-25', time: '오후 12:00', balances: { kakao: 0, kb: 70000 } },
-    ] };
-    app.setS(JSON.parse(JSON.stringify(S))); app.setTX({ rows: [] });
-    const days = ['2026-09-23', '2026-09-24', '2026-09-25'].map((d) => (app.getDailySpent(d) || {}).spent);
-    assert.deepStrictEqual(days, [20000, 0, 10000], '23일(새벽 두 캡처 모두) 2만, 24일 0, 25일 1만');
-    assert.strictEqual(app.sumSpentInRange('2026-09-23', '2026-09-25'), 30000);
-    assert.strictEqual(calc.sumSpentInRange(S, '2026-09-23', '2026-09-25', []), 30000);
-  });
-  await t('(Codex 재현) 시작 잔액: 23일 23시 거래 잔액 8만 → 예전 24일 03시 캡처 7만이면 24일 시작 잔액은 7만', async () => {
-    nowMs = Date.parse(at('2026-09-24', '12:00'));
-    const tx = [{ id: 1, bank: 'kb', type: 'out', amount: 20000, balance: 80000, counterparty: '가게', at: at('2026-09-23', '23:00') }];
-    const S = { ...base({ txSince: '2026-09-24' }), captures: [
-      { id: 'o', date: '2026-09-24', time: '오전 3:00', balances: { kakao: 0, kb: 70000 } },
-    ] };
-    app.setS(JSON.parse(JSON.stringify(S))); app.setTX({ rows: JSON.parse(JSON.stringify(tx)) });
-    assert.strictEqual(app.getDailySpent('2026-09-24').prevTotal, 70000);
-    assert.strictEqual(calc.getDailySpent(S, '2026-09-24', tx).prevTotal, 70000);
   });
   await t('(Codex 9차) 잔액 없는 알림 추정: 사이에 빠졌던 거래가 늦게 들어오면 같은 마지막 거래여도 저장 잔액을 다시 맞춤', async () => {
     nowMs = Date.parse(at('2026-09-26', '12:00'));

@@ -75,7 +75,7 @@ function makeEnv(opt={}){
   return env;
 }
 const local=env=>({...env.run.defState(),budget:123,
-  captures:[{id:'c1',date:'2026-09-20',time:'오후 9:00',thumb:'data:image/jpeg;base64,AAAA',balances:{kakao:1,kb:2}}],
+  budgetStart:'2026-09-01',
   visionKey:'V',claudeKey:'C',supabaseUrl:'https://x.supabase.co',supabaseKey:'K'});
 const fullDownloads=env=>env.calls.filter(c=>c.url.includes('select=data')).length;
 const posts=env=>env.calls.filter(c=>['POST','PATCH'].includes(c.o.method)).length;
@@ -86,19 +86,17 @@ let n=0;const ok=m=>{n++;console.log('ok -',m);};
   await env.run.syncToCloud();
   const d=env.row.data;
   KEYS.forEach(k=>assert(!(k in d),'payload has '+k));
-  assert.ok(d.captures.every(c=>!('thumb' in c)),'thumb not uploaded');
   assert.strictEqual(d.rev,1);assert.strictEqual(env.run.syncMeta.rev,1);
-  assert.strictEqual(env.run.getS().captures[0].thumb.startsWith('data:'),true,'local thumb kept');
-  ok('첫 업로드: 키·사진 제외, rev 1');}
+  ok('첫 업로드: 키 제외, rev 1');}
 
   {const env=makeEnv();env.run.setS(local(env));
   env.row={data:{budget:999,alarmTime:'07:30',visionKey:'OLD',rev:4,captures:[{id:'c1',date:'2026-09-20',balances:{kakao:1,kb:2}}]}};
   assert.strictEqual(await env.run.loadFromCloud(),true);
   const S=env.run.getS();
   assert.strictEqual(S.budget,999);assert.strictEqual(S.visionKey,'V');assert.strictEqual(S.supabaseKey,'K');
-  assert.ok(!('rev' in S));assert.strictEqual(S.captures[0].thumb.startsWith('data:'),true,'thumb restored by id');
+  assert.ok(!('rev' in S));
   assert.strictEqual(env.run.syncMeta.rev,4);
-  ok('불러오기: 로컬 키·이 기기 사진 유지, rev 기억');}
+  ok('불러오기: 로컬 키 유지, rev 기억');}
 
   {const env=makeEnv();env.run.setS(local(env));
   env.row={data:{budget:1,rev:3}};Object.assign(env.run.syncMeta,{rev:3,seq:5,sentSeq:5});
@@ -118,8 +116,6 @@ let n=0;const ok=m=>{n++;console.log('ok -',m);};
   const keys=Object.keys(env.store);
   assert.ok(keys.some(k=>/^mp_v6_backup_\d/.test(k)),'이 기기 것 백업');
   assert.ok(keys.some(k=>k.startsWith('mp_v6_backup_cloud_')),'클라우드 것 백업');
-  const lb=JSON.parse(env.store[keys.find(k=>/^mp_v6_backup_\d/.test(k))]);
-  assert.ok(!lb.captures[0].thumb,'백업엔 사진 없음(저장 공간 부족으로 동기화가 멈추지 않게, 2026-09-30)');
   assert.strictEqual(env.run.syncMeta.rev,0,'예전 데이터(rev 없음)=0');
   env.run.save();await env.run.syncToCloud();
   assert.strictEqual(env.row.data.rev,1);
