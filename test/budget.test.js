@@ -2,9 +2,7 @@
 const assert=require('assert');
 let nowMs=Date.parse('2026-09-26T12:00:00+09:00');
 const A=require('./app')({nowFn:()=>nowMs});
-const calc=require('./calc-shim');
-let today;
-const setToday=d=>{today=d;nowMs=Date.parse(d+'T12:00:00+09:00');};
+const setToday=d=>{nowMs=Date.parse(d+'T12:00:00+09:00');};
 const app={setS:v=>A.set({S:v}),getS:()=>A.S,setTX:v=>A.set({TX:v}),...A.fn};
 (async()=>{
   const cap=(date,time,kakao,kb)=>({date,time,balances:{kakao,kb,shinhan:777}});
@@ -36,12 +34,13 @@ const app={setS:v=>A.set({S:v}),getS:()=>A.S,setTX:v=>A.set({TX:v}),...A.fn};
   let n=0;
   // 9/21: 식당 12,000만 지출(월급 입금이 지출을 지우지 않음, 내 계좌 이동 300,000 제외)
   setToday('2026-09-21');{const S=JSON.parse(JSON.stringify(txBase));app.setS(S);app.setTX({rows:JSON.parse(JSON.stringify(txRows))});
-    const dsum=calc.sumSpentInRange(txBase,'2026-09-21','2026-09-21',txRows);assert.strictEqual(dsum,12000,'9/21 지출');}
+    assert.strictEqual(app.sumSpentInRange('2026-09-21','2026-09-21'),12000,'9/21 지출');}
   // 9/22: 스타벅스 4,500 + 통신사 60,000 − 고정지출 60,000 = 4,500. 홍길동 100,000(짝 없는 본인 이름)은 2026-09-26부터 '저축'(지출 아님)
-  assert.strictEqual(calc.sumSpentInRange(txBase,'2026-09-22','2026-09-22',txRows),4500,'9/22 지출');
-  assert.strictEqual(calc.buildNumbers(txBase,'2026-09-23',txRows).eff<calc.buildNumbers({...txBase,ownerNames:''},'2026-09-23',txRows).eff,true,'저축은 쓸 수 있는 돈에서 빠짐');
+  assert.strictEqual(app.sumSpentInRange('2026-09-22','2026-09-22'),4500,'9/22 지출');
+  setToday('2026-09-23');const eff=o=>{app.setS({...JSON.parse(JSON.stringify(txBase)),...o});return app.effectiveBudget();};
+  assert.ok(eff({ownerNames:''})>eff({}),'저축은 쓸 수 있는 돈에서 빠짐');
   // 9/23: 사용자가 이동으로 지정한 7,000 제외 → 0
-  assert.strictEqual(calc.sumSpentInRange(txBase,'2026-09-23','2026-09-23',txRows),0,'9/23 지출');
+  assert.strictEqual(app.sumSpentInRange('2026-09-23','2026-09-23'),0,'9/23 지출');
   console.log('ok - 알림 지출 규칙(월급일·내 계좌 이동·추정·사용자 지정·고정지출)');n++;
 
   // 오늘 권장 지출(2026-09-26 수정): 잔액이 예산보다 많아도 '어제까지 쓴 돈'을 빼고 남은 날로 나눈다. 예산을 다 쓰면 하루 몫 0.
@@ -57,12 +56,10 @@ const app={setS:v=>A.set({S:v}),getS:()=>A.S,setTX:v=>A.set({TX:v}),...A.fn};
     app.setS(JSON.parse(JSON.stringify(S0)));app.setTX({rows:JSON.parse(JSON.stringify(T))});
     const want=Math.floor(600000/25)-10000; // 9/26~10/20 = 25일, 어제까지 400,000 사용
     assert.strictEqual(app.getTodayBudget(),want,'앱 오늘 권장 지출');
-    assert.strictEqual(calc.buildNumbers(S0,today,T).todayBudget,want,'리포트 오늘 권장 지출');
     const S1={...S0,budget:300000};
     app.setS(JSON.parse(JSON.stringify(S1)));app.setTX({rows:JSON.parse(JSON.stringify(T))});
     // 2026-09-29 사용자: 모자라면 0으로 자르지 않고 음수 그대로. 초과 10만 원 ÷ 25일 = 하루 −4,000, 거기서 오늘 쓴 1만 원
     assert.strictEqual(app.getTodayBudget(),-14000,'예산을 넘겼으면 하루 몫도 음수 − 오늘 쓴 돈');
-    assert.strictEqual(calc.buildNumbers(S1,today,T).todayBudget,-14000);
     console.log('ok - 오늘 권장 지출: 잔액이 커도 쓴 돈 반영, 초과면 음수 그대로');n++;
   }
   // 2026-09-29: 주기 시작 전의 옛 캡처 잔액(캡처 폐지 뒤 남은 기록)을 오늘 시작 잔액으로 쓰지 않는다 → 지금 잔액(알림 기준)
@@ -108,9 +105,7 @@ const app={setS:v=>A.set({S:v}),getS:()=>A.S,setTX:v=>A.set({TX:v}),...A.fn};
     for(const bad of [-5000,'Infinity',null,'abc']){app.setS({...JSON.parse(JSON.stringify(S5)),spentAdjust:{date:'2026-09-23',amount:bad}});assert.strictEqual(app.totSpent(),0,'잘못된 조정액 무시 '+bad);}
     console.log('ok - 조정 지출(기타): 이번 달·권장 지출 반영, 이번 주·다음 주기 제외, 잘못된 값 무시');n++;
   }
-  // (Codex 8차 재현) 앱=리포트로 같은 값인지와 기대값을 함께 본다
-  const both=(S,T,d)=>{setToday(d);app.setS(JSON.parse(JSON.stringify(S)));app.setTX({rows:JSON.parse(JSON.stringify(T))});
-    const a=app.getTodayBudget(),c=calc.buildNumbers(S,d,T).todayBudget;assert.strictEqual(a,c,`앱 ${a} ≠ 리포트 ${c}`);return a;};
+  const both=(S,T,d)=>{setToday(d);app.setS(JSON.parse(JSON.stringify(S)));app.setTX({rows:JSON.parse(JSON.stringify(T))});return app.getTodayBudget();};
   {
     // ② 마감일, 사용예산 10만(월 15만 − 고정 5만), 시작 잔액 6만, 미납 고정 5만 → 하루 몫 1만. 오늘 5만 자동이체 후 납부 체크해도 1만 그대로
     const S0={budget:150000,budgetStart:'2026-09-01',budgetEnd:'2026-09-26',txSince:'2026-09-01',captures:[],balances:{},
@@ -165,13 +160,11 @@ const app={setS:v=>A.set({S:v}),getS:()=>A.S,setTX:v=>A.set({TX:v}),...A.fn};
     ];
     const S0={budget:1000000,budgetStart:'2026-09-21',budgetEnd:'2026-10-20',txSince:'2026-09-21',captures:[],balances:{},
       fixed:[{name:'월급',amount:3000000,type:'income',paid:true,paidDate:'2026-09-22'}]};
-    assert.strictEqual(calc.sumSpentInRange(S0,'2026-09-22','2026-09-22',T),10000,'고정입금 체크가 지출을 늘리면 안 됨');
-    assert.strictEqual(calc.sumSpentInRange(S0,'2026-09-22','2026-09-23',T),0,'환불로 되돌림');
-    assert.strictEqual(calc.sumSpentInRange(S0,'2026-09-24','2026-09-24',T),20000,'가게B 5,000 + 누락 15,000');
-    assert.deepStrictEqual(calc.txGaps(T).map(g=>[g.afterId,g.amount]),[[3,15000]]);
-    // 앱도 같은 값
     setToday('2026-09-25');app.setS(JSON.parse(JSON.stringify(S0)));app.setTX({rows:JSON.parse(JSON.stringify(T))});
-    assert.strictEqual(app.totSpent(),calc.buildNumbers(S0,'2026-09-25',T).spent,'앱=리포트(환불·누락·고정입금)');
+    assert.strictEqual(app.sumSpentInRange('2026-09-22','2026-09-22'),10000,'고정입금 체크가 지출을 늘리면 안 됨');
+    assert.strictEqual(app.sumSpentInRange('2026-09-22','2026-09-23'),0,'환불로 되돌림');
+    assert.strictEqual(app.sumSpentInRange('2026-09-24','2026-09-24'),20000,'가게B 5,000 + 누락 15,000');
+    assert.deepStrictEqual(app.txGaps().map(g=>[g.afterId,g.amount]),[[3,15000]]);
     assert.strictEqual(app.totSpent(),20000);
     console.log('ok - 고정입금·환불·누락 감지 규칙(앱=리포트)');n++;
   }

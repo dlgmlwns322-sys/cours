@@ -1,5 +1,5 @@
 // 무작위 대량 시험: 금액·잔액이 여러 자리수로 바뀌어도, 알림이 두 번 오거나 순서가 섞여도,
-// 알림 원문 → 실제 tx-ingest(index.ts) → DB → tx-read(index.ts) → 계산(calc.js)까지 숫자가 정확히 맞는지.
+// 알림 원문 → 실제 tx-ingest(index.ts) → DB → tx-read(index.ts) → 앱 계산까지 숫자가 정확히 맞는지.
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert';
@@ -38,7 +38,7 @@ globalThis.fetch = async (url, init = {}) => {
 const fn = (n) => 'file:///' + path.join(WORK, 'functions', n, 'index.ts').replace(/\\/g, '/');
 await import(fn('tx-ingest')); const ingest = handler;
 await import(fn('tx-read')); const read = handler;
-const calc = createRequire(import.meta.url)('../calc-shim.js'); // 옛 서버 계산 자리(앱 코드로 계산, 2026-09-26)
+const app = createRequire(import.meta.url)('../app.js')();
 
 // ── 무작위 거래 만들기 (잔액이 앞뒤로 맞게) ──
 const AMOUNTS = [1, 7, 99, 100, 999, 1000, 4500, 12345, 99999, 100000, 1234567, 9999999, 50000000, 123456789, 2000000000];
@@ -109,16 +109,19 @@ for (const r of got) assert.ok(truthKeys.has(key(r)), '정답에 없는 거래: 
 const ledgerDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date(d.getTime() - 6 * 3600e3));
 const firstDay = ledgerDay(truth[0].at);
 const S = { budget: 1e9, budgetStart: firstDay, budgetEnd: '2099-12-31', txSince: firstDay, captures: [], fixed: [], balances: {} };
-assert.deepStrictEqual(calc.txGaps(got, S), [], '잔액 연결이 모두 맞으면 누락 없음');
+app.set({ S: { ...S }, TX: { rows: got } });
+assert.deepStrictEqual(app.fn.txGaps(), [], '잔액 연결이 모두 맞으면 누락 없음');
 const lastDay = ledgerDay(truth[truth.length - 1].at);
 const expectedOut = truth.filter((x) => x.type === 'out' && !['토스홍길동', '홍길동'].includes(x.counterparty)).reduce((a, x) => a + x.amount, 0);
-const spent = calc.sumSpentInRange({ ...S, ownerNames: '' }, firstDay, lastDay, got);
+app.set({ S: { ...S, ownerNames: '' } });
+const spent = app.fn.sumSpentInRange(firstDay, lastDay);
 const allOut = truth.filter((x) => x.type === 'out').reduce((a, x) => a + x.amount, 0);
 assert.strictEqual(spent, allOut, `이름 설정 없으면 지출 = 모든 출금 합 (${spent} vs ${allOut})`);
 // 거래 몇 건을 일부러 빼면 누락이 정확히 그 금액만큼 잡힌다
 const drop = got.filter((r, i) => i % 37 === 5);
 const kept = got.filter((r) => !drop.includes(r));
-const gapSum = calc.txGaps(kept, S).reduce((a, g) => a + g.amount, 0);
+app.set({ S: { ...S }, TX: { rows: kept } });
+const gapSum = app.fn.txGaps().reduce((a, g) => a + g.amount, 0);
 const dropNet = drop.reduce((a, r) => a + (r.type === 'out' ? r.amount : -r.amount), 0);
 const lastPerBank = (rows, b) => rows.filter((r) => r.bank === b).sort((x, y) => x.id - y.id).pop();
 // 은행별 첫 거래(비교할 앞 잔액이 없음)·마지막 거래(비교할 뒤 잔액이 없음)가 빠진 것은 원리상 감지할 수 없어 제외

@@ -10,16 +10,15 @@ const at = (d, hm) => `${d}T${hm}:00+09:00`;
 const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-20', budgetEnd: '2026-10-19', txSince: '2026-09-21', captures: [], fixed: [], balances: {}, ...extra });
 
 (async () => {
-  const calc = require('./calc-shim'); // 옛 서버 계산 자리(앱 코드로 계산)
   await t('오늘 날짜: 24일 새벽 5:59까지는 23일, 6:00부터 24일', async () => {
     nowMs = Date.parse(at('2026-09-24', '05:59')); assert.strictEqual(app.toStr(), '2026-09-23');
     nowMs = Date.parse(at('2026-09-24', '06:00')); assert.strictEqual(app.toStr(), '2026-09-24');
     nowMs = Date.parse(at('2026-09-24', '00:30')); assert.strictEqual(app.toStr(), '2026-09-23');
     nowMs = Date.parse(at('2026-10-01', '03:00')); assert.strictEqual(app.toStr(), '2026-09-30', '달이 바뀌는 새벽도 전날(전달)');
   });
-  await t('거래 날짜: 새벽 3시 결제는 전날, 서버 계산도 같음', async () => {
+  await t('거래 날짜: 새벽 3시 결제는 전날', async () => {
     for (const [a, d] of [[at('2026-09-24', '03:30'), '2026-09-23'], [at('2026-09-24', '05:59'), '2026-09-23'], [at('2026-09-24', '06:00'), '2026-09-24'], ['2026-09-23T20:30:00Z', '2026-09-23']]) {
-      assert.strictEqual(app.txDate(a), d, a); assert.strictEqual(calc.txDate(a), d, 'calc ' + a);
+      assert.strictEqual(app.txDate(a), d, a);
     }
   });
   await t('23일 밤 11시 5만 + 24일 새벽 3시 5만 = 23일 지출 10만, 24일 0원(앱=리포트)', async () => {
@@ -31,11 +30,8 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-20', budg
     ];
     const S = base();
     app.setS(JSON.parse(JSON.stringify(S))); app.setTX({ rows: JSON.parse(JSON.stringify(tx)) });
-    for (const [d, want] of [['2026-09-23', 100000], ['2026-09-24', 0]]) {
-      const a = app.sumSpentInRange(d, d), c = calc.sumSpentInRange(S, d, d, tx);
-      assert.strictEqual(a, want, `${d} 앱 ${a}`); assert.strictEqual(c, want, `${d} 리포트 ${c}`);
-    }
-    assert.deepStrictEqual(calc.txGaps(tx), [], '경계 넘는 연속 거래에 누락 오탐 없음');
+    for (const [d, want] of [['2026-09-23', 100000], ['2026-09-24', 0]]) assert.strictEqual(app.sumSpentInRange(d, d), want, d);
+    assert.deepStrictEqual(app.txGaps(), [], '경계 넘는 연속 거래에 누락 오탐 없음');
   });
   await t('새벽 자동이체 고정비(25일 00:30 출금, 납부 표시 25일): 24일에서 한 번만 빼고, 25일엔 영향 없음(앱=리포트)', async () => {
     nowMs = Date.parse(at('2026-09-26', '12:00'));
@@ -48,25 +44,23 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-20', budg
     const S = base({ fixed: [{ name: '통신', amount: 55000, paid: true, paidDate: '2026-09-25' }] });
     app.setS(JSON.parse(JSON.stringify(S))); app.setTX({ rows: JSON.parse(JSON.stringify(tx)) });
     for (const [d, want] of [['2026-09-24', 10000], ['2026-09-25', 7000]]) {
-      assert.strictEqual(app.sumSpentInRange(d, d), want, `${d} 앱`); assert.strictEqual(calc.sumSpentInRange(S, d, d, tx), want, `${d} 리포트`);
+      assert.strictEqual(app.sumSpentInRange(d, d), want, `${d} 앱`);
     }
     // 25일 낮에 같은 금액 출금이 나중에 들어와도 24일(이미 지난 날) 결과는 바뀌지 않는다(미래 거래를 안 봄).
     // 고정비는 새벽 출금과 이미 짝지어졌으므로 낮 출금은 일반 지출 → 이중 차감 없음
     const tx2 = [...tx, { id: 5, bank: 'kb', type: 'out', amount: 55000, balance: 873000, counterparty: '통신사', at: at('2026-09-25', '14:00') }];
     app.setTX({ rows: JSON.parse(JSON.stringify(tx2)) });
     for (const [d, want] of [['2026-09-24', 10000], ['2026-09-25', 62000]]) {
-      assert.strictEqual(app.sumSpentInRange(d, d), want, `${d} 앱(나중 거래)`); assert.strictEqual(calc.sumSpentInRange(S, d, d, tx2), want, `${d} 리포트(나중 거래)`);
+      assert.strictEqual(app.sumSpentInRange(d, d), want, `${d} 앱(나중 거래)`);
     }
     // 새벽 출금이 없고 25일 낮에만 있으면 25일에서 뺀다
     const tx4 = [tx[0], tx[1], { ...tx[3], balance: 983000 }, { ...tx2[4], balance: 928000 }]; // 잔액도 맞춰서(누락 오탐 없게)
     app.setTX({ rows: JSON.parse(JSON.stringify(tx4)) });
     assert.strictEqual(app.sumSpentInRange('2026-09-25', '2026-09-25'), 7000);
-    assert.strictEqual(calc.sumSpentInRange(S, '2026-09-25', '2026-09-25', tx4), 7000);
     // 납부 표시를 24일(가계부 날짜)로 해도 똑같이 24일에서 빠짐
     const S3 = base({ fixed: [{ name: '통신', amount: 55000, paid: true, paidDate: '2026-09-24' }] });
     app.setS(JSON.parse(JSON.stringify(S3))); app.setTX({ rows: JSON.parse(JSON.stringify(tx)) });
     assert.strictEqual(app.sumSpentInRange('2026-09-24', '2026-09-25'), 17000);
-    assert.strictEqual(calc.sumSpentInRange(S3, '2026-09-24', '2026-09-25', tx), 17000);
   });
   await t('주기 경계: 24일이 종료일일 때 25일 새벽 3시 결제는 지난 주기(24일)에 들어감', async () => {
     nowMs = Date.parse(at('2026-09-25', '12:00'));
@@ -79,7 +73,6 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-20', budg
     app.setS(JSON.parse(JSON.stringify(S))); app.setTX({ rows: JSON.parse(JSON.stringify(tx)) });
     assert.strictEqual(app.sumSpentInRange('2026-08-25', '2026-09-24'), 30000);
     assert.strictEqual(app.sumSpentInRange('2026-09-25', '2026-09-25'), 5000);
-    assert.strictEqual(calc.sumSpentInRange(S, '2026-08-25', '2026-09-24', tx), 30000);
   });
   await t('마감 뒤 납부 체크: 25일 00:30 자동이체(24일 종료 주기)에 25일 납부 체크하면 지난 주기 결산을 다시 계산', async () => {
     nowMs = Date.parse(at('2026-09-25', '12:00'));

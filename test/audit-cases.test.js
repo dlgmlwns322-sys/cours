@@ -10,11 +10,9 @@ const at = (d, hm) => `${d}T${hm}:00+09:00`;
 const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-25', budgetEnd: '2026-10-24', txSince: '2026-09-25', captures: [], fixed: [], balances: {}, ...extra });
 
 (async () => {
-  const calc = require('./calc-shim'); // 옛 서버 계산 자리(앱 코드로 계산)
-  const both = (S, tx, from, to) => {
+  const spentIn = (S, tx, from, to) => {
     app.setS(JSON.parse(JSON.stringify(S))); app.setTX({ rows: JSON.parse(JSON.stringify(tx)) });
-    const a = app.sumSpentInRange(from, to), c = calc.sumSpentInRange(S, from, to, tx);
-    assert.strictEqual(a, c, `앱 ${a} ≠ 리포트 ${c}`); return a;
+    return app.sumSpentInRange(from, to);
   };
 
   await t('③ 잔액 없는 거래: 전날 1,000 → 출금 100(잔액 없음) → 출금 100(잔액 800) = 지출 200, 누락 0', async () => {
@@ -23,14 +21,14 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-25', budg
       { id: 2, bank: 'kb', type: 'out', amount: 100, balance: null, at: at('2026-09-26', '09:00') },
       { id: 3, bank: 'kb', type: 'out', amount: 100, balance: 800, at: at('2026-09-26', '10:00') },
     ];
-    assert.strictEqual(both(base(), tx, '2026-09-26', '2026-09-26'), 200);
-    assert.deepStrictEqual(calc.txGaps(tx), []);
+    assert.strictEqual(spentIn(base(), tx, '2026-09-26', '2026-09-26'), 200);
+    assert.deepStrictEqual(app.txGaps(), []);
   });
 
   await t('⑥ 고정비 5만원이 납부 표시만 있고 출금 알림이 없으면 일반 지출 1만원은 그대로', async () => {
     const S = base({ fixed: [{ name: '보험', amount: 50000, paid: true, paidDate: '2026-09-26' }] });
     const tx = [{ id: 1, bank: 'kakao', type: 'out', amount: 10000, balance: 90000, counterparty: '식당', at: at('2026-09-26', '12:00') }];
-    assert.strictEqual(both(S, tx, '2026-09-26', '2026-09-26'), 10000);
+    assert.strictEqual(spentIn(S, tx, '2026-09-26', '2026-09-26'), 10000);
   });
 
   await t('⑥-2 고정비와 같은 금액 출금이 있으면 그것만 빼고(한 번만), 나머지 지출은 유지', async () => {
@@ -39,7 +37,7 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-25', budg
       { id: 1, bank: 'kb', type: 'out', amount: 50000, balance: 950000, counterparty: '보험사', at: at('2026-09-26', '08:00') },
       { id: 2, bank: 'kb', type: 'out', amount: 10000, balance: 940000, counterparty: '식당', at: at('2026-09-26', '12:00') },
     ];
-    assert.strictEqual(both(S, tx, '2026-09-26', '2026-09-26'), 10000, '보험 5만 차감, 통신 3만은 출금 없어 차감 안 함');
+    assert.strictEqual(spentIn(S, tx, '2026-09-26', '2026-09-26'), 10000, '보험 5만 차감, 통신 3만은 출금 없어 차감 안 함');
   });
 
   await t('② 결제 → 취소(입금) → 같은 금액 재결제(같은 분): 지출 100(환불 반영)', async () => {
@@ -48,7 +46,7 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-25', budg
       { id: 2, bank: 'kakao', type: 'in', amount: 100, balance: 1000, counterparty: '가게', method: '취소', at: at('2026-09-26', '10:00') },
       { id: 3, bank: 'kakao', type: 'out', amount: 100, balance: 900, counterparty: '가게', at: at('2026-09-26', '10:00') },
     ];
-    assert.strictEqual(both(base(), tx, '2026-09-26', '2026-09-26'), 100);
+    assert.strictEqual(spentIn(base(), tx, '2026-09-26', '2026-09-26'), 100);
   });
 
   await t('④ 같은 분에 두 거래가 오면 잔액은 뒤 거래(900 → 800)', async () => {
@@ -106,7 +104,7 @@ const base = (extra = {}) => ({ budget: 1000000, budgetStart: '2026-09-25', budg
       { id: 2, bank: 'kb', type: 'out', amount: 1000, balance: 93000, at: at('2026-09-26', '12:00') }, // 5,000 누락
       { id: 3, bank: 'kb', type: 'in', amount: 1000, balance: 97000, at: at('2026-09-27', '09:00') }, // 3,000 입금 누락(지출 아님)
     ];
-    assert.strictEqual(both(base(), tx, '2026-09-26', '2026-09-27'), 7000);
+    assert.strictEqual(spentIn(base(), tx, '2026-09-26', '2026-09-27'), 7000);
   });
 
   console.log(`\n통과 ${ok}개`);
