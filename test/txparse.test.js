@@ -1,6 +1,6 @@
 // 알림 해석기 검증 (실제 알림 2건을 가명·가짜 계좌로 바꾼 것 + 변형). 실행: node test/txparse.test.js
 const assert = require('assert');
-const { parseNotification, markTransfers } = require('../txparse.js');
+const { parseNotification, markTransfers, parseCardHint } = require('../supabase/functions/_shared/txparse.js');
 const posted = '2026-09-24T17:08:30Z'; // KST 09/25 02:08
 let ok = 0;
 const t = (name, fn) => { fn(); ok++; console.log('ok -', name); };
@@ -108,17 +108,6 @@ t('1월에 받은 12월 알림은 전년도', () => {
   assert.strictEqual(r.at.slice(0, 4), '2026');
 });
 
-t('같은 알림 두 번이면 키 동일(중복 제거)', () => {
-  assert.strictEqual(kakaoMsg('09/25 02:08\n입금 100원\n홍길동 → 입출금통장(0000)\n잔액 235,300원').key, kakao.key);
-});
-
-t('같은 분·금액·잔액이어도 게시 시각이 다르면 다른 거래', () => {
-  const text = '09/25 02:08\n입금 100원\n홍길동 → 입출금통장(0000)\n잔액 235,300원';
-  const a = parseNotification({ app: 'com.kakao.talk', title: '카카오뱅크', postedAt: '2026-09-24T17:08:10.100Z', text });
-  const b = parseNotification({ app: 'com.kakao.talk', title: '카카오뱅크', postedAt: '2026-09-24T17:08:40.500Z', text });
-  assert.notStrictEqual(a.key, b.key);
-});
-
 // 2026-09-26 사용자 실제 알림 형식(이름·계좌·카드번호는 가짜로 바꿈)
 t('카카오뱅크 체크카드 결제: 가맹점·잔액, 뒤의 홍보 문구는 무시', () => {
   const r = parseNotification({ app: 'com.kakao.talk', title: '카카오뱅크', postedAt: '2026-09-25T15:09:30Z',
@@ -146,7 +135,6 @@ t('KB Pay 앱 알림(잔액 없음·중복)은 은행 알림이 아님', () => {
 });
 
 t('KB Pay 승인 알림 → 가게 이름 힌트(거래 아님)', () => {
-  const { parseCardHint } = require('../txparse.js');
   const h = parseCardHint({ app: 'com.kbcard.cxh.appcard', title: 'KB Pay', postedAt: '2026-09-25T10:29:20Z', text: '[KB Pay 사용 알림] 체크 0000 09/25 19:29 5,000원 쿤자PC방 승인' });
   assert.deepStrictEqual({ at: h.at, amount: h.amount, merchant: h.merchant }, { at: '2026-09-25T19:29:00+09:00', amount: 5000, merchant: '쿤자PC방' });
   assert.strictEqual(h.key, 'hint|2026-09-25T19:29:00+09:00|5000|쿤자PC방', '같은 분·같은 금액이라도 가게가 다르면 다른 힌트');

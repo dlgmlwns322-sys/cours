@@ -39,7 +39,7 @@ t('공휴일 표 범위 밖(2028)은 추정으로 알림', () => {
   assert.ok(P.holidayKnown('2027-05-01')); assert.ok(!P.holidayKnown('2028-01-25'));
 });
 // Codex가 뽑은 까다로운 알림(실제 카카오 입금 문구를 해석기로 읽어서 판정)
-const { parseNotification } = require('../txparse.js');
+const { parseNotification } = require('../supabase/functions/_shared/txparse.js');
 const salaryOf = (lines, date = '2026-09-23') => {
   const r = parseNotification({ app: 'com.kakao.talk', title: '카카오뱅크', text: `${date.slice(5).replace('-', '/')} 09:00\n${lines}\n잔액 9,000,000원`, postedAt: date + 'T00:00:00Z' });
   return P.findSalaries([{ id: 1, type: r.type, amount: r.amount, counterparty: r.counterparty, method: r.method, date }], { payer: ['오피엠에스', '급여'] }).length === 1;

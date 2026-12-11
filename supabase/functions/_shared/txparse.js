@@ -93,11 +93,6 @@
     else if (/kbstar|kb스타|국민/.test(app)) r = parseKb(n);
     if (!r || !r.amount) return null;
     r.raw = [n.title, n.text].filter(Boolean).join('\n');
-    // 같은 알림이 두 번 와도 한 번만 저장하기 위한 키.
-    // 알림 게시 시각(밀리초)이 있으면 그걸 쓴다: 같은 분·같은 금액·같은 잔액인 서로 다른 거래도 구분된다.
-    // 게시 시각이 없는 경우(카카오톡 대화 내보내기 파일로 채울 때)만 거래 내용으로 키를 만든다.
-    r.key = n.postedAt ? [r.bank, new Date(n.postedAt).getTime(), r.type, r.amount].join('|')
-      : [r.bank, r.at, r.type, r.amount, r.balance, r.counterparty].join('|');
     return r;
   }
 

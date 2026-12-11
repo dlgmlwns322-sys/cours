@@ -1,7 +1,6 @@
 // tx-ingest·tx-read 처리 검증. 실행: node test/ingest.test.js
 const assert = require('assert');
-const fs = require('fs'), path = require('path');
-const { parseNotification } = require('../txparse.js');
+const { parseNotification, parseCardHint } = require('../supabase/functions/_shared/txparse.js');
 let ok = 0; const t = async (n, f) => { await f(); ok++; console.log('ok -', n); };
 
 (async () => {
@@ -133,7 +132,7 @@ let ok = 0; const t = async (n, f) => { await f(); ok++; console.log('ok -', n);
 
   await t('KB Pay 알림: 거래 아니라 가게 이름 힌트로만 저장, 못 읽으면 skip', async () => {
     const { rows, unparsed, deps } = mk(); const hints = [];
-    deps.parseHint = require('../txparse.js').parseCardHint; deps.saveHint = async (h) => { hints.push(h); };
+    deps.parseHint = parseCardHint; deps.saveHint = async (h) => { hints.push(h); };
     const ok1 = await handleIngest(req(JSON.stringify({ app: 'com.kbcard.cxh.appcard', title: 'KB Pay', text: '[KB Pay 사용 알림] 체크 0000 09/25 19:29 5,000원 쿤자PC방 승인' })), deps);
     assert.strictEqual(ok1.body, 'hint'); assert.strictEqual(hints[0].merchant, '쿤자PC방');
     const sk = await handleIngest(req(JSON.stringify({ app: 'com.kbcard.cxh.appcard', title: 'KB Pay', text: '광고' })), deps);
@@ -149,12 +148,6 @@ let ok = 0; const t = async (n, f) => { await f(); ok++; console.log('ok -', n);
     assert.strictEqual(r.status, 200); assert.deepStrictEqual(JSON.parse(r.body)[0].merchant, 'm');
     assert.deepStrictEqual(got, [7, '2026-08-12T00:00:00.000Z', 500]);
     assert.strictEqual((await handleRead({ method: 'GET', headers: hdr({ 'x-read-secret': 'no' }), url: 'https://x/tx-read?hints=1' }, { secret: READ })).status, 401);
-  });
-
-  await t('서버용 해석기 사본이 원본과 같음', async () => {
-    const a = fs.readFileSync(path.join(__dirname, '..', 'txparse.js'), 'utf8');
-    const b = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'functions', '_shared', 'txparse.js'), 'utf8');
-    assert.strictEqual(a, b, 'supabase/functions/_shared/txparse.js를 txparse.js와 같게 맞추세요');
   });
 
   console.log(`\n통과 ${ok}개`);

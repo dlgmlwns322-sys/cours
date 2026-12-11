@@ -23,7 +23,7 @@ module.exports = function makeApp(opt = {}) {
   { get: (t, k) => (k in t ? t[k] : undefined), set: (t, k, v) => { t[k] = v; return true; } });
   const document = { getElementById: () => el(), querySelector: () => null, querySelectorAll: () => [], createElement: () => el(), addEventListener() {}, body: el(), hidden: false, activeElement: null };
   const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), key: () => null, get length() { return 0; } };
-  const window = { TxParse: require(path.join(root, 'txparse.js')), Payday: require(path.join(root, 'payday.js')), Category: require(path.join(root, 'category.js')), addEventListener() {}, confirm: (m) => (opt.confirm ? opt.confirm(m) : true), location: { href: '' } };
+  const window = { TxParse: require(path.join(root, 'supabase/functions/_shared/txparse.js')), Payday: require(path.join(root, 'payday.js')), Category: require(path.join(root, 'category.js')), addEventListener() {}, confirm: (m) => (opt.confirm ? opt.confirm(m) : true), location: { href: '' } };
   const ctx = { Date: FakeDate, document, localStorage, window, Payday: window.Payday, TxParse: window.TxParse, Category: window.Category, navigator: {}, Notification: undefined, setInterval: () => 0, setTimeout: () => 0, clearTimeout() {},
     location: { hash: '', pathname: '/', search: '' }, history: { replaceState() {} },
     fetch: async () => ({ ok: false, status: 599, json: async () => ({}), text: async () => '', headers: { get: () => null } }), alert() {}, confirm: (m) => (opt.confirm ? opt.confirm(m) : true), prompt: (m) => (opt.prompt ? opt.prompt(m) : null), console, Object };
