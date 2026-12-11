@@ -43,7 +43,7 @@ try:
                 if 'hints=1' in u: return route.fulfill(status=200, content_type='application/json', body='[]', headers=H)
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(rows), headers=H)
             if m == 'PATCH':  # 조건부 갱신: data->>rev가 맞을 때만
-                want = u.split('data->>rev=eq.')[1].split('&')[0] if 'data->>rev=eq.' in u else None
+                want = u.split('rev=eq.')[1].split('&')[0] if 'rev=eq.' in u else None
                 if want is not None and str(cloud['rev']) == want:
                     d = json.loads(route.request.post_data)['data']; cloud['data'] = d; cloud['rev'] = d['rev']; calls['patch_ok'] += 1
                     return route.fulfill(status=200, content_type='application/json', body='[{"id":"my_money_data"}]')

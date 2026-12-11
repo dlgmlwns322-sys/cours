@@ -25,10 +25,9 @@ const src=[
   pick(/const queueSync=[^\n]*/),
   pick(/function applyCloudData\(cloud\)\{[\s\S]*?\n\}/),
   pick(/function save\(\)\{[\s\S]*?\n\}/),
-  pick(/const ROW_ID=[^\n]*/),
   pick(/const LOCAL_ONLY_KEYS=[^\n]*/),
   pick(/function cloudPayload\(s,rev\)\{[\s\S]*?\n\}/),
-  pick(/const sbHeaders=[^\n]*/),
+  pick(/const appData=[^\n]*/),
   pick(/async function fetchCloudRev\(\)\{[\s\S]*?\n\}/),
   pick(/async function syncToCloud\(\)\{[\s\S]*?\n\}/),
   pick(/async function takeCloudKeepLocalBackup\(\)\{[\s\S]*?\n\}/),
@@ -37,7 +36,7 @@ const src=[
   pick(/async function firstSyncPickNewer\(cloudRev\)\{[\s\S]*?\n\}/),
   pick(/async function loadFromCloud\(\)\{[\s\S]*?\n\}/),
 ].join('\n');
-const KEYS=['supabaseUrl','supabaseKey'];
+const KEYS=['supabaseUrl','supabaseKey','txReadSecret'];
 
 function makeEnv(opt={}){
   const env={calls:[],row:null,store:{},toasts:[],beforePatch:null};
@@ -63,7 +62,7 @@ function makeEnv(opt={}){
       if(method==='PATCH'){
         if(env.beforePatch){const f=env.beforePatch;env.beforePatch=null;f();}
         const b=JSON.parse(o.body);
-        const m=url.match(/data->>rev=(eq\.(\d+)|is\.null)/);
+        const m=url.match(/rev=(eq\.(\d+)|is\.null)/);
         const cond=m[1]==='is.null'?revOf()===null:revOf()===m[2];
         if(!env.row||!cond)return json([]);
         env.row={data:b.data};return json([{id:'my_money_data'}]);
@@ -76,7 +75,7 @@ function makeEnv(opt={}){
 }
 const local=env=>({...env.run.defState(),budget:123,
   budgetStart:'2026-09-01',
-  supabaseUrl:'https://x.supabase.co',supabaseKey:'K'});
+  supabaseUrl:'https://x.supabase.co',supabaseKey:'K',txReadSecret:'R'});
 const fullDownloads=env=>env.calls.filter(c=>c.url.includes('select=data')).length;
 const posts=env=>env.calls.filter(c=>['POST','PATCH'].includes(c.o.method)).length;
 let n=0;const ok=m=>{n++;console.log('ok -',m);};
@@ -88,6 +87,22 @@ let n=0;const ok=m=>{n++;console.log('ok -',m);};
   KEYS.forEach(k=>assert(!(k in d),'payload has '+k));
   assert.strictEqual(d.rev,1);assert.strictEqual(env.run.syncMeta.rev,1);
   ok('첫 업로드: 키 제외, rev 1');}
+
+  {const env=makeEnv();env.run.setS(local(env));
+  env.row={data:{budget:1,rev:3}};Object.assign(env.run.syncMeta,{rev:3,seq:6,sentSeq:5});
+  await env.run.syncOnStart();await env.run.loadFromCloud();
+  assert.ok(env.calls.length>=3);
+  for(const c of env.calls){
+    assert.ok(c.url.startsWith('https://x.supabase.co/functions/v1/app-data'),c.url);
+    assert.strictEqual(c.o.headers['x-read-secret'],'R');
+    assert.ok(!('apikey' in c.o.headers)&&!('Authorization' in c.o.headers),'공개 키를 안 보냄');
+  }
+  ok('동기화는 읽기 키로 app-data 함수만 부름(공개 키로 표 직접 접근 안 함)');}
+
+  {const env=makeEnv();env.run.setS({...local(env),txReadSecret:''});
+  env.run.save();await env.run.syncToCloud();await env.run.syncOnStart();
+  assert.strictEqual(env.calls.length,0);assert.strictEqual(env.timers||0,0);
+  ok('읽기 키가 없는 기기는 동기화하지 않음');}
 
   {const env=makeEnv();env.run.setS(local(env));
   env.row={data:{budget:999,alarmTime:'07:30',supabaseKey:'OLD',rev:4,captures:[{id:'c1',date:'2026-09-20',balances:{kakao:1,kb:2}}]}};

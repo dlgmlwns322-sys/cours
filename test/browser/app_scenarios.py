@@ -8,7 +8,7 @@ SB = 'https://fake-proj.supabase.co'
 base = {"budget": 1000000, "weeklyBudget": 250000, "budgetStart": "2026-09-25", "budgetEnd": "2026-10-24",
         "balances": {"kakao": 300000, "kb": 200000},
         "captures": [{"id": "1790000000000", "date": "2026-09-24", "time": "오후 9:00", "thumb": None, "balances": {"kakao": 310000, "kb": 200000}}],
-        "fixed": [], "memos": {}, "visionKey": "VKEY", "supabaseUrl": SB, "supabaseKey": "anon"}
+        "fixed": [], "memos": {}, "visionKey": "VKEY", "supabaseUrl": SB, "supabaseKey": "anon", "txReadSecret": "READKEY"}
 results = []
 def check(name, cond, extra=''):
     results.append((name, bool(cond), extra)); print(('PASS' if cond else 'FAIL'), '-', name, extra)
@@ -21,6 +21,8 @@ def page_with(pw, seed, sync=None, sb_handler=None, vision_text=None):
     if sync is not None: init += f"localStorage.setItem('mp_sync', {json.dumps(json.dumps(sync))});"
     p.add_init_script(init)
     def sb_route(route):
+        if '/functions/v1/tx-read' in route.request.url:
+            return route.fulfill(status=200, content_type='application/json', body='{}' if 'status=1' in route.request.url else '[]', headers={'Access-Control-Allow-Origin': '*'})
         reqs.append((route.request.method, route.request.url))
         if sb_handler: return sb_handler(route)
         route.fulfill(status=402, body='{"message":"quota"}', content_type='application/json')
@@ -46,7 +48,7 @@ try:
 
         # ② 캡처 없음(잔액은 은행 알림으로만, 2026-09-26): 업로드·이미지 인식·공유 받기가 없고, 홈은 버튼 없이 막대 3개
         vision_calls = []
-        b, p, errs, reqs = page_with(pw, {**base, "supabaseUrl": "", "supabaseKey": ""})
+        b, p, errs, reqs = page_with(pw, {**base, "supabaseUrl": "", "supabaseKey": "", "txReadSecret": ""})
         p.on('request', lambda r: vision_calls.append(r.url) if 'vision.googleapis' in r.url else None)
         p.goto(URL, wait_until='load'); p.wait_for_timeout(800)
         ui = p.evaluate("""({up:!!document.getElementById('imgInp'),vis:!!document.getElementById('sVision'),seg:!!document.getElementById('homeSeg'),
@@ -98,7 +100,7 @@ try:
         p.goto(URL, wait_until='load'); p.wait_for_timeout(2500)
         check('첫 동기화: 한 번 물어봄', len(state['dialogs']) == 1 and '동기화 방식이 바뀌어' in state['dialogs'][0])
         pu = state['patch']
-        check('첫 동기화 [확인]: rev 없는 행에만 조건부 갱신, rev 1', pu and 'data-%3E%3Erev=is.null' in pu[0].replace('->>', '-%3E%3E') and pu[1]['data']['rev'] == 1, pu[0] if pu else 'no patch')
+        check('첫 동기화 [확인]: rev 없는 행에만 조건부 갱신, rev 1', pu and '/functions/v1/app-data?rev=is.null' in pu[0] and pu[1]['data']['rev'] == 1, pu[0] if pu else 'no patch')
         check('첫 동기화: 예전 캡처는 올리지 않음', pu and 'captures' not in pu[1]['data'])
         bk = p.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('mp_v6_backup_'))")
         check('첫 동기화: 양쪽 백업 존재', any('_cloud_' in k for k in bk) and any('_cloud_' not in k for k in bk), str(bk))

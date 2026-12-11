@@ -358,24 +358,23 @@ function save(){
   let stored=true;
   try{localStorage.setItem('mp_v6',JSON.stringify(S));markWrite();}
   catch(e){stored=false;if(syncTimer){clearTimeout(syncTimer);syncTimer=null;}showToast('이 기기 저장 공간이 부족해 저장하지 못했어요');}
-  if(stored&&S.supabaseUrl&&S.supabaseKey){
+  if(stored&&S.supabaseUrl&&S.txReadSecret){
     if(syncTimer)clearTimeout(syncTimer);
     syncTimer=setTimeout(queueSync,800);
   }
   return stored;
 }
 
-const ROW_ID='my_money_data';
 const LOCAL_ONLY_KEYS=['supabaseUrl','supabaseKey','txReadSecret'];
 function cloudPayload(s,rev){
   const d={...s};LOCAL_ONLY_KEYS.forEach(k=>delete d[k]);
   if(rev!=null)d.rev=rev;
   return d;
 }
-const sbHeaders=extra=>({'apikey':S.supabaseKey,'Authorization':'Bearer '+S.supabaseKey,...(extra||{})});
+const appData=(q,o={})=>fetch(`${S.supabaseUrl}/functions/v1/app-data${q}`,{...o,headers:{'x-read-secret':S.txReadSecret,...(o.body?{'Content-Type':'application/json'}:{})}});
 
 async function fetchCloudRev(){
-  const res=await fetch(`${S.supabaseUrl}/rest/v1/app_data?id=eq.${ROW_ID}&select=rev:data->>rev`,{headers:sbHeaders()});
+  const res=await appData('?select=rev');
   if(!res.ok)throw new Error(await res.text());
   const rows=await res.json();
   if(!rows||!rows.length)return{exists:false,rev:null};
@@ -383,7 +382,7 @@ async function fetchCloudRev(){
 }
 
 async function syncToCloud(){
-  if(!S.supabaseUrl||!S.supabaseKey||isStale())return;
+  if(!S.supabaseUrl||!S.txReadSecret||isStale())return;
   if(syncing){syncAgain=true;return;}
   syncing=true; updateSyncBadge('saving');
   const seqAtSend=syncMeta.seq||0;
@@ -392,12 +391,10 @@ async function syncToCloud(){
     const known=syncMeta.rev;
     const next=(known||0)+1;
     const body={data:cloudPayload(S,next),updated_at:new Date().toISOString()};
-    const post=()=>fetch(`${S.supabaseUrl}/rest/v1/app_data`,{method:'POST',headers:sbHeaders({'Content-Type':'application/json','Prefer':'return=minimal'}),body:JSON.stringify({id:ROW_ID,...body})});
+    const post=()=>appData('',{method:'POST',body:JSON.stringify(body)});
     let ok=false;
     if(known!=null){
-      const cond=known===0?'data->>rev=is.null':`data->>rev=eq.${known}`;
-      const res=await fetch(`${S.supabaseUrl}/rest/v1/app_data?id=eq.${ROW_ID}&${cond}&select=id`,{
-        method:'PATCH',headers:sbHeaders({'Content-Type':'application/json','Prefer':'return=representation'}),body:JSON.stringify(body)});
+      const res=await appData(`?rev=${known===0?'is.null':'eq.'+known}`,{method:'PATCH',body:JSON.stringify(body)});
       if(!res.ok)throw new Error(await res.text());
       ok=(await res.json()).length===1;
     }else{
@@ -431,7 +428,7 @@ async function takeCloudKeepLocalBackup(){
 }
 
 async function syncOnStart(){
-  if(!S.supabaseUrl||!S.supabaseKey)return false;
+  if(!S.supabaseUrl||!S.txReadSecret)return false;
   try{
     const c=await fetchCloudRev();
     if(!c.exists){await syncToCloud();return false;}
@@ -447,7 +444,7 @@ async function syncOnStart(){
 }
 
 async function firstSyncPickNewer(cloudRev){
-  const res=await fetch(`${S.supabaseUrl}/rest/v1/app_data?id=eq.${ROW_ID}&select=data`,{headers:sbHeaders()});
+  const res=await appData('?select=data');
   if(!res.ok)throw new Error(await res.text());
   const rows=await res.json();
   const cloud=(rows&&rows[0]&&rows[0].data)||{};
@@ -485,11 +482,11 @@ function applyCloudData(cloud){
 }
 
 async function loadFromCloud(){
-  if(!S.supabaseUrl||!S.supabaseKey)return false;
+  if(!S.supabaseUrl||!S.txReadSecret)return false;
   updateSyncBadge('loading');
   const seqBefore=syncMeta.seq||0;
   try{
-    const res=await fetch(`${S.supabaseUrl}/rest/v1/app_data?id=eq.${ROW_ID}&select=data`,{headers:sbHeaders()});
+    const res=await appData('?select=data');
     if(!res.ok){const t=await res.text();throw new Error(t);}
     const rows=await res.json();
     if(rows&&rows.length&&rows[0].data){
@@ -521,7 +518,7 @@ const won=n=>Math.abs(Math.round(n)).toLocaleString('ko-KR')+'원';
 const DAY_START_HOUR=6;
 const KST_DATE_FMT=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'});
 const amtNear=(a,b)=>Math.abs(a-b)<=Math.max(1000,b*0.2);
-const mmdd=d=>d.slice(5).replace('-','/');
+const mmdd=d=>escapeHtml(d.slice(5).replace('-','/'));
 const ledgerDate=ms=>KST_DATE_FMT.format(new Date(ms-DAY_START_HOUR*3600e3));
 const toStr=()=>ledgerDate(Date.now());
 
@@ -948,13 +945,13 @@ function computeNotices(){
   const out=[];const add=(id,level,title,body,tab,acts)=>out.push({id,level,title,body:String(body||'').split(/(?<=[요다])\. /)[0].replace(/\.$/,''),tab,acts});
   salaryCandidates().filter(c=>c.ambiguous&&(!S.salaryMonth||c.month>=S.salaryMonth)).forEach(c=>add('salpick-'+c.month,'warn','어느 입금이 월급이에요?',
     `${c.month.replace('-','년 ')}월 월급 후보가 ${c.ambiguous.length}건이에요(200만 원 이상). 월급을 골라 주세요.`,null,
-    c.ambiguous.map(p=>({t:`${mmdd(p.date)} ${won(p.amount)}`,js:`pickSalary('${c.month}',${Number(p.id)})`}))));
+    c.ambiguous.map(p=>({t:`${mmdd(p.date)} ${won(p.amount)}`,js:`pickSalary(${jsArg(c.month)},${Number(p.id)})`}))));
   if(S.salaryNotice&&S.salaryUndo){const r=txWithFlags().find(x=>x.id===S.salaryNotice);
     if(r)add('salnew-'+r.id,'info',`${mmdd(r.date)} 월급으로 새 주기를 시작했어요`,`${r.counterparty||''} ${won(r.amount)} · ${mmdd(S.budgetStart)}~${mmdd(S.budgetEnd)}(예상)${S.carry?' · 지난 주기 '+(S.carry<0?'적자 ':'남은 돈 ')+won(S.carry)+' 이월':''}`,null,[{t:'월급 아님',js:'undoSalary()'}]);}
   if(S.budgetEnd&&toStr()>S.budgetEnd&&S.txSince)add('sallate-'+S.budgetEnd,'info','월급이 아직 안 들어왔어요',`예상 월급일(${mmdd(dayAfter(S.budgetEnd))})이 지났어요. 들어오면 새 주기가 시작되고, 그때까지 남은 날은 1일로 계산해요.`,'home');
   if(S.budgetEnd&&window.Payday&&!Payday.holidayKnown(dayAfter(S.budgetEnd)))add('holi-'+S.budgetEnd.slice(0,4),'info','공휴일 자료가 없는 해예요','예상 종료일은 주말만 반영한 추정이에요. 앱을 업데이트하면 반영돼요.','home');
   fixedCandidates().forEach(({f,r})=>add(`fxc-${f.id}-${r.id}`,'info',`고정지출 '${f.name}' 출금 맞아요?`,`${mmdd(r.date)} ${r.counterparty||''} ${won(r.amount)} — 금액이 같아요. 맞으면 자동 체크하고, 다음부터 알림 이름을 고정지출에 적어 두면 바로 체크돼요.`,'fixed',
-    [{t:'맞아요',js:`confirmFixed('${f.id}',${Number(r.id)},true)`},{t:'아니에요',js:`confirmFixed('${f.id}',${Number(r.id)},false)`}]));
+    [{t:'맞아요',js:`confirmFixed(${jsArg(f.id)},${Number(r.id)},true)`},{t:'아니에요',js:`confirmFixed(${jsArg(f.id)},${Number(r.id)},false)`}]));
   pendingOwnIncomeRows().forEach(r=>add('ownin-'+r.id,'info',`${mmdd(r.date)} 확인할 입금 ${won(r.amount)}`,
     `${bankName(r.bank)} · 본인 이름의 입금이라 예산에서 제외 중이에요.`,null,
     [{t:'새로 받은 돈',js:`resolveOwnIncome(${Number(r.id)},false)`},{t:'내 계좌 이동',js:`resolveOwnIncome(${Number(r.id)},true)`}]));
@@ -1008,7 +1005,7 @@ function renderBell(){
 function openNotices(){
   const list=renderBell();
   const el=document.getElementById('noticeList');
-  el.innerHTML=list.length?list.map(n=>`<div class="nt-item ${n.level}${noticeSeen.includes(n.id)?' seen':''}"><span class="nt-mark"></span><div><div class="nt-t">${escapeHtml(n.title)}</div><div class="nt-b">${escapeHtml(n.body)}</div>${(n.acts||[]).map(a=>`<button class="nt-go" style="margin-right:12px" onclick="closeNotices();${a.js}">${escapeHtml(a.t)}</button>`).join('')}${n.tab?`<button class="nt-go" onclick="closeNotices();showTab('${n.tab}')">보러 가기</button>`:''}</div></div>`).join(''):'<div class="nt-empty">확인할 알림이 없어요</div>';
+  el.innerHTML=list.length?list.map(n=>`<div class="nt-item ${n.level}${noticeSeen.includes(n.id)?' seen':''}"><span class="nt-mark"></span><div><div class="nt-t">${escapeHtml(n.title)}</div><div class="nt-b">${escapeHtml(n.body)}</div>${(n.acts||[]).map(a=>`<button class="nt-go" style="margin-right:12px" onclick="closeNotices();${a.js}">${escapeHtml(a.t)}</button>`).join('')}${n.tab?`<button class="nt-go" onclick="closeNotices();showTab(${jsArg(n.tab)})">보러 가기</button>`:''}</div></div>`).join(''):'<div class="nt-empty">확인할 알림이 없어요</div>';
   document.getElementById('noticeModal').classList.remove('hidden');
   const ids=new Set(list.map(n=>n.id));
   noticeSeen=[...new Set([...noticeSeen.filter(id=>ids.has(id)),...list.map(n=>n.id)])];
@@ -1040,7 +1037,7 @@ function renderTx(){
   el.innerHTML=visible.map(r=>{
     const a=ACCOUNTS.find(x=>x.id===r.bank)||{c:'#ccc'};
     const gap=gapByAfter.get(r.id);
-    const tags=(r.isTransfer?'<span class="tx-tag">내 계좌 이동</span>':'')+(r.savings?'<span class="tx-tag">저축</span>':'')+(r.type==='out'&&!r.isTransfer&&!r.savings?`<span class="tx-tag">${txCategory(r)}</span>`:'')+(sal.has(r.id)?'<span class="tx-tag">월급</span>':'')+(r.needs_review?'<span class="tx-tag warn">확인 필요</span>':'')+(isRefund(r)?'<span class="tx-tag">환불</span>':'')+(incomeIds.has(r.id)?'<span class="tx-tag">예산에 더함</span>':'')+(incomeOff[r.id]&&r.date>=S.budgetStart?'<span class="tx-tag">예산 제외</span>':'')
+    const tags=(r.isTransfer?'<span class="tx-tag">내 계좌 이동</span>':'')+(r.savings?'<span class="tx-tag">저축</span>':'')+(r.type==='out'&&!r.isTransfer&&!r.savings?`<span class="tx-tag">${escapeHtml(txCategory(r))}</span>`:'')+(sal.has(r.id)?'<span class="tx-tag">월급</span>':'')+(r.needs_review?'<span class="tx-tag warn">확인 필요</span>':'')+(isRefund(r)?'<span class="tx-tag">환불</span>':'')+(incomeIds.has(r.id)?'<span class="tx-tag">예산에 더함</span>':'')+(incomeOff[r.id]&&r.date>=S.budgetStart?'<span class="tx-tag">예산 제외</span>':'')
       +(pendingIds.has(r.id)?'<span class="tx-tag warn">본인 이름 입금 · 확인 전 제외</span>':'')
       +(gap?`<span class="tx-tag warn">앞에 ${gap>0?'출금':'입금'} ${won(Math.abs(gap))} 누락?</span>`:'');
     return `<div class="tx-row" onclick="openTxSheet(${Number(r.id)})"><div style="width:7px;height:7px;border-radius:50%;background:${a.c};flex:none"></div><div class="tx-main"><div class="tx-cp">${escapeHtml(r.merchant||r.counterparty||r.method||'')}</div><div class="tx-sub">${txWhen(r.at)} · ${bankName(r.bank)}${tags}</div></div><div class="tx-amt ${r.type==='in'?'in':''}">${r.type==='in'?'+':'−'}${won(r.amount)}</div></div>`;
@@ -1097,14 +1094,14 @@ function renderCatCard(){
   if(!list.length){el.innerHTML=header+`<div class="cat-empty">아직 지출이 없어요</div>`;return;}
   if(catSel&&!list.some(x=>x.c===catSel))catSel=null;
   const R=52,C=2*Math.PI*R;let acc=0;const pos=list.reduce((a,x)=>a+x.v,0)||1;
-  const arcs=list.map(x=>{const len=C*x.v/pos;const a=`<circle cx="66" cy="66" r="${R}" fill="none" stroke="${catColor(x.c)}" stroke-width="${catSel===x.c?22:18}" stroke-dasharray="${Math.max(0,len-1.5)} ${C}" stroke-dashoffset="${-acc}" style="opacity:${catSel&&catSel!==x.c?.35:1}" onclick="selCat('${x.c}')"></circle>`;acc+=len;return a;}).join('');
+  const arcs=list.map(x=>{const len=C*x.v/pos;const a=`<circle cx="66" cy="66" r="${R}" fill="none" stroke="${catColor(x.c)}" stroke-width="${catSel===x.c?22:18}" stroke-dasharray="${Math.max(0,len-1.5)} ${C}" stroke-dashoffset="${-acc}" style="opacity:${catSel&&catSel!==x.c?.35:1}" onclick="selCat(${jsArg(x.c)})"></circle>`;acc+=len;return a;}).join('');
   const sel=catSel?list.find(x=>x.c===catSel):null;
   const pct=v=>Math.round(v/pos*100);
   el.innerHTML=header+`
     <div class="cat-body">
       <div class="cat-pie"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--bar-l)" stroke-width="18"></circle>${arcs}</svg>
         <div class="cat-mid">${sel?`<div class="n">${escapeHtml(sel.c)}</div><div class="a num">${won(sel.v)}</div><div class="p num">${pct(sel.v)}%</div>`:`<div class="n">${escapeHtml(list[0].c)}</div><div class="p num">${pct(list[0].v)}%</div>`}</div></div>
-      <div class="cat-list">${list.map(x=>`<div class="cat-row${catSel===x.c?' on':''}" onclick="selCat('${x.c}')"><i style="background:${catColor(x.c)}"></i><span class="nm">${escapeHtml(x.c)}</span><span class="pc num">${pct(x.v)}%</span><span class="am num">${won(x.v)}</span></div>`).join('')}</div>
+      <div class="cat-list">${list.map(x=>`<div class="cat-row${catSel===x.c?' on':''}" onclick="selCat(${jsArg(x.c)})"><i style="background:${catColor(x.c)}"></i><span class="nm">${escapeHtml(x.c)}</span><span class="pc num">${pct(x.v)}%</span><span class="am num">${won(x.v)}</span></div>`).join('')}</div>
     </div>${sel?catTxHtml(sel.c,sel.v,from,to):''}`;
 }
 function catTxHtml(cat,catTotal,from=S.budgetStart,to=toStr()){
@@ -1122,7 +1119,7 @@ function openTxSheet(id){
   const r=txWithFlags().find(x=>x.id===id);if(!r)return;
   const cur=txCategory(r);
   document.getElementById('txmTitle').textContent=`${r.merchant||r.counterparty||r.method||''} ${r.type==='in'?'+':'−'}${won(r.amount)}`;
-  document.getElementById('txmChips').innerHTML=(r.type==='out'&&!r.isTransfer&&!r.savings||r.type==='in'&&isRefund(r))?allCats().map(c=>`<button type="button" class="${c===cur?'on':''}" onclick="setTxCat(${Number(id)},'${c}')">${escapeHtml(c)}</button>`).join('')+`<button type="button" onclick="setTxCatNew(${Number(id)})">＋ 직접 입력</button>`:'';
+  document.getElementById('txmChips').innerHTML=(r.type==='out'&&!r.isTransfer&&!r.savings||r.type==='in'&&isRefund(r))?allCats().map(c=>`<button type="button" class="${c===cur?'on':''}" onclick="setTxCat(${Number(id)},${jsArg(c)})">${escapeHtml(c)}</button>`).join('')+`<button type="button" onclick="setTxCatNew(${Number(id)})">＋ 직접 입력</button>`:'';
   const mv=document.getElementById('txmMove');
   mv.textContent=r.isTransfer?(r.type==='in'?'새로 받은 돈으로':'지출로 표시'):'내 계좌 이동으로';
   const wantTransfer=!r.isTransfer;
@@ -1340,6 +1337,7 @@ function showWeekBarInfo(idx){
 }
 
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function jsArg(v){return escapeHtml(JSON.stringify(v));}
 
 let fxAddType='expense';
 function setFxType(t){
@@ -1453,18 +1451,18 @@ function renderFixed(){
     const auto=f.txId!=null&&f.actual&&f.actual!==f.amount?` · 실제 ${won(f.actual)}`:'';
     const kw=f.kw?` · ${escapeHtml(f.kw)}`:'';
     const meta=(f.paid&&f.paidDate
-      ?`<span class="fx-date" onclick="editFixedDate('${f.id}')">${mmdd(f.paidDate)} ${doneWord}</span>${auto}`
+      ?`<span class="fx-date" onclick="editFixedDate(${jsArg(f.id)})">${mmdd(f.paidDate)} ${doneWord}</span>${auto}`
       :pendWord)+kw;
     return`
     <div class="fx-item">
-      <div class="fx-check${f.paid?' on':''}" onclick="toggleFixed('${f.id}')">${f.paid?'✓':''}</div>
+      <div class="fx-check${f.paid?' on':''}" onclick="toggleFixed(${jsArg(f.id)})">${f.paid?'✓':''}</div>
       <div class="fx-info">
         <div class="fx-name">${escapeHtml(f.name)}${isInc?' <span style="font-size:10px;color:var(--blue);font-weight:800">입금</span>':''}</div>
         <div class="fx-meta">${meta}</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <div class="fx-amt num"${isInc?' style="color:var(--blue)"':''}>${isInc?'+':''}${won(f.amount)}</div>
-        <button onclick="delFixed('${f.id}')" style="background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:18px">×</button>
+        <button onclick="delFixed(${jsArg(f.id)})" style="background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:18px">×</button>
       </div>
     </div>`;
   }).join('');
@@ -1543,7 +1541,7 @@ try{if(sessionStorage.getItem('mp_stale_reload')){sessionStorage.removeItem('mp_
 window.addEventListener('hashchange',()=>{if(/[#&]setup=/.test(location.hash)&&applySetupLink()){TX.lastFetch=0;fetchTx();}});
 applySetupLink();
 (async function initApp(){
-  if(S.supabaseUrl&&S.supabaseKey){
+  if(S.supabaseUrl&&S.txReadSecret){
     const ok=await serialSync(syncOnStart);
     if(ok)render();
   }
