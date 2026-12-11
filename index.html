@@ -572,7 +572,6 @@ const effectiveBudget=()=>Math.max(0, S.budget - totFixed() - cycleSavings() + c
 const balKnown=()=>!!S.txSince&&ACCOUNTS.every(a=>S.balanceTxId&&S.balanceTxId[a.id]!=null&&S.balanceAt&&S.balanceAt[a.id]);
 const realLeft=()=>totBal()-(S.fixed||[]).filter(f=>!f.paid&&f.type!=="income"&&f.affectsBalance!==false).reduce((a,f)=>a+(f.amount||0),0);
 const spendable=()=>balKnown()?Math.max(0,totSpent()+realLeft()):effectiveBudget();
-const unpaidFixed=()=>(S.fixed||[]).filter(f=>!f.paid).reduce((a,f)=>a+fxSigned(f),0);
 const unpaidFixedAt=d=>{
   const prev=dayBefore(d);
   const early=S.txSince?(txDerived().byDate.get(prev)||[]).filter(r=>r.type==='out'&&!r.isTransfer&&isEarlyOf(r,prev)).map(r=>r.amount):[];
@@ -588,8 +587,6 @@ const unpaidFixedAt=d=>{
     return true;
   }).reduce((a,f)=>a+fxSigned(f),0);
 };
-const fixedPaidInRange=(from,to)=>[...(S.fixed||[]).filter(f=>f.paid),...(S.fixedPaidLog||[])].filter(f=>f.paidDate&&f.paidDate>=from&&f.paidDate<=to&&f.affectsBalance!==false).reduce((a,f)=>a+fxSigned(f),0);
-const usableBal=()=>Math.max(0, totBal() - unpaidFixed());
 
 function addMonthsKeepDay(dateStr,n){
   const[y,m,d]=dateStr.split('-').map(Number);
@@ -1001,15 +998,15 @@ function incidentStart(key,active,resolved){
   return now;
 }
 function computeNotices(){
-  const out=[];const add=(id,level,title,body,tab,acts)=>out.push({id,level,title,body:String(body||'').split(/(?<=[요다]). /)[0].replace(/.$/,''),tab,acts});
+  const out=[];const add=(id,level,title,body,tab,acts)=>out.push({id,level,title,body:String(body||'').split(/(?<=[요다])\. /)[0].replace(/\.$/,''),tab,acts});
   salaryCandidates().filter(c=>c.ambiguous&&(!S.salaryMonth||c.month>=S.salaryMonth)).forEach(c=>add('salpick-'+c.month,'warn','어느 입금이 월급이에요?',
     `${c.month.replace('-','년 ')}월 월급 후보가 ${c.ambiguous.length}건이에요(200만 원 이상). 월급을 골라 주세요.`,null,
     c.ambiguous.map(p=>({t:`${mmdd(p.date)} ${won(p.amount)}`,js:`pickSalary('${c.month}',${Number(p.id)})`}))));
   if(S.salaryNotice&&S.salaryUndo){const r=txWithFlags().find(x=>x.id===S.salaryNotice);
-    if(r)add('salnew-'+r.id,'info',`${mmdd(r.date)} 월급으로 새 주기를 시작했어요`,`${escapeHtml(r.counterparty||'')} ${won(r.amount)} · ${mmdd(S.budgetStart)}~${mmdd(S.budgetEnd)}(예상)${S.carry?' · 지난 주기 '+(S.carry<0?'적자 ':'남은 돈 ')+won(S.carry)+' 이월':''}`,null,[{t:'월급 아님',js:'undoSalary()'}]);}
+    if(r)add('salnew-'+r.id,'info',`${mmdd(r.date)} 월급으로 새 주기를 시작했어요`,`${r.counterparty||''} ${won(r.amount)} · ${mmdd(S.budgetStart)}~${mmdd(S.budgetEnd)}(예상)${S.carry?' · 지난 주기 '+(S.carry<0?'적자 ':'남은 돈 ')+won(S.carry)+' 이월':''}`,null,[{t:'월급 아님',js:'undoSalary()'}]);}
   if(S.budgetEnd&&toStr()>S.budgetEnd&&S.txSince)add('sallate-'+S.budgetEnd,'info','월급이 아직 안 들어왔어요',`예상 월급일(${mmdd(dayAfter(S.budgetEnd))})이 지났어요. 들어오면 새 주기가 시작되고, 그때까지 남은 날은 1일로 계산해요.`,'home');
   if(S.budgetEnd&&window.Payday&&!Payday.holidayKnown(dayAfter(S.budgetEnd)))add('holi-'+S.budgetEnd.slice(0,4),'info','공휴일 자료가 없는 해예요','예상 종료일은 주말만 반영한 추정이에요. 앱을 업데이트하면 반영돼요.','home');
-  fixedCandidates().forEach(({f,r})=>add(`fxc-${f.id}-${r.id}`,'info',`고정지출 '${escapeHtml(f.name)}' 출금 맞아요?`,`${mmdd(r.date)} ${escapeHtml(r.counterparty||'')} ${won(r.amount)} — 금액이 같아요. 맞으면 자동 체크하고, 다음부터 알림 이름을 고정지출에 적어 두면 바로 체크돼요.`,'fixed',
+  fixedCandidates().forEach(({f,r})=>add(`fxc-${f.id}-${r.id}`,'info',`고정지출 '${f.name}' 출금 맞아요?`,`${mmdd(r.date)} ${r.counterparty||''} ${won(r.amount)} — 금액이 같아요. 맞으면 자동 체크하고, 다음부터 알림 이름을 고정지출에 적어 두면 바로 체크돼요.`,'fixed',
     [{t:'맞아요',js:`confirmFixed('${f.id}',${Number(r.id)},true)`},{t:'아니에요',js:`confirmFixed('${f.id}',${Number(r.id)},false)`}]));
   pendingOwnIncomeRows().forEach(r=>add('ownin-'+r.id,'info',`${mmdd(r.date)} 확인할 입금 ${won(r.amount)}`,
     `${bankName(r.bank)} · 본인 이름의 입금이라 예산에서 제외 중이에요.`,null,
@@ -1224,16 +1221,7 @@ function getBD(){
   const remaining=Math.max(1,total-elapsed+1);
   return{total,elapsed,remaining};
 }
-const totSpent=()=>{
-  if(S.budgetStart&&S.budgetEnd&&S.txSince){
-    const today=toStr();
-    const end=today<S.budgetEnd||(S.payer&&today>S.budgetEnd)?today:S.budgetEnd;
-    return sumSpentInRange(S.budgetStart, end);
-  }
-  const tb=totBal();
-  if(tb<=0)return 0;
-  return Math.max(0, effectiveBudget() - usableBal());
-};
+const totSpent=()=>S.budgetStart&&S.budgetEnd&&S.txSince?sumSpentInRange(S.budgetStart,toStr()):0;
 const totBal=()=>sumAcc(S.balances);
 
 function getWeekInfo(){

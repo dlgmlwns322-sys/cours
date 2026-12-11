@@ -131,7 +131,7 @@ await t('앱: "급여" 310만 입금으로 9/23 새 주기(종료 10/22), 개인
   assert.strictEqual(S.budget, 3100000 + 945000);
   assert.ok(S.fixed[0].paid && S.fixed[0].actual === 55000, '통신비 자동 체크');
   assert.strictEqual(app.fn.cycleSavings(), 300000, '본인 이름 30만 = 저축');
-  assert.strictEqual(app.fn.effectiveBudget(), 3100000 + 945000 - 55000 - 300000);
+  assert.strictEqual(app.fn.effectiveBudget(), 3100000 + 945000 - 55000 - 300000 + 850000, '개인경비 85만 입금은 예산에 더함');
   assert.strictEqual(app.fn.totSpent(), 600 + 5000, '카드 600 + 잘린 알림 5천(통신비·저축·경비 입금은 지출 아님)');
   const pg = app.fn.txWithFlags().find((r) => r.amount === 5000);
   assert.strictEqual(pg.merchant, '쿤자PC방', 'KB Pay 알림의 실제 가게 이름이 통장 출금(이니시스)에 붙음');
