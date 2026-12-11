@@ -83,18 +83,18 @@ try:
 
         # 같은 문제가 '다시' 생기면(새 미해석 발생) 새 알림으로 점이 다시 뜸
         state['status']['unparsed'] = {"count": 3, "newest": iso(now - timedelta(minutes=5))}
-        p.evaluate("TX.lastFetch=0"); p.evaluate("refreshAndRoll()"); p.wait_for_timeout(1500)
+        p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
         dot3 = p.evaluate("(()=>{const d=document.querySelector('[data-bell] .bell-dot');return d?d.className:null})()")
         check('새 미해석 발생 → 다시 빨간 점', dot3 and 'warn' in dot3, str(dot3))
 
         # 상태 조회만 실패: 독립 경고 + 로컬 거래 검토 알림은 그대로 + 생존 신호 판정은 마지막 확인 기준
         state['status_fail'] = True
-        p.evaluate("TX.lastFetch=0"); p.evaluate("refreshAndRoll()"); p.wait_for_timeout(1500)
+        p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
         tj3 = ' | '.join(p.evaluate("computeNotices().map(n=>n.level+':'+n.title)"))
         check('상태 조회 실패 → 독립 경고', 'warn:자동화 상태를 확인하지 못했어요' in tj3, tj3)
         check('상태 실패여도 거래 검토 알림 유지', '확인이 필요한 거래 1건' in tj3)
         state['status_fail'] = False
-        p.evaluate("TX.lastFetch=0"); p.evaluate("refreshAndRoll()"); p.wait_for_timeout(1500)
+        p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
         check('상태 복구 → 상태 경고 사라짐', '자동화 상태를 확인하지 못했어요' not in ' '.join(p.evaluate("computeNotices().map(n=>n.title)")))
 
         # 재시도 중(saving)에 다시 실패해도 같은 사건(새 알림 아님)
@@ -118,12 +118,12 @@ try:
 
         # 한 은행 알림이 한 번도 안 온 경우(처음부터 설정 누락)
         state['status']['lastTx'] = {"kakao": iso(now - timedelta(days=1)), "kb": None}
-        p.evaluate("TX.lastFetch=0"); p.evaluate("refreshAndRoll()"); p.wait_for_timeout(1500)
+        p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
         check('국민은행 수신 이력 없음 안내', '국민은행 알림을 아직 한 번도 받지 못했어요' in ' '.join(p.evaluate("computeNotices().map(n=>n.title)")))
 
         # 서버가 죽으면 '특이사항 없음'이 아니라 '받지 못함' 경고 + 마지막 성공 시각
         state['fail'] = True
-        p.evaluate("TX.lastFetch=0"); p.evaluate("refreshAndRoll()"); p.wait_for_timeout(1500)
+        p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
         tj2 = ' | '.join(p.evaluate("computeNotices().map(n=>n.level+':'+n.title+' '+n.body)"))
         check('서버 장애 → 거래 못 받음 경고(마지막 성공 표시)', 'warn:거래를 받지 못했어요' in tj2 and '마지막 성공: 방금' in tj2, tj2[:160])
 

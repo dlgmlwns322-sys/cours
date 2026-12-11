@@ -1,5 +1,5 @@
 // 동기화 검증 (서버 흉내: 행 하나, data.rev 조건부 갱신)
-// - 업로드에 로컬 전용 키 4종·캡처 사진이 없다 / 불러오기는 로컬 키·이 기기 사진을 지킨다
+// - 업로드에 로컬 전용 키가 없다 / 불러오기는 로컬 키를 지킨다
 // - 시작할 때 버전만 보고 필요할 때만 전체를 받는다 / 다른 기기 변경을 덮어쓰지 않는다(원자적 조건부 갱신)
 // - 올리는 사이 또 바뀐 변경은 사라지지 않는다 / 백업에 실패하면 아무것도 바꾸지 않는다
 // 실행: node test/sync-payload.test.js
@@ -37,7 +37,7 @@ const src=[
   pick(/async function firstSyncPickNewer\(cloudRev\)\{[\s\S]*?\n\}/),
   pick(/async function loadFromCloud\(\)\{[\s\S]*?\n\}/),
 ].join('\n');
-const KEYS=['visionKey','claudeKey','supabaseUrl','supabaseKey'];
+const KEYS=['supabaseUrl','supabaseKey'];
 
 function makeEnv(opt={}){
   const env={calls:[],row:null,store:{},toasts:[],beforePatch:null};
@@ -76,7 +76,7 @@ function makeEnv(opt={}){
 }
 const local=env=>({...env.run.defState(),budget:123,
   budgetStart:'2026-09-01',
-  visionKey:'V',claudeKey:'C',supabaseUrl:'https://x.supabase.co',supabaseKey:'K'});
+  supabaseUrl:'https://x.supabase.co',supabaseKey:'K'});
 const fullDownloads=env=>env.calls.filter(c=>c.url.includes('select=data')).length;
 const posts=env=>env.calls.filter(c=>['POST','PATCH'].includes(c.o.method)).length;
 let n=0;const ok=m=>{n++;console.log('ok -',m);};
@@ -90,10 +90,10 @@ let n=0;const ok=m=>{n++;console.log('ok -',m);};
   ok('첫 업로드: 키 제외, rev 1');}
 
   {const env=makeEnv();env.run.setS(local(env));
-  env.row={data:{budget:999,alarmTime:'07:30',visionKey:'OLD',rev:4,captures:[{id:'c1',date:'2026-09-20',balances:{kakao:1,kb:2}}]}};
+  env.row={data:{budget:999,alarmTime:'07:30',supabaseKey:'OLD',rev:4,captures:[{id:'c1',date:'2026-09-20',balances:{kakao:1,kb:2}}]}};
   assert.strictEqual(await env.run.loadFromCloud(),true);
   const S=env.run.getS();
-  assert.strictEqual(S.budget,999);assert.strictEqual(S.visionKey,'V');assert.strictEqual(S.supabaseKey,'K');
+  assert.strictEqual(S.budget,999);assert.strictEqual(S.supabaseKey,'K');
   assert.ok(!('rev' in S));
   assert.strictEqual(env.run.syncMeta.rev,4);
   ok('불러오기: 로컬 키 유지, rev 기억');}
@@ -185,7 +185,7 @@ let n=0;const ok=m=>{n++;console.log('ok -',m);};
   assert.strictEqual(env.run.getS().budget,9);
   const backup=Object.keys(env.store).find(k=>k.startsWith('mp_v6_backup_'));
   assert.strictEqual(JSON.parse(env.store[backup]).budget,123);
-  assert.ok(!('visionKey' in JSON.parse(env.store[backup])));
+  assert.ok(!('supabaseKey' in JSON.parse(env.store[backup])));
   ok('저장: 다른 기기가 먼저 저장했으면 덮어쓰지 않고 백업 후 불러옴');}
 
   {const env=makeEnv();env.run.setS(local(env));

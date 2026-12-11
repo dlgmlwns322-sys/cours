@@ -52,7 +52,7 @@ try:
         check('처음: 지난 주기 결산 65,000(자동이체가 일반 지출로 잡힘)', p.evaluate("S.cycles[0].spent") == 65000)
         # 받는 중(느린 응답)에 25일 납부 체크
         state['hold'] = True; state['reads'].clear()
-        p.evaluate("TX.lastFetch=0;void refreshAndRoll()"); p.wait_for_timeout(300)
+        p.evaluate("TX.lastFetch=0;void fetchTx()"); p.wait_for_timeout(300)
         check('지금 받는 중', p.evaluate("txFetching") is True)
         p.evaluate("toggleFixed('f1')")
         c1 = p.evaluate("S.cycles[0]")
