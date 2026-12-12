@@ -88,6 +88,7 @@ export async function handleIngest(req, deps) {
   // 펼친 알림 전체 글(big)이 있으면 그걸 쓴다(카카오 알림톡은 여러 줄이라 미리보기가 잘릴 수 있음)
   const text = String(data.big || data.text || "");
   const tx = deps.parse({ app, title, text, postedAt: req.now });
+  if (!tx && app.toLowerCase().startsWith("com.kakaobank.") && !/(입금|출금|결제|승인|취소)\s*[\d,]+원/.test(title + " " + text)) return { status: 200, body: "skip" };
   if (!tx) {
     // 은행 알림인데 해석 못 함(형식 변경 등) → 원문을 따로 보관해 나중에 다시 해석
     await deps.saveUnparsed({ app, title: title.slice(0, 200), body: text.slice(0, 2000) });

@@ -1,6 +1,8 @@
 """가짜 데이터: 입금 확인 UI, 선택 저장, 저장 실패, 새로고침 검증."""
 import json
 import os
+import sys
+sys.stdout.reconfigure(encoding='utf-8')
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 

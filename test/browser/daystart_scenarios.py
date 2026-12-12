@@ -1,5 +1,6 @@
 # 가계부 하루 = 새벽 6시 시작. 브라우저 시계를 새벽으로 고정해 확인. 실행: python test/browser/daystart_scenarios.py
 import subprocess, sys, time, os, json
+sys.stdout.reconfigure(encoding='utf-8')
 from datetime import datetime
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright

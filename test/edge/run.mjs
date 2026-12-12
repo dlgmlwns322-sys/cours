@@ -3,11 +3,12 @@
 // Deno.env/Deno.serve, fetch(PostgREST·텔레그램), esm.sh supabase-js를 흉내 낸다.
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { register } from 'node:module';
 import assert from 'node:assert';
 
-const SRC = process.argv[2];
-const WORK = process.argv[3];
+const SRC = process.argv[2] || path.resolve(import.meta.dirname, '../../supabase/functions');
+const WORK = process.argv[3] || path.join(os.tmpdir(), 'mp-edge-run');
 fs.rmSync(WORK, { recursive: true, force: true });
 fs.cpSync(SRC, path.join(WORK, 'functions'), { recursive: true });
 fs.writeFileSync(path.join(WORK, 'package.json'), '{"type":"module"}');

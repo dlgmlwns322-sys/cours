@@ -2,10 +2,11 @@
 // 알림 원문 → 실제 tx-ingest(index.ts) → DB → tx-read(index.ts) → 앱 계산까지 숫자가 정확히 맞는지.
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import assert from 'node:assert';
 import { createRequire } from 'node:module';
 
-const SRC = process.argv[2], WORK = process.argv[3], SEED = Number(process.argv[4] || 1);
+const SRC = process.argv[2] || path.resolve(import.meta.dirname, '../../supabase/functions'), WORK = process.argv[3] || path.join(os.tmpdir(), 'mp-edge-fuzz'), SEED = Number(process.argv[4] || 1);
 fs.rmSync(WORK, { recursive: true, force: true });
 fs.cpSync(SRC, path.join(WORK, 'functions'), { recursive: true });
 fs.writeFileSync(path.join(WORK, 'package.json'), '{"type":"module"}');

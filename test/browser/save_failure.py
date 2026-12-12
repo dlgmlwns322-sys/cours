@@ -1,5 +1,6 @@
 # 이 기기 저장 공간이 부족할 때: 오류 없이 안내하고, 앱은 계속 동작. 실행: python test/browser/save_failure.py
 import subprocess,sys,time,os,json
+sys.stdout.reconfigure(encoding='utf-8')
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen([sys.executable,'-m','http.server','8799','--bind','127.0.0.1'],cwd=os.path.expanduser('~/claude-vault'),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1.5)

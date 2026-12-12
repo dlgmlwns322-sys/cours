@@ -1,6 +1,8 @@
 """가짜 거래로 지난 월급 주기 내역이 30건 제한 없이 보이는지 확인."""
 import json
+import sys
 from datetime import datetime
+sys.stdout.reconfigure(encoding='utf-8')
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 

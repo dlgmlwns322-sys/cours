@@ -1,4 +1,5 @@
 import subprocess, sys, time, os, json
+sys.stdout.reconfigure(encoding='utf-8')
 from playwright.sync_api import sync_playwright
 root = os.path.expanduser('~/claude-vault')
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8799', '--bind', '127.0.0.1'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

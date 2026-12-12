@@ -77,6 +77,16 @@ let ok = 0; const t = async (n, f) => { await f(); ok++; console.log('ok -', n);
     assert.strictEqual(unparsed[1].body, raw);
   });
 
+  await t('카카오뱅크 앱의 광고·안내는 버리고, 거래 형식인데 못 읽은 것만 보관', async () => {
+    const { rows, unparsed, deps } = mk();
+    const send = (title, text) => handleIngest(req(JSON.stringify({ app: 'com.kakaobank.channel', title, text })), deps);
+    assert.strictEqual((await send('결제 리워드 7건이 생겼어요', '지금 받을 캐시백을 확인해보세요\n* 알림 해지 : 로그인 > 혜택')).body, 'skip');
+    assert.strictEqual((await send('최대 5만원 결제 혜택 도착!', '혜택 받기')).body, 'skip');
+    assert.strictEqual((await send('프렌즈 체크카드 캐시백 입금결과 안내', '캐시백 981원이 계좌로 입금되었습니다.')).body, 'skip');
+    assert.strictEqual((await send('취소 100원', '새로운 형식')).body, 'unparsed');
+    assert.strictEqual(rows.length, 0); assert.strictEqual(unparsed.length, 1);
+  });
+
   await t('은행 알림인데 해석 못 하면 unparsed로 보관', async () => {
     const { rows, unparsed, deps } = mk();
     const r = await handleIngest(req(JSON.stringify({ app: 'com.kbstar.kbbank', title: 'KB 이벤트', text: '포인트 받으세요' })), deps);

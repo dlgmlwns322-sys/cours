@@ -1,5 +1,6 @@
 # 홈 '이번 달 지출' 원형 그래프 카드 + 거래 눌러 카테고리 바꾸기. 실행: python test/browser/cat_scenarios.py
 import subprocess, sys, time, os, json
+sys.stdout.reconfigure(encoding='utf-8')
 from datetime import datetime
 from playwright.sync_api import sync_playwright
 root = os.path.expanduser('~/claude-vault')

@@ -3,6 +3,7 @@
 # - 충돌 백업에는 캡처 사진을 넣지 않는다
 # - 월급 아닌 입금: '예산에 더함' 태그, 거래를 눌러 '예산에서 빼기'
 import subprocess, sys, time, os, json, base64
+sys.stdout.reconfigure(encoding='utf-8')
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 root = os.path.expanduser('~/claude-vault')
