@@ -694,7 +694,7 @@ function txDerived(){
   const autoRows=TX.rows.filter(r=>overrides[r.id]?.transfer!==false);
   const autoMarked=(window.TxParse&&window.TxParse.markTransfers)?window.TxParse.markTransfers(autoRows,ownerNameList()):autoRows.map(r=>({...r,transfer:false,transferGuess:false}));
   const byId=new Map(autoMarked.map(r=>[r.id,r]));
-  const marked=TX.rows.map(r=>byId.get(r.id)||{...r,transfer:false,transferGuess:false});
+  const marked=[...TX.rows].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||a.id-b.id).map(r=>byId.get(r.id)||{...r,transfer:false,transferGuess:false});
   const hintOf=matchCardHints(marked);
   const flags=marked.map(r=>{const o=overrides[r.id],set=o&&typeof o.transfer==='boolean';return{...r,merchant:hintOf.get(r.id)||r.counterparty,date:txDate(r.at),isTransfer:set?o.transfer:!!r.transfer,ownGuess:!set&&!r.transfer&&!!r.transferGuess,savings:!set&&!r.transfer&&r.type==='out'&&(!!r.transferGuess||isPiggyBank(r))};});
   const byDate=new Map();flags.forEach(r=>{if(!byDate.has(r.date))byDate.set(r.date,[]);byDate.get(r.date).push(r);});

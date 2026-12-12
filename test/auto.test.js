@@ -436,4 +436,12 @@ t('손으로 체크(2026-10-01): 금액이 조금 다르거나 같은 금액이 
   assert.ok(asked.length === 2 && F().i.txId == null, '고정 입금은 연결 안 함');
 });
 
+t('나중에 들어온 거래도 내역은 거래 시각 순', () => {
+  const app = makeApp({ now: '2026-12-13T12:00:00+09:00' });
+  const rows = [tx('kakao', 'out', 18200, 226900, '택시', '2026-12-06', '03:06'), tx('kakao', 'out', 16700, 228400, '택시', '2026-12-06', '03:29'),
+    tx('kakao', 'in', 18200, 245100, '택시', '2026-12-06', '03:06', { method: '취소' })];
+  app.set({ S: baseS(), TX: { rows } });
+  assert.deepStrictEqual(app.fn.txWithFlags().map((r) => r.balance), [226900, 245100, 228400]);
+});
+
 console.log(`\n통과 ${ok}개`);

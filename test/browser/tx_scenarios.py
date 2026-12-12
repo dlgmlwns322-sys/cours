@@ -1,4 +1,5 @@
 import subprocess, sys, time, os, json
+sys.stdout.reconfigure(encoding='utf-8')
 from datetime import datetime
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
