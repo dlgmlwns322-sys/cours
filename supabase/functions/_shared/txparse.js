@@ -19,9 +19,9 @@
   // 잔액: 알림 미리보기가 잘리면 "잔액375,..."처럼 끊긴다 → 그런 값은 버린다(잘못된 잔액이 누락 감지·계좌 잔액을 망가뜨리지 않게).
   // 끝이 쉼표이거나 바로 뒤에 ... / … 이 붙으면 잘린 것.
   function balanceOf(t) {
-    const m = t.match(/잔액\s*([\d,]+)(원)?(\.{2,}|…)?/);
-    if (!m || m[3] || /,$/.test(m[1])) return null;
-    return num(m[1]);
+    const m = t.match(/잔액\s*(-?)([\d,]+)(원)?(\.{2,}|…)?/);
+    if (!m || m[4] || /,$/.test(m[2])) return null;
+    return (m[1] ? -1 : 1) * num(m[2]);
   }
 
   // 알림 게시 시각 → KST [MM/DD, HH:MM] (본문에 날짜가 없는 카카오뱅크 앱 푸시용)
@@ -54,7 +54,7 @@
     // 카드 결제: "체크카드(0000) | 가맹점"
     const card = t.match(/((?:체크|신용)?카드\(\d{4}\))\s*\|\s*([^\n]+)/);
     if (card && !counterparty) { account = card[1]; counterparty = card[2].trim(); }
-    if (!type) type = kind[1] === '입금' ? 'in' : kind[1] === '취소' ? null : 'out';
+    if (!type) type = kind[1] === '입금' ? 'in' : kind[1] === '취소' ? (card ? 'in' : null) : 'out';
     if (!type) return null;
     return { bank: 'kakao', type, amount: num(kind[2]), balance: balanceOf(t),
       counterparty, account, method: kind[1], at: toIso(dt[1], dt[2], n.postedAt) };

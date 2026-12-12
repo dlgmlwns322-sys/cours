@@ -58,6 +58,14 @@ t('카카오뱅크 출금(방향 반대)', () => {
   assert.strictEqual(r.amount, 4500);
 });
 
+t('카드 결제 취소는 입금(환불)·마이너스 잔액', () => {
+  const r = push('카드 결제 취소 18,400원', '체크카드(2336) | 카카오T택시_가승인\n잔액 -49,000원');
+  assert.deepStrictEqual([r.type, r.amount, r.balance, r.counterparty, r.method], ['in', 18400, -49000, '카카오T택시_가승인', '취소']);
+  const k = kakaoMsg('10/12 23:06\n카드 결제 취소 34,000원\n체크카드(2336) | 카카오T택시_가승인\n잔액 356,248원');
+  assert.deepStrictEqual([k.type, k.amount, k.balance], ['in', 34000, 356248]);
+  assert.strictEqual(push('카드 결제 24,800원', '체크카드(2336) | 카카오T일반택시_0\n잔액 -73,800원').balance, -73800);
+  assert.strictEqual(push('카드 결제 100원', '체크카드(2336) | 가게\n잔액 -1,...').balance, null);
+});
 t('카카오뱅크 취소는 화살표 방향으로 판단', () => {
   assert.strictEqual(kakaoMsg('09/25 13:00\n취소 4,500원\n스타벅스 → 입출금통장(0000)\n잔액 235,300원').type, 'in');
   assert.strictEqual(kakaoMsg('09/25 13:05\n취소 100원\n입출금통장(0000) → 홍길동\n잔액 235,200원').type, 'out');
