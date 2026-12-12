@@ -515,6 +515,7 @@ function updateSyncBadge(status){
 const ACCOUNTS=[{id:'kakao',n:'카카오뱅크',c:'#FFEB00'},{id:'kb',n:'국민은행',c:'#FFB800'}];
 const sumAcc=b=>ACCOUNTS.reduce((a,x)=>a+((b&&b[x.id])||0),0);
 const won=n=>Math.abs(Math.round(n)).toLocaleString('ko-KR')+'원';
+const wonBal=n=>(Math.round(n)<0?'-':'')+won(n);
 const DAY_START_HOUR=6;
 const KST_DATE_FMT=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'});
 const amtNear=(a,b)=>Math.abs(a-b)<=Math.max(1000,b*0.2);
@@ -916,7 +917,7 @@ function renderBalTile(){
   const el=document.getElementById('balTotal'),sub=document.getElementById('balSub');if(!el)return;
   const known=ACCOUNTS.filter(a=>fromTx(a.id));
   const waiting=ACCOUNTS.filter(a=>!fromTx(a.id)).map(a=>a.n);
-  el.textContent=waiting.length?'—':won(totBal());
+  el.textContent=waiting.length?'—':wonBal(totBal());
   const est=known.some(a=>S.balanceEst&&S.balanceEst[a.id]);
   sub.textContent=waiting.length?`${waiting.join('·')} 대기`:(est?'일부 추정':'');
 }
@@ -924,7 +925,7 @@ function renderAccBal(){
   const el=document.getElementById('accBal');if(!el)return;
   el.innerHTML=ACCOUNTS.map(a=>{
     const w=balWhen(a.id);
-    return `<div class="acc2"><div style="width:8px;height:8px;border-radius:50%;background:${a.c};flex:none"></div><div class="acc2-n">${a.n}<div class="acc2-s">${w?w+(S.balanceEst&&S.balanceEst[a.id]?' · 추정':''):'대기'}</div></div><div class="acc2-v num">${w?won(S.balances[a.id]||0):'—'}</div></div>`;
+    return `<div class="acc2"><div style="width:8px;height:8px;border-radius:50%;background:${a.c};flex:none"></div><div class="acc2-n">${a.n}<div class="acc2-s">${w?w+(S.balanceEst&&S.balanceEst[a.id]?' · 추정':''):'대기'}</div></div><div class="acc2-v num">${w?wonBal(S.balances[a.id]||0):'—'}</div></div>`;
   }).join('');
 }
 

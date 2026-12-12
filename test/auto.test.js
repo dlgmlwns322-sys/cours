@@ -444,4 +444,9 @@ t('나중에 들어온 거래도 내역은 거래 시각 순', () => {
   assert.deepStrictEqual(app.fn.txWithFlags().map((r) => r.balance), [226900, 245100, 228400]);
 });
 
+t('계좌 잔액이 마이너스면 - 를 붙여 보여 줌', () => {
+  const app = makeApp({});
+  assert.deepStrictEqual([app.fn.wonBal(-73800), app.fn.wonBal(228400), app.fn.wonBal(0)], ['-73,800원', '228,400원', '0원']);
+});
+
 console.log(`\n통과 ${ok}개`);
