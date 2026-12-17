@@ -1,4 +1,4 @@
-// 은행 입출금 알림 해석기 — 브라우저(머니페이스)와 Supabase Edge Function(Deno)이 같이 쓴다.
+// 은행 입출금 알림 해석기 — 브라우저(코스)와 Supabase Edge Function(Deno)이 같이 쓴다.
 // 입력: {app, title, text, postedAt} (MacroDroid가 보낸 알림 한 건)
 // 출력: {bank, type:'in'|'out', amount, balance, counterparty, account, method, at, raw, key} 또는 null(거래 알림 아님)
 (function (root) {

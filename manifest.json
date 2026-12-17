@@ -1,6 +1,6 @@
 {
-  "name": "머니페이스",
-  "short_name": "머니페이스",
+  "name": "Cours",
+  "short_name": "코스",
   "description": "3개 계좌 지출 페이스 트래커",
   "start_url": "/money-pace/index.html",
   "scope": "/money-pace/",
