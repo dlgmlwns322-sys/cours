@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     page.goto(URL,wait_until='load')
     page.locator('#catCard').get_by_role('button', name='전체 보기').click()
     assert '2,000원' in page.locator('#catFull .cat-hd').inner_text()
-    page.locator('#catFull').get_by_role('button', name='지난 주기').click()
+    page.locator('#catFull').get_by_role('button', name='10월').click()
     assert '155,000원' in page.locator('#catFull .cat-hd').inner_text()
     assert '09/23~10/22' in page.locator('#catFull .tabs').inner_text()
     assert '1,000원' in page.locator('#catFull .cat-row:has-text("카페")').inner_text()
@@ -39,7 +39,7 @@ with sync_playwright() as pw:
     page.locator('#catModal .m-x').click()
     page.evaluate("showTab('capture')")
     assert page.locator('#txList .tx-row').count() == 1, '이번 주기만 기본 표시'
-    page.get_by_role('button', name='지난 주기').click()
+    page.get_by_role('button', name='10월').click()
     assert page.locator('#txList .tx-row[onclick]').count() == 35, '지난 주기 거래 30건 초과도 전부 표시'
     assert page.locator('#txPeriodBar button').count() == 2
     on = page.inner_text('#txPeriodBar .on')
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
     assert '오늘가게' not in page.inner_text('#txList')
     page.reload(wait_until='load')
     page.evaluate("showTab('capture')")
-    page.get_by_role('button', name='지난 주기').click()
+    page.get_by_role('button', name='10월').click()
     assert page.locator('#txList .tx-row[onclick]').count() == 35
     assert not errors, errors
     browser.close()

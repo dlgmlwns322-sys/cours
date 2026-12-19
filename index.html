@@ -52,7 +52,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-of
 .today-amt{font-size:min(52px,calc((100vw - 72px)/(var(--len,7)*.6)));font-weight:800;line-height:72.8px;color:var(--point);white-space:nowrap;}
 .today-amt.over{color:var(--warn);}
 .today .track{height:10px;margin:15.7px 0 7.3px;}
-.today .track i{background:var(--bar-now);}
 .today .over .track i{background:var(--warn);}
 .today .s10{color:var(--ink);}
 .left{display:grid;margin-top:2.8px;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:24.5px;border-bottom:.5px solid var(--line);}
@@ -66,7 +65,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-of
 .bar-col i{width:24px;border-radius:2px;margin-bottom:14px;}
 .bar-col.on span{font-weight:700;color:var(--ink);}
 .bars+.top{margin-top:22.4px;}
-.bar-tip{position:absolute;top:-20px;font-size:13px;line-height:18.2px;font-weight:600;color:var(--ink);white-space:nowrap;}
+.bar-tip{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:13px;line-height:18.2px;font-weight:600;color:var(--ink);white-space:nowrap;}
+.bar-col:first-child .bar-tip{left:0;transform:none;}
+.bar-col:last-child .bar-tip{left:auto;right:0;transform:none;}
 .top{border-top:.5px solid var(--line);margin-top:22.4px;padding-top:21.7px;}
 .top .row{margin-top:15.4px;}
 .top .ln:first-child{margin-bottom:16.8px;}
@@ -105,7 +106,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-of
 .day+.fx-row{margin-top:12.6px;}
 .fx-row .nm{margin-left:14.3px;}
 .fx-row .d{font-size:13px;font-weight:400;color:var(--time);margin-left:9px;flex:none;}
-.fx-row .amt{font-weight:600;color:var(--name);margin-left:auto;padding-left:8px;flex:none;}
+.fx-row .amt{margin-left:auto;padding-left:8px;flex:none;}
+.fx-row .amt.done{font-weight:500;color:var(--day);}
 .fx-row .amt.in{color:var(--point);}
 .ck{position:relative;width:20.8px;height:20.8px;border-radius:6.5px;border:1.6px solid #D3DBE8;background:var(--box);flex:none;}
 .ck::after{content:'';position:absolute;inset:-10px;}
@@ -137,8 +139,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-of
 .m-x{position:absolute;top:6.2px;right:.5px;width:44px;height:44px;display:grid;place-items:center;color:var(--icon);z-index:1;}
 .m-x svg{width:11.7px;height:11.7px;}
 .m-t{display:flex;align-items:center;min-height:22.1px;padding-right:36px;}
-.m-t .bank{margin-right:7.8px;}
-.m-t .w{font-size:13px;font-weight:400;color:var(--day);margin-left:9px;flex:none;}
+.m-t.strong{font-size:18px;font-weight:700;line-height:25px;color:var(--ink);}
+.m-t.strong+.big{margin-top:1.8px;}
+.tx-info{font:400 13px/18.2px 'Noto Sans KR',sans-serif;color:var(--weak);margin-top:4.8px;}
+.tx-info span+span::before{content:'';display:inline-block;width:2.4px;height:2.4px;border-radius:50%;background:var(--time);margin:0 4px;vertical-align:3.5px;}
 .m-t .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .big{font-size:31px;font-weight:800;line-height:44.2px;color:var(--ink);margin-top:4.5px;}
 .big.in{color:var(--point);}
@@ -154,20 +158,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-of
 .nt-item.warn .nt-t::after{content:'';display:inline-block;width:6.5px;height:6.5px;border-radius:50%;background:var(--warn);margin-left:8px;vertical-align:2.5px;}
 .nt-t{font-size:17px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .nt-b{font-size:14px;line-height:20px;margin-top:3px;}
+.nt-one{flex:none;margin-left:12px;padding:12px 0;font-size:14px;line-height:20px;color:var(--warn);}
 .nt-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
 .nt-act{height:36px;border-radius:8px;background:var(--off);font-size:14px;text-align:center;}
-.cat-lbl{display:flex;align-items:center;margin:20.2px 0;font-size:14px;line-height:19.5px;}
-.cat-lbl label{display:flex;align-items:center;margin-left:auto;font-size:13px;cursor:pointer;}
+.cat-lbl{display:flex;align-items:center;width:fit-content;margin:20px 0 19px;font-size:14px;line-height:19.5px;cursor:pointer;}
 .cat-lbl input{appearance:none;width:18.2px;height:18.2px;border-radius:5.2px;border:1.6px solid #D3DBE8;margin-right:8px;cursor:pointer;}
 .cat-lbl input:checked{border:none;background:var(--on) var(--check);}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10.4px 8px;}
+.chips{margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10.4px 8px;}
 .chips button{height:44.2px;border-radius:8px;background:var(--off);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chips button.more{color:var(--weak);}
 .chips button.on{background:var(--on);color:var(--point);font-weight:700;}
-.tx-acts{display:flex;gap:16px;margin-top:16.9px;font-size:13px;line-height:18.2px;}
-.tx-acts button{position:relative;}
-.tx-acts button::after{content:'';position:absolute;inset:-10px -6px;}
-.tx-acts.pick{gap:8px;margin-top:19.5px;}
-.tx-acts.pick button{flex:1;height:65px;border-radius:8px;background:var(--off);text-align:center;font-size:16px;line-height:22.1px;color:var(--name);}
+.tx-acts{margin-top:19px;font-size:15px;line-height:21px;}
+.tx-acts button{display:flex;align-items:center;width:100%;border-top:.5px solid var(--line2);padding:17.5px 0;}
+.tx-acts button:last-child{padding-bottom:0;}
+.tx-acts .go{margin:0 0 0 auto;}
+.tx-acts.pick{display:flex;gap:8px;margin-top:19.5px;}
+.tx-acts.pick button{display:block;border:none;padding:0;flex:1;height:65px;border-radius:8px;background:var(--off);text-align:center;font-size:16px;line-height:22.1px;color:var(--name);}
 .tx-acts.pick button::after{content:attr(data-say);position:static;display:block;font-size:13px;font-weight:400;line-height:18.2px;color:var(--hint);}
 .full{grid-row:1/-1;align-self:end;width:100%;max-width:430px;height:calc(100vh - 60px);height:calc(100dvh - 60px);max-height:none;margin:0;border-radius:14px 14px 0 0;padding:42.2px 36px 41.6px;}
 .modal-bg.wide{grid-template-columns:minmax(0,430px);}
@@ -190,7 +196,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-of
 .dim .cat-tx+.cat-row:not(.on){margin-top:26px;}
 .cat-tx-row{display:flex;align-items:center;height:21px;width:100%;margin-top:16px;font-size:15px;font-weight:500;line-height:21px;color:var(--name);}.cat-tx-row:first-child{margin-top:0;}
 .cat-tx-row .d{width:59.8px;flex:none;font-size:13px;font-weight:400;color:var(--weak);}
-.cat-tx-row .m{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cat-tx-row .m{font-size:14px;font-weight:400;color:var(--label);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cat-tx-row .a{margin-left:auto;padding-left:8px;flex:none;font-weight:700;color:var(--ink);}
 .cat-tx:empty{display:none;}
 .amt-in{display:inline-flex;align-items:baseline;max-width:100%;cursor:text;}
@@ -269,11 +275,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-of
 <div id="txModal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('txModal')">
   <div class="modal" role="dialog" aria-label="거래">
     <button class="m-x" onclick="closeModal('txModal')" aria-label="닫기"><svg><use href="#ic-x"/></svg></button>
-    <div class="m-t" id="txmTitle"></div>
+    <div class="m-t strong" id="txmTitle"></div>
     <div class="big" id="txmAmt"></div>
+    <div class="tx-info" id="txmInfo"></div>
     <div id="txmCat">
-      <div class="cat-lbl"><span>카테고리</span><label><input type="checkbox" id="txmAll" checked/>같은 가게는 앞으로도</label></div>
       <div class="chips" id="txmChips"></div>
+      <label class="cat-lbl"><input type="checkbox" id="txmAll" checked onchange="if(txSheet.cat)setTxCat(txSheet.id,txSheet.cat)"/>같은 가게는 앞으로도</label>
     </div>
     <div class="tx-acts" id="txmActs"><button id="txmIncome" class="hidden" data-say="예산에 더해요"></button><button id="txmMove" data-say="예산에 넣지 않아요"></button></div>
   </div>
@@ -1040,8 +1047,8 @@ function openNotices(){
   const list=renderBell();
   const go=n=>`closeNotices();showTab(${jsArg(n.tab)})`;
   document.getElementById('noticeList').innerHTML=[...list].sort((a,b)=>(b.level==='warn')-(a.level==='warn')).map(n=>{
-    const text=`<div><div class="nt-t">${escapeHtml(n.title)}</div>${n.body?`<div class="nt-b say">${escapeHtml(n.body)}</div>`:''}${n.acts?`<div class="nt-acts">${n.acts.map(a=>`<button class="nt-act" onclick="closeNotices();${a.js}">${escapeHtml(a.t)}</button>`).join('')}</div>`:''}</div>`;
-    return n.tab&&!n.acts?`<button class="nt-item nt-go ${n.level}" onclick="${go(n)}">${text}${goIcon}</button>`:`<div class="nt-item ${n.level}">${text}</div>`;
+    const text=`<div><div class="nt-t">${escapeHtml(n.title)}</div>${n.body?`<div class="nt-b say">${escapeHtml(n.body)}</div>`:''}${n.acts?.length>1?`<div class="nt-acts">${n.acts.map(a=>`<button class="nt-act" onclick="closeNotices();${a.js}">${escapeHtml(a.t)}</button>`).join('')}</div>`:''}</div>`;
+    return n.tab&&!n.acts?`<button class="nt-item nt-go ${n.level}" onclick="${go(n)}">${text}${goIcon}</button>`:`<div class="nt-item ${n.level}">${text}${n.acts?.length===1?`<button class="nt-one" onclick="closeNotices();${n.acts[0].js}">${escapeHtml(n.acts[0].t)}</button>`:''}</div>`;
   }).join('')||'<div class="empty">확인할 알림이 없어요</div>';
   openModal('noticeModal');
   const ids=new Set(list.map(n=>n.id));
@@ -1051,8 +1058,9 @@ function openNotices(){
 function closeNotices(){closeModal('noticeModal');renderBell();}
 let txPeriodView='current';
 function selectTxPeriod(period){txPeriodView=period==='previous'?'previous':'current';renderTx();}
-const periodTabs=(previous,hasPrev,fn)=>`<button type="button" class="${previous?'':'on'}" aria-pressed="${!previous}" onclick="${fn}('current')">이번 주기</button>`
-  +(hasPrev?`<button type="button" class="${previous?'on':''}" aria-pressed="${previous}" onclick="${fn}('previous')">지난 주기</button>`:'');
+const cycleMonth=end=>`${Number((end||toStr()).slice(5,7))}월`;
+const periodTabs=(previous,prev,fn)=>`<button type="button" class="${previous?'':'on'}" aria-pressed="${!previous}" onclick="${fn}('current')">${cycleMonth(S.budgetEnd)}</button>`
+  +(prev?`<button type="button" class="${previous?'on':''}" aria-pressed="${previous}" onclick="${fn}('previous')">${cycleMonth(prev.end)}</button>`:'');
 function renderTx(){
   const el=document.getElementById('txList'),st=document.getElementById('txStatus');
   if(!S.txReadSecret){st.textContent='설정에서 읽기 키를 넣으면 은행 알림으로 거래가 자동 기록돼요';el.innerHTML='';return;}
@@ -1063,7 +1071,7 @@ function renderTx(){
   const from=previous?prev.start:S.budgetStart;
   const to=previous?prev.end:toStr();
   const per=(key,name,spent,a,b)=>{const on=(key==='previous')===previous;return`<button type="button" class="${on?'on':''}" aria-pressed="${on}" onclick="selectTxPeriod(${jsArg(key)})">${name} 지출<b>${won(spent)}</b><i>${mmdd(a)}~${mmdd(b)}</i></button>`;};
-  document.getElementById('txPeriodBar').innerHTML=(S.budgetStart?per('current','이번 주기',totSpent(),S.budgetStart,toStr()):'')+(prev?per('previous','지난 주기',prev.spent||0,prev.start,prev.end):'');
+  document.getElementById('txPeriodBar').innerHTML=(S.budgetStart?per('current',cycleMonth(S.budgetEnd),totSpent(),S.budgetStart,toStr()):'')+(prev?per('previous',cycleMonth(prev.end),prev.spent||0,prev.start,prev.end):'');
 
   const gapByAfter=new Map(txGaps().map(g=>[g.afterId,g.amount]));
   const incomeIds=new Set(cycleIncomeRows().map(r=>r.id)),incomeOff=S.txIncomeOff||{},sal=salaryIds();
@@ -1132,8 +1140,8 @@ function renderCatCard(){
   const{out,total}=previous?cycleCategoryTotals(from,to,Math.max(0,prev.spent||0)):now;
   const list=catSorted(out),sum=list.reduce((a,x)=>a+x.v,0)||1,max=list.length?list[0].v:1;
   if(catSel&&!list.some(x=>x.c===catSel))catSel=null;
-  document.getElementById('catFull').innerHTML=`<div class="cat-hd"><div>${previous?'지난 주기 지출':'이번 달 지출'}</div><div class="big">${won(total)}</div></div>`
-    +`<div class="tabs">${periodTabs(previous,!!prev,'selectCatPeriod')}<span class="s10">${from&&to?`${mmdd(from)}~${mmdd(to)}`:''}</span></div><div class="cat-list${catSel?' dim':''}">`
+  document.getElementById('catFull').innerHTML=`<div class="cat-hd"><div>${cycleMonth(previous?prev.end:S.budgetEnd)} 지출</div><div class="big">${won(total)}</div></div>`
+    +`<div class="tabs">${periodTabs(previous,prev,'selectCatPeriod')}<span class="s10">${from&&to?`${mmdd(from)}~${mmdd(to)}`:''}</span></div><div class="cat-list${catSel?' dim':''}">`
     +(list.map((x,i)=>`<button class="cat-row${catSel===x.c?' on':''}${i<3&&!catSel?' big3':''}" aria-expanded="${catSel===x.c}" onclick="selCat(${jsArg(x.c)})"><span class="ln"><span class="nm">${escapeHtml(x.c)}</span><span class="s10">${Math.round(x.v/sum*100)}%</span><span class="r amt am">${won(x.v)}</span></span><span class="track"><i style="width:${x.v/max*100}%"></i></span></button>${catSel===x.c?catTxHtml(x.c,x.v,from,to):''}`).join('')||'<div class="empty" style="margin-top:15.5px">아직 지출이 없어요</div>')+'</div>';
 }
 function openCats(){catSel=null;catPeriodView='current';renderCatCard();openModal('catModal');}
@@ -1148,22 +1156,31 @@ function catTxHtml(cat,catTotal,from=S.budgetStart,to=toStr()){
   return`<div class="cat-tx">${adj>0?line(mmdd(S.spentAdjust.date),escapeHtml(S.spentAdjust.note||'직접 기록'),won(adj)):''}${rows.map(r=>line(mmdd(txDate(r.at)),escapeHtml(r.merchant||r.counterparty||r.method||''),(r.type==='in'?'+':'')+won(r.amount),` onclick="openTxSheet(${Number(r.id)})"`)).join('')}${extra>0?line('','누락 추정',won(extra)):''}</div>`;
 }
 function selCat(c){catSel=catSel===c?null:c;renderCatCard();}
-function openTxSheet(id){
+let txSheet={};
+function openTxSheet(id,keep=false){
   const r=txWithFlags().find(x=>x.id===id);if(!r)return;
   const cur=txCategory(r),isIn=r.type==='in',spend=!isIn&&!r.isTransfer&&!r.savings||isIn&&isRefund(r);
-  document.getElementById('txmTitle').innerHTML=`${bankIcon(r.bank)}<span class="n">${escapeHtml(r.merchant||r.counterparty||r.method||'')}</span><span class="w">${mmdd(realDate(r.at))} ${txTime(r.at)}</span>`;
+  if(!keep){
+    const key=Category.key(r.merchant||r.counterparty),use={};
+    txWithFlags().forEach(x=>{if(x.type==='out'&&!x.isTransfer&&!x.savings){const c=txCategory(x);use[c]=(use[c]||0)+1;}});
+    txSheet={id,key,was:key&&(S.catMap||{})[key],more:false,cat:null,cats:[cur,...allCats().filter(c=>c!==cur).sort((a,b)=>(use[b]||0)-(use[a]||0))]};
+  }
+  if(!txSheet.cats.includes(cur))txSheet.cats.unshift(cur);
+  document.getElementById('txmTitle').innerHTML=`<span class="n">${escapeHtml(r.merchant||r.counterparty||r.method||'')}</span>`;
+  document.getElementById('txmInfo').innerHTML=[mmdd(realDate(r.at)),txTime(r.at),escapeHtml(bankName(r.bank))].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
   const amt=document.getElementById('txmAmt');
   amt.textContent=`${isIn?'+':'−'}${won(r.amount)}`;amt.classList.toggle('in',isIn);
   document.getElementById('txmCat').classList.toggle('hidden',!spend);
-  document.getElementById('txmChips').innerHTML=spend?allCats().map(c=>`<button type="button" class="${c===cur?'on':''}" onclick="setTxCat(${Number(id)},${jsArg(c)})">${escapeHtml(c)}</button>`).join('')+`<button type="button" onclick="setTxCatNew(${Number(id)})">직접 입력</button>`:'';
+  document.getElementById('txmChips').innerHTML=spend?(txSheet.more?txSheet.cats:txSheet.cats.slice(0,7)).map(c=>`<button type="button" class="${c===cur?'on':''}" onclick="setTxCat(${Number(id)},${jsArg(c)})">${escapeHtml(c)}</button>`).join('')
+    +(txSheet.more?`<button type="button" class="more" onclick="setTxCatNew(${Number(id)})">직접 입력</button>`:`<button type="button" class="more" onclick="txSheet.more=true;openTxSheet(${Number(id)},true)">더 보기</button>`):'';
   const pending=pendingOwnIncomeRows().some(x=>x.id===id);
   document.getElementById('txmActs').classList.toggle('pick',pending);
   const mv=document.getElementById('txmMove'),wantTransfer=!r.isTransfer;
-  mv.textContent=pending?'내 계좌 이동':r.isTransfer?(isIn?'새로 받은 돈으로 바꾸기':'지출로 바꾸기'):'내 계좌 이동으로 바꾸기';
+  mv.innerHTML=pending?'내 계좌 이동':(r.isTransfer?(isIn?'새로 받은 돈으로 바꾸기':'지출로 바꾸기'):'내 계좌 이동으로 바꾸기')+goIcon;
   mv.onclick=()=>{closeModal('txModal');if(pending)resolveOwnIncome(id,true);else toggleTxTransfer(id,wantTransfer);};
   const inc=document.getElementById('txmIncome'),canInc=pending||incomeEligible(r,salaryAllIds())&&r.date>=S.budgetStart&&r.date>=(S.txSince||'');
   inc.classList.toggle('hidden',!canInc);
-  inc.textContent=pending?'새로 받은 돈':(S.txIncomeOff||{})[id]?'예산에 더하기':'예산에서 빼기';
+  inc.innerHTML=pending?'새로 받은 돈':((S.txIncomeOff||{})[id]?'예산에 더하기':'예산에서 빼기')+goIcon;
   inc.onclick=()=>{closeModal('txModal');if(pending)resolveOwnIncome(id,false);else toggleTxIncome(id);};
   openModal('txModal');
 }
@@ -1176,9 +1193,12 @@ function setTxCat(id,cat){
   const r=txWithFlags().find(x=>x.id===id);if(!r)return;
   const all=document.getElementById('txmAll').checked,key=Category.key(r.merchant||r.counterparty);
   if(all&&key){S.catMap={...(S.catMap||{}),[key]:cat};const t={...(S.txCat||{})};delete t[id];S.txCat=t;}
-  else S.txCat={...(S.txCat||{}),[id]:cat};
-  closeModal('txModal');
-  save();render();
+  else{
+    if(key&&txSheet.cat){const m={...(S.catMap||{})};if(txSheet.was)m[key]=txSheet.was;else delete m[key];S.catMap=m;}
+    S.txCat={...(S.txCat||{}),[id]:cat};
+  }
+  txSheet.cat=cat;
+  save();render();openTxSheet(id,true);
 }
 
 function getBD(){
@@ -1250,7 +1270,7 @@ function render(){
 const signed=n=>(n<0?'−':'')+won(n);
 const barHtml=(spent,budget)=>`<div class="track"><i style="width:${budget>0?Math.max(0,Math.min(100,spent/budget*100)):spent>0?100:0}%"></i></div>`;
 function gaugeHtml(label,spent,budget){
-  return `<div class="s10">${label} 남은 돈</div><div class="v">${signed(budget-spent)}</div>${barHtml(spent,budget)}<div class="s10">${signed(spent).replace('원','')} / ${signed(budget)}</div>`;
+  return `<div class="s10">${label} 잔액</div><div class="v">${signed(budget-spent)}</div>${barHtml(spent,budget)}<div class="s10">${signed(spent).replace('원','')} / ${signed(budget)}</div>`;
 }
 function setGauge(id,html,over){const el=document.getElementById(id);el.innerHTML=html;el.classList.toggle('over',!!over);}
 function renderHeroSeg(){
@@ -1260,11 +1280,11 @@ function renderHeroSeg(){
   amtEl.textContent=has?signed(todayLeft):'—';
   amtEl.style.cssText=`--len:${Math.max(7,amtEl.textContent.length)}`;
   amtEl.classList.toggle('over',todayLeft<0);
-  setGauge('ggToday',has?`${barHtml(spentToday,share)}<div class="ln s10"><span>${signed(spentToday)} 씀</span><span class="r">예산 ${signed(share)}</span></div>`:'<div class="s10">월급이 들어오면 예산이 시작돼요</div>',spentToday>share);
+  setGauge('ggToday',has?`${barHtml(spentToday,share)}<div class="ln s10"><span>${signed(spentToday)} 사용</span><span class="r">예산 ${signed(share)}</span></div>`:'<div class="s10">월급이 들어오면 예산이 시작돼요</div>',spentToday>share);
   const ws=has&&getWeeklySpent(),wSpent=ws?ws.spent:0,wBudget=has?weeklyShare():0;
-  setGauge('ggWeek',gaugeHtml('이번 주',wSpent,wBudget),wSpent>wBudget);
+  setGauge('ggWeek',gaugeHtml('주간',wSpent,wBudget),wSpent>wBudget);
   const spent=has?totSpent():0,eff=has?spendable():0;
-  setGauge('ggMonth',gaugeHtml('이번 달',spent,eff),spent>eff);
+  setGauge('ggMonth',gaugeHtml('월간',spent,eff),spent>eff);
 }
 
 let weekBarsData=[];
@@ -1282,7 +1302,7 @@ function renderWeekBars(){
   const maxAmt=Math.max(1,...days.map(d=>d.amt));
   wrap.innerHTML=days.map((d,i)=>{
     const h=d.amt>0?Math.max(16,Math.round(d.amt/maxAmt*62)):16;
-    const color=d.isToday?'--bar-now':d.amt>0?'--bar-past':'--bar-bg';
+    const color=d.isToday?'--bar':d.amt>0?'--bar-bg':'--line2';
     return`<div class="bar-col${d.isToday?' on':''}" onclick="showWeekBarInfo(${i})"><div class="bar-tip hidden" id="wk2Tip${i}"></div><i style="height:${h}px;background:var(${color})"></i><span>${d.label}</span></div>`;
   }).join('');
 }
@@ -1306,7 +1326,7 @@ function setFxType(t){
 function openAddFixed(){
   fxAddType='expense';
   const off='autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
-  openSheet('고정 항목 추가',`<label class="big amt-in"><input type="text" id="fxAmt" aria-label="금액" placeholder="0" inputmode="numeric" oninput="onMoneyInput(this)" ${off}/>원</label>
+  openSheet('고정지출 추가',`<label class="big amt-in"><input type="text" id="fxAmt" aria-label="금액" placeholder="0" inputmode="numeric" oninput="onMoneyInput(this)" ${off}/>원</label>
     <div class="opts"><div class="opt first">종류<span class="kind"><button type="button" id="fxTypeExpense" class="on" onclick="setFxType('expense')">지출</button><button type="button" id="fxTypeIncome" onclick="setFxType('income')">입금</button></span></div>
     <label class="opt">이름<input type="text" id="fxName" placeholder="예) 월세" ${off}/></label></div>
     <button class="fill" onclick="addFixed()">추가하기</button>`);
@@ -1411,7 +1431,7 @@ function renderFixed(){
   const out=S.fixed.filter(f=>!isInc(f)),paid=out.filter(f=>f.paid),total=sum(out),gone=sum(paid);
   document.getElementById('fxSummary').innerHTML=`<div>앞으로 나갈 돈</div><div class="soon">${won(total-gone)}</div>${barHtml(gone,total)}<div class="ln s10 soon-ln"><span>${won(gone)} 나감</span><span class="r">총 ${won(total)}</span></div>`;
   const when=f=>f.paid?f.paidDate||'':fixedExpected(f);
-  const row=f=>{const d=when(f);return`<div class="fx-row" onclick="openFixed(${jsArg(f.id)})"><button class="ck${f.paid?' on':''}" role="checkbox" aria-checked="${!!f.paid}" aria-label="${escapeHtml(f.name)}" onclick="event.stopPropagation();toggleFixed(${jsArg(f.id)})"></button><span class="nm">${escapeHtml(f.name)}</span>${d?`<span class="d">${mmdd(d)}${f.paid?'':'쯤'}</span>`:''}<span class="amt${isInc(f)?' in':''}">${isInc(f)?'+':''}${won(f.amount)}</span></div>`;};
+  const row=f=>{const d=when(f);return`<div class="fx-row" onclick="openFixed(${jsArg(f.id)})"><button class="ck${f.paid?' on':''}" role="checkbox" aria-checked="${!!f.paid}" aria-label="${escapeHtml(f.name)}" onclick="event.stopPropagation();toggleFixed(${jsArg(f.id)})"></button><span class="nm">${escapeHtml(f.name)}</span>${d?`<span class="d">${mmdd(d)}${f.paid?'':'쯤'}</span>`:''}<span class="amt${f.paid?' done':''}${isInc(f)?' in':''}">${isInc(f)?'+':''}${won(f.amount)}</span></div>`;};
   const group=(title,list)=>list.length?`<div class="fx-group"><div class="day">${title}</div>${[...list].sort((a,b)=>(when(a)||'9')<(when(b)||'9')?-1:(when(a)||'9')>(when(b)||'9')?1:0).map(row).join('')}</div>`:'';
   document.getElementById('fxList').innerHTML=group('나갈 예정',out.filter(f=>!f.paid))+group('들어올 예정',S.fixed.filter(f=>isInc(f)&&!f.paid))+group('나감',paid)+group('들어옴',S.fixed.filter(f=>isInc(f)&&f.paid))
     +'<button class="fx-add" onclick="openAddFixed()"><svg><use href="#ic-plus"/></svg>항목 추가</button>';
