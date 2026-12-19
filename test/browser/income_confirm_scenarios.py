@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     assert page.evaluate('effectiveBudget()-totSpent()') == 500000
     page.locator('[data-bell]').click()
     notice = page.locator('.nt-item').filter(has_text='확인할 입금 17,000원')
-    assert '예산에서 제외' in notice.inner_text()
+    assert notice.locator('.nt-act').count() == 2
     shot_dir = Path(os.environ['SHOTS'])
     shot_dir.mkdir(parents=True, exist_ok=True)
     page.screenshot(path=str(shot_dir / 'income-confirm.png'))

@@ -11,11 +11,11 @@ const setup = rows => { const app = makeApp({ now }); app.set({ S: state(), TX: 
 let count = 0;
 function test(name, fn) { fn(); console.log('ok -', name); count++; }
 
-test('대응 출금 없는 본인 이름 입금: 금액·제외 이유와 두 선택지를 표시', () => {
+test('대응 출금 없는 본인 이름 입금: 금액, 날짜, 은행과 두 선택지를 표시', () => {
   const app = setup([row(1)]);
   assert.strictEqual(app.fn.cycleIncome(), 0);
   const notice = app.fn.computeNotices().find(n => n.id === 'ownin-1');
-  assert.ok(notice.title.includes('17,000원') && notice.body.includes('예산에서 제외'));
+  assert.ok(notice.title.includes('17,000원') && /^\d\d\/\d\d (국민은행|카카오뱅크)$/.test(notice.body));
   assert.deepStrictEqual(notice.acts.map(a => a.t), ['새로 받은 돈', '내 계좌 이동']);
 });
 

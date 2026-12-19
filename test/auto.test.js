@@ -57,7 +57,7 @@ t('월급이 예상일보다 늦으면 주기가 이어지고 벨로 안내(남�
   assert.strictEqual(app.S.budgetStart, '2026-09-23');
   assert.ok(app.fn.computeNotices().some((x) => x.id.startsWith('sallate-')));
   assert.strictEqual(app.fn.getBD().remaining, 1);
-  assert.strictEqual(app.fn.computeNotices().find((x) => x.id.startsWith('sallate-')).body, '예상 월급일(10/23)이 지났어요');
+  assert.strictEqual(app.fn.computeNotices().find((x) => x.id.startsWith('sallate-')).body, '들어오면 새 주기를 시작해요');
 });
 
 t('월급이 늦은 날 지출도 이번 달에 셈(회사명 저장 전에도)', () => {
@@ -66,12 +66,12 @@ t('월급이 늦은 날 지출도 이번 달에 셈(회사명 저장 전에도)'
   assert.strictEqual(app.fn.totSpent(), 50000);
 });
 
-t('알림 가게 이름은 한 번만 변환(H&M), 첫 문장 끝 글자 안 잘림', () => {
+t('고정지출 확인 알림은 이름, 날짜, 금액만 짧게(특수문자는 화면에 넣을 때 한 번만 변환)', () => {
   const app = makeApp({ now: '2026-09-26T20:00:00+09:00' });
   const rows = [...seedRows(), tx('kb', 'out', 32000, 968000, 'H&M', '2026-09-24')];
   app.set({ S: baseS({ fixed: [{ id: 'b', name: "옷'값", amount: 32000, paid: false, paidDate: '' }] }), TX: { rows } });
   const n = app.fn.computeNotices().find((x) => x.id.startsWith('fxc-'));
-  assert.deepStrictEqual([n.title, n.body], ["고정지출 '옷'값' 출금 맞아요?", '09/24 H&M 32,000원, 금액이 같아요']);
+  assert.deepStrictEqual([n.title, n.body], ["옷'값 출금이 맞아요?", '09/24 32,000원']);
 });
 
 t('저축: 본인 이름으로 나갔는데 국민·카카오로 짝이 없으면 저축(지출 아님, 쓸 수 있는 돈에서만 뺌). 국민→카카오 이동은 둘 다 아님', () => {

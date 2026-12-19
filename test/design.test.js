@@ -75,7 +75,7 @@ t('폰 자동화 상태: 30시간 넘게 신호가 없으면 멈춤', () => {
 t('동기화 실패 안내에 설정에 없는 기능을 말하지 않음', () => {
   const a = app({});
   a.fn.updateSyncBadge('error');
-  const n = a.fn.computeNotices().find((x) => x.title === '동기화 실패');
+  const n = a.fn.computeNotices().find((x) => x.title === '저장이 안 되고 있어요');
   assert.ok(n && n.tab !== 'settings');
   assert.ok(!a.source.includes('클라우드 불러오기로'));
 });

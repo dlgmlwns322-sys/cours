@@ -58,8 +58,8 @@ try:
         titles = p.evaluate("computeNotices().map(n=>n.level+':'+n.title)")
         tj = ' | '.join(titles)
         check('폰 자동화 멈춤 경고(40시간)', 'warn:폰 자동화가 멈춘 것 같아요' in tj, tj)
-        check('미해석 2건 경고', 'warn:해석하지 못한 은행 알림 2건' in tj)
-        check('국민은행 2일 무알림 안내(카카오는 1일 전이라 없음)', '국민은행 알림이 2일' in tj and '카카오뱅크 알림이 2일' not in tj)
+        check('미해석 2건 경고', 'warn:은행 알림 2건을 못 읽었어요' in tj)
+        check('국민은행 2일 무알림 안내(카카오는 1일 전이라 없음)', '국민은행 알림이 20일째 없어요' in tj and '카카오뱅크 알림이' not in tj)
         check('확인 필요 거래 1건', '확인이 필요한 거래 1건' in tj)
         p.screenshot(path=os.path.join(os.environ.get('SHOTS', '.'), 'bell_home.png'))
 
@@ -89,45 +89,45 @@ try:
         state['status_fail'] = True
         p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
         tj3 = ' | '.join(p.evaluate("computeNotices().map(n=>n.level+':'+n.title)"))
-        check('상태 조회 실패 → 독립 경고', 'warn:자동화 상태를 확인하지 못했어요' in tj3, tj3)
+        check('상태 조회 실패 → 독립 경고', 'warn:폰 상태를 확인하지 못했어요' in tj3, tj3)
         check('상태 실패여도 거래 검토 알림 유지', '확인이 필요한 거래 1건' in tj3)
         state['status_fail'] = False
         p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
-        check('상태 복구 → 상태 경고 사라짐', '자동화 상태를 확인하지 못했어요' not in ' '.join(p.evaluate("computeNotices().map(n=>n.title)")))
+        check('상태 복구 → 상태 경고 사라짐', '폰 상태를 확인하지 못했어요' not in ' '.join(p.evaluate("computeNotices().map(n=>n.title)")))
 
         # 재시도 중(saving)에 다시 실패해도 같은 사건(새 알림 아님)
         p.evaluate("updateSyncBadge('error')")
-        id1 = p.evaluate("computeNotices().find(n=>n.title==='동기화 실패').id")
+        id1 = p.evaluate("computeNotices().find(n=>n.title==='저장이 안 되고 있어요').id")
         p.wait_for_timeout(30); p.evaluate("updateSyncBadge('saving')"); p.evaluate("updateSyncBadge('error')")
-        id2 = p.evaluate("computeNotices().find(n=>n.title==='동기화 실패').id")
+        id2 = p.evaluate("computeNotices().find(n=>n.title==='저장이 안 되고 있어요').id")
         check('재시도 중 재실패는 같은 사건', id1 == id2, f'{id1} {id2}')
         # 앱을 다시 켜도(상태 모름) 사건 유지 → 성공(saved)해야 해제
         p.evaluate("lastSyncStatus=null")
-        check('재시작 직후에도 사건 유지', any(n['title'] == '동기화 실패' for n in p.evaluate("computeNotices()")))
+        check('재시작 직후에도 사건 유지', any(n['title'] == '저장이 안 되고 있어요' for n in p.evaluate("computeNotices()")))
         p.evaluate("updateSyncBadge('saved')")
-        check('저장 성공하면 해제', not any(n['title'] == '동기화 실패' for n in p.evaluate("computeNotices()")))
+        check('저장 성공하면 해제', not any(n['title'] == '저장이 안 되고 있어요' for n in p.evaluate("computeNotices()")))
         # 동기화 장애가 같은 날 '복구 후 재발'하면 새 알림(빨간 점)
         p.evaluate("updateSyncBadge('error')"); p.evaluate("openNotices();closeNotices()")
         p.evaluate("updateSyncBadge('saved')"); p.wait_for_timeout(50)
         p.evaluate("updateSyncBadge('error')")
-        unseen = p.evaluate("computeNotices().filter(n=>n.title==='동기화 실패'&&!noticeSeen.includes(n.id)).length")
+        unseen = p.evaluate("computeNotices().filter(n=>n.title==='저장이 안 되고 있어요'&&!noticeSeen.includes(n.id)).length")
         check('같은 날 재발한 동기화 실패도 새 알림', unseen == 1, str(unseen))
         p.evaluate("updateSyncBadge('saved')")
 
         # 한 은행 알림이 한 번도 안 온 경우(처음부터 설정 누락)
         state['status']['lastTx'] = {"kakao": iso(now - timedelta(days=1)), "kb": None}
         p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
-        check('국민은행 수신 이력 없음 안내', '국민은행 알림을 아직 한 번도 받지 못했어요' in ' '.join(p.evaluate("computeNotices().map(n=>n.title)")))
+        check('국민은행 수신 이력 없음 안내', '국민은행 알림을 받은 적 없어요' in ' '.join(p.evaluate("computeNotices().map(n=>n.title)")))
 
         # 서버가 죽으면 '특이사항 없음'이 아니라 '받지 못함' 경고 + 마지막 성공 시각
         state['fail'] = True
         p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
         tj2 = ' | '.join(p.evaluate("computeNotices().map(n=>n.level+':'+n.title+' '+n.body)"))
-        check('서버 장애 → 거래 못 받음 경고(마지막 성공 표시)', 'warn:거래를 받지 못했어요' in tj2 and '마지막 성공: 방금' in tj2, tj2[:160])
+        check('서버 장애 → 거래 못 받음 경고(마지막 성공 표시)', 'warn:거래를 받지 못했어요' in tj2 and '마지막으로 받은 때 방금' in tj2, tj2[:160])
 
         # 동기화 실패 경고
         p.evaluate("updateSyncBadge('error')")
-        check('동기화 실패 경고', '동기화 실패' in ' '.join(p.evaluate("computeNotices().map(n=>n.title)")))
+        check('동기화 실패 경고', '저장이 안 되고 있어요' in ' '.join(p.evaluate("computeNotices().map(n=>n.title)")))
 
         # 거래 받기 실패 뒤 재시작: 옛 성공 기록(lastOk)만으로는 해제하지 않음, 실패 사유도 저장됨
         p.evaluate("TX.error=null;TX.lastOk=1000;incidents.tx=2000")

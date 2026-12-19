@@ -41,8 +41,9 @@ with sync_playwright() as pw:
     assert page.locator('#txList .tx-row').count() == 1, '이번 주기만 기본 표시'
     page.get_by_role('button', name='지난 주기').click()
     assert page.locator('#txList .tx-row[onclick]').count() == 35, '지난 주기 거래 30건 초과도 전부 표시'
-    assert '09/23~10/22' in page.inner_text('#txPeriodInfo')
-    assert '155,000원' in page.inner_text('#txPeriodInfo')
+    assert page.locator('#txPeriodBar button').count() == 2
+    on = page.inner_text('#txPeriodBar .on')
+    assert '09/23~10/22' in on and '155,000원' in on
     assert '120,000원' in page.inner_text('#txList'), '알림 연결 전 직접 기록도 표시'
     assert '직접 기록' in page.locator('#txList .tx-row').last.inner_text(), '오래된 직접 기록은 목록 끝'
     assert '오늘가게' not in page.inner_text('#txList')

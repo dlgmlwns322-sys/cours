@@ -40,7 +40,7 @@ try:
         n1 = len(reqs)
         check('402 상태: 시작 1회 + 저장 1회만 요청', n0 == 1 and n1 - n0 <= 1, f'(시작 {n0}, 저장 후 +{n1-n0})')
         bell = p.evaluate("computeNotices().map(n=>n.title).join(',')")
-        check('402 상태: 벨에 동기화 실패, 앱은 계속 동작', '동기화 실패' in bell and p.evaluate("S.weeklyBudget") == 123000, bell)
+        check('402 상태: 벨에 동기화 실패, 앱은 계속 동작', '저장이 안 되고 있어요' in bell and p.evaluate("S.weeklyBudget") == 123000, bell)
         check('402 상태: 페이지 오류 없음', not errs, str(errs))
         b.close()
 
