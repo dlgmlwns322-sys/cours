@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 root = os.path.expanduser('~/claude-vault')
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8799', '--bind', '127.0.0.1'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.5)
-URL = 'http://127.0.0.1:8799/%EB%A8%B8%EB%8B%88%ED%8E%98%EC%9D%B4%EC%8A%A4/index.html'
+URL = 'http://127.0.0.1:8799/%EC%BD%94%EC%8A%A4/index.html'
 SB = 'https://fake-proj.supabase.co'
 base = {"budget": 1000000, "weeklyBudget": 250000, "budgetStart": "2026-09-25", "budgetEnd": "2026-10-24",
         "balances": {"kakao": 300000, "kb": 200000},
@@ -42,8 +42,8 @@ try:
         p.evaluate("S.weeklyBudget=123000;save()"); p.wait_for_timeout(5000)
         n1 = len(reqs)
         check('402 상태: 시작 1회 + 저장 1회만 요청', n0 == 1 and n1 - n0 <= 1, f'(시작 {n0}, 저장 후 +{n1-n0})')
-        badge = p.evaluate("document.getElementById('syncBadge').textContent")
-        check('402 상태: 동기화 실패 표시, 앱은 계속 동작', '실패' in badge and p.evaluate("S.weeklyBudget") == 123000, badge)
+        bell = p.evaluate("computeNotices().map(n=>n.title).join(',')")
+        check('402 상태: 벨에 동기화 실패, 앱은 계속 동작', '동기화 실패' in bell and p.evaluate("S.weeklyBudget") == 123000, bell)
         check('402 상태: 페이지 오류 없음', not errs, str(errs))
         b.close()
 
@@ -53,21 +53,21 @@ try:
         p.on('request', lambda r: vision_calls.append(r.url) if 'vision.googleapis' in r.url else None)
         p.goto(URL, wait_until='load'); p.wait_for_timeout(800)
         ui = p.evaluate("""({up:!!document.getElementById('imgInp'),vis:!!document.getElementById('sVision'),seg:!!document.getElementById('homeSeg'),
-          gauges:['ggToday','ggWeek','ggMonth'].map(id=>document.getElementById(id).innerText.split('\\n')[0]),
+          gauges:['headerTitle','ggWeek','ggMonth'].map(id=>document.getElementById(id).innerText.split('\\n')[0]),
           nav:document.querySelector('#nav-capture .nl').textContent,acc:!!document.getElementById('accBal'),
           fns:['handleCap','autoProcessSharedImage','checkSharedImage','commitBalances'].filter(f=>typeof window[f]==='function')})""")
         check('캡처 업로드·Vision 키·세그먼트 버튼 없음', not ui['up'] and not ui['vis'] and not ui['seg'] and not ui['fns'], json.dumps(ui, ensure_ascii=False))
-        check('홈: 오늘·이번 주·이번 달 막대가 한 화면에', ui['gauges'] == ['오늘', '이번 주', '이번 달'], json.dumps(ui['gauges'], ensure_ascii=False))
+        check('홈: 오늘·이번 주·이번 달 막대가 한 화면에', ui['gauges'] == ['오늘 권장 지출', '이번 주 남은 돈', '이번 달 남은 돈'], json.dumps(ui['gauges'], ensure_ascii=False))
         check('탭 이름 "거래" + 계좌 잔액 카드', ui['nav'] == '거래' and ui['acc'])
         man = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'manifest.json'), encoding='utf-8'))
         check('공유 받기(share_target) 제거, 이미지 인식 호출 없음', 'share_target' not in man and not vision_calls)
         ui2 = p.evaluate("""({tabs:[...document.querySelectorAll('.nb .nl')].map(e=>e.textContent),
           gone:['sBudget','sWeekly','sStart','sEnd','sAlarm','sClaude','tab-add','tab-ai','memoModal','heroTotal'].filter(id=>document.getElementById(id)),
-          cta:!!document.querySelector('.cta2'),payer:document.getElementById('sPayer').value,payday:document.getElementById('sPayDay').value,
+          cta:!!document.querySelector('.cta2'),payer:document.getElementById('sPayer').value,payday:document.getElementById('sPayDay').textContent,
           kw:!!document.getElementById('fxKw')})""")
         check('탭은 홈·거래·고정지출·설정 4개', ui2['tabs'] == ['홈', '거래', '고정지출', '설정'], json.dumps(ui2['tabs'], ensure_ascii=False))
         check('예산·알림·Gemini 설정, 지출·AI 탭, 한 번에 기록 버튼, 숨긴 옛 카드 없음', not ui2['gone'] and not ui2['cta'], str(ui2['gone']))
-        check('월급 설정(기본 오피엠에스·25일) + 고정지출 알림 이름 칸', ui2['payer'] == '오피엠에스' and ui2['payday'] == '25' and ui2['kw'], json.dumps(ui2, ensure_ascii=False))
+        check('월급 설정(기본 오피엠에스·25일), 고정지출 알림 이름 칸 없음', ui2['payer'] == '오피엠에스' and ui2['payday'] == '25일' and not ui2['kw'], json.dumps(ui2, ensure_ascii=False))
         # 설정 링크(#setup=): 한 번 열면 연결 값 저장, 주소창에서 지움, 연결 입력칸은 화면에 없음
         import base64
         cfg = base64.urlsafe_b64encode(json.dumps({"u": "https://abc.supabase.co/", "k": "anon-x", "t": "read-y", "n": "홍길동"}, ensure_ascii=False).encode()).decode().rstrip('=')

@@ -4,6 +4,9 @@ const { execFileSync } = require('child_process');
 const root = __dirname;
 const OLD_NAMES = ['머니페이스', 'money-pace', 'moneypace'];
 
+const COLORS = ['#0B5FEF', '#24344F', '#3E4D69', '#596984', '#68758E', '#9CA5B6', '#ABB3C2', '#C3CAD6', '#B0B8C6', '#5A92F7', '#8FB5F9', '#C9DBFB', '#E0E9F8',
+  '#E6EFFE', '#F4F7FC', '#DFE8F6', '#EDF2FA', '#FCFDFF', '#FFFFFF', '#D32F3C', '#DC858D', '#2A2D33', '#70757D', '#A3ACBC', '#8A909A', '#D3DBE8', '#D5DEEC', '#1A263D73'];
+
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const local = () => ({ index: read('index.html'), manifest: read('manifest.json') });
 const ver = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
@@ -22,6 +25,8 @@ function problems(files) {
   const out = ['index', 'manifest'].filter((k) => w[k] !== files[k]).map((k) => `${k}: 이름이나 아이콘 버전이 manifest, 그림 파일과 다름 — node brand.js 로 맞춤`);
   const abs = [...(files.index + files.manifest).matchAll(/(?:href|src|start_url|scope)"?\s*[:=]\s*"(\/[^"]*)"/g)].map((x) => x[1]);
   if (abs.length) out.push(`절대 경로 ${abs.join(', ')} — 저장소 이름이 바뀌면 깨짐, 상대 경로로`);
+  const bad = [...new Set([...files.index.matchAll(/(?<!&)#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|\b(?:rgb|hsl)a?\([^)]*\)/gi)].map((x) => x[0]))].filter((c) => !COLORS.includes(c.toUpperCase()));
+  if (bad.length) out.push(`UI 기준에 없는 색 ${bad.join(', ')} — 볼트 20_개인_AI앱/코스/UI_기준.md 의 색으로, 기준을 바꿀 때만 COLORS 도 같이`);
   return out;
 }
 

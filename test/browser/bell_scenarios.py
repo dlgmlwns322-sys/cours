@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 root = os.path.expanduser('~/claude-vault')
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8799', '--bind', '127.0.0.1'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.5)
-URL = 'http://127.0.0.1:8799/%EB%A8%B8%EB%8B%88%ED%8E%98%EC%9D%B4%EC%8A%A4/index.html'
+URL = 'http://127.0.0.1:8799/%EC%BD%94%EC%8A%A4/index.html'
 SB = 'https://fake-proj.supabase.co'
 results = []
 def check(name, cond, extra=''):
@@ -56,7 +56,7 @@ try:
         p.goto(URL, wait_until='load'); p.wait_for_timeout(2500)
 
         check('거래 받은 뒤 상태도 한 번 받음', state['status_calls'] == 1, str(state['status_calls']))
-        dot = p.evaluate("(()=>{const d=document.querySelector('.hero2 [data-bell] .bell-dot');return d?d.className:null})()")
+        dot = p.evaluate("(()=>{const d=document.querySelector('#appHeader.home [data-bell] .bell-dot');return d?d.className:null})()")
         check('홈 히어로 벨에 빨간 점(경고 있음)', dot and 'warn' in dot, str(dot))
         titles = p.evaluate("computeNotices().map(n=>n.level+':'+n.title)")
         tj = ' | '.join(titles)
@@ -66,7 +66,7 @@ try:
         check('확인 필요 거래 1건', '확인이 필요한 거래 1건' in tj)
         p.screenshot(path=os.path.join(os.environ.get('SHOTS', '.'), 'bell_home.png'))
 
-        p.click('.hero2 [data-bell]'); p.wait_for_timeout(300)
+        p.click('#appHeader [data-bell]'); p.wait_for_timeout(300)
         vis = p.is_visible('#noticeModal')
         n_items = p.evaluate("document.querySelectorAll('#noticeList .nt-item').length")
         check('벨 누르면 목록 열림', vis and n_items == len(titles), f'{n_items} items')

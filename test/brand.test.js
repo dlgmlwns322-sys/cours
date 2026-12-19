@@ -31,4 +31,11 @@ t('절대 경로가 들어오면 잡음(저장소 이름이 바뀌면 깨짐)', 
   assert.ok(brand.problems(absHtml).some((p) => p.includes('/old/manifest.json')));
 });
 
+t('UI 기준에 없는 색이 들어오면 잡음', () => {
+  const css = (s) => ({ ...files, index: files.index.replace('</style>', `.x{${s}}</style>`) });
+  for (const bad of ['color:#4F46E5', 'color:#fff', 'background:rgba(0,0,0,.4)'])
+    assert.ok(brand.problems(css(bad)).some((p) => p.includes('기준에 없는 색') && p.includes(bad.split(':')[1].slice(0, 4))), bad);
+  assert.deepStrictEqual(brand.problems(css('color:#0B5FEF')), []);
+});
+
 console.log(`${ok}개 통과`);

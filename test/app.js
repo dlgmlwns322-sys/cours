@@ -10,7 +10,8 @@ const main = scripts.sort((a, b) => b.length - a.length)[0]; // 가장 긴 인�
 
 const EXPORTS = ['gaugeHtml', 'sumSpentInRange', 'getDailySpent', 'txGaps', 'txWithFlags', 'applyTxToState', 'getTodayBudget', 'getBD', 'effectiveBudget',
   'totSpent', 'getWeeklySpent', 'cycleSavings', 'syncSalaryCycle', 'salaryCandidates', 'undoSalary', 'pickSalary', 'linkFixedTx', 'fixedCandidates',
-  'confirmFixed', 'toggleFixed', 'computeNotices', 'toStr', 'txDate', 'weeklyShare', 'recomputeClosedCycles', 'balanceBefore', 'cycleCategoryTotals', 'txCategory', 'cycleIncome', 'cycleIncomeRows', 'startSalaryCycle', 'pendingOwnIncomeRows', 'resolveOwnIncome', 'setTxCat', 'spendable', 'getWeekInfo', 'wonBal', 'realLeft', 'setTxCatNew', 'mmdd'];
+  'confirmFixed', 'toggleFixed', 'computeNotices', 'toStr', 'txDate', 'weeklyShare', 'recomputeClosedCycles', 'balanceBefore', 'cycleCategoryTotals', 'txCategory', 'cycleIncome', 'cycleIncomeRows', 'startSalaryCycle', 'pendingOwnIncomeRows', 'resolveOwnIncome', 'setTxCat', 'spendable', 'getWeekInfo', 'wonBal', 'realLeft', 'setTxCatNew', 'mmdd',
+  'fixedExpected', 'setFixedDate', 'setPayDay', 'setPayer', 'phoneState', 'updateSyncBadge'];
 
 module.exports = function makeApp(opt = {}) {
   let nowMs = Date.parse(opt.now || '2026-09-26T12:00:00+09:00');
@@ -32,6 +33,8 @@ module.exports = function makeApp(opt = {}) {
   return {
     fn: api.fn,
     get S() { return api.S; },
+    source: main,
+    saved: () => JSON.parse(store.get('mp_v6')),
     // 넘긴 객체를 그대로 쓴다(테스트가 같은 객체로 결과를 확인할 수 있게). 빠진 기본값만 채운다.
     set(o) { if (o.S) { for (const [k, v] of Object.entries({ balances: {}, balanceAt: {}, balanceTxId: {}, fixed: [], cycles: [] })) if (o.S[k] == null) o.S[k] = v; api.S = o.S; } if (o.TX) { if (!o.TX.rows) o.TX.rows = []; api.TX = o.TX; } },
     setNow(iso) { nowMs = Date.parse(iso); },

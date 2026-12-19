@@ -71,7 +71,7 @@ t('알림 가게 이름은 한 번만 변환(H&M), 첫 문장 끝 글자 안 잘
   const rows = [...seedRows(), tx('kb', 'out', 32000, 968000, 'H&M', '2026-09-24')];
   app.set({ S: baseS({ fixed: [{ id: 'b', name: "옷'값", amount: 32000, paid: false, paidDate: '' }] }), TX: { rows } });
   const n = app.fn.computeNotices().find((x) => x.id.startsWith('fxc-'));
-  assert.deepStrictEqual([n.title, n.body], ["고정지출 '옷'값' 출금 맞아요?", '09/24 H&M 32,000원 — 금액이 같아요']);
+  assert.deepStrictEqual([n.title, n.body], ["고정지출 '옷'값' 출금 맞아요?", '09/24 H&M 32,000원, 금액이 같아요']);
 });
 
 t('저축: 본인 이름으로 나갔는데 국민·카카오로 짝이 없으면 저축(지출 아님, 쓸 수 있는 돈에서만 뺌). 국민→카카오 이동은 둘 다 아님', () => {

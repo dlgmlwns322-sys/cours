@@ -26,9 +26,10 @@ with sync_playwright() as pw:
       sessionStorage.setItem('seeded','1');
     }}""")
     page.goto(url, wait_until='load')
-    assert '확인할 입금 17,000원' in page.inner_text('#ggMonth')
+    asks = lambda: '확인할 입금 17,000원' in page.evaluate("computeNotices().map(n=>n.title).join()")
+    assert asks()
     assert page.evaluate('effectiveBudget()-totSpent()') == 500000
-    page.locator('#ggMonth button').click()
+    page.locator('[data-bell]').click()
     notice = page.locator('.nt-item').filter(has_text='확인할 입금 17,000원')
     assert '예산에서 제외' in notice.inner_text()
     shot_dir = Path(os.environ['SHOTS'])
@@ -40,13 +41,13 @@ with sync_playwright() as pw:
       Storage.prototype.setItem=function(k,v){if(k==='mp_v6')throw new Error('full');return window.realSetItem.call(this,k,v)}; }""")
     notice.get_by_role('button', name='새로 받은 돈', exact=True).click()
     assert page.evaluate('cycleIncome()') == 0
-    assert '확인할 입금 17,000원' in page.inner_text('#ggMonth')
+    assert asks()
     page.evaluate('() => { Storage.prototype.setItem=window.realSetItem; }')
 
-    page.locator('#ggMonth button').click()
+    page.locator('[data-bell]').click()
     notice.get_by_role('button', name='새로 받은 돈', exact=True).click()
     assert page.evaluate('effectiveBudget()-totSpent()') == 517000
-    assert '확인할 입금' not in page.inner_text('#ggMonth')
+    assert not asks()
     assert page.evaluate("JSON.parse(localStorage.getItem('mp_v6')).txOverrides[1].transfer") is False
     page.reload(wait_until='load')
     assert page.evaluate('cycleIncome()') == 17000
@@ -57,7 +58,7 @@ with sync_playwright() as pw:
     page.locator('#txmMove').click()
     assert page.evaluate('cycleIncome()') == 0
     page.evaluate('openTxSheet(1)')
-    assert page.inner_text('#txmMove') == '새로 받은 돈으로'
+    assert page.inner_text('#txmMove') == '새로 받은 돈으로 바꾸기'
     page.locator('#txmMove').click()
     assert page.evaluate('cycleIncome()') == 17000
 
