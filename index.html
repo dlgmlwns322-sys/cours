@@ -177,22 +177,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--bar);outline-of
 .cat-row{display:block;width:100%;margin-top:28.6px;}
 .cat-list>.cat-row:first-child{margin-top:20.2px;}
 .cat-row .nm{color:inherit;min-width:59.8px;padding-right:10px;}
-.cat-row .track{margin-top:6.5px;}
+.cat-row .track{display:block;margin-top:6.5px;}
 .cat-row .track i{background:var(--bar-past);}
 .cat-row.big3 .track i{background:var(--bar);}
-.dim .cat-row:not(.on),.dim .cat-row:not(.on) .amt{font-weight:400;color:var(--day);}
+.dim .cat-row:not(.on){margin-top:19px;}.dim .cat-row:not(.on) .track{display:none;}.dim .cat-row:not(.on) .s10{color:var(--weak);}.dim .cat-row:not(.on) .ln{font-size:15px;line-height:21px;}.dim .cat-row:not(.on),.dim .cat-row:not(.on) .amt{font-size:15px;font-weight:400;color:var(--day);}
 .cat-row.on .nm,.cat-row.on .amt{font-size:21px;line-height:28.6px;color:var(--ink);font-weight:700;}
 .cat-row.on .amt{font-weight:800;}
 .cat-row.on .s10{font-size:16px;line-height:22.1px;}
 .cat-row.on .ln{align-items:center;}
 .cat-row.on .track i{background:var(--bar-now);}
-.cat-tx{border-bottom:.5px solid var(--line);padding:5.9px 0 20.8px;}
-.cat-tx+.cat-row{margin-top:40.3px;}
-.cat-tx-row{display:flex;align-items:center;height:19.5px;width:100%;margin-top:16.9px;font-size:14px;font-weight:400;line-height:19.5px;}
-.cat-tx-row .d{width:59.8px;flex:none;font-size:13px;color:var(--day);}
+.cat-tx{background:var(--off);border-radius:10px;margin:13px -12px 0;padding:16px 12px;}
+.dim .cat-tx+.cat-row:not(.on){margin-top:26px;}
+.cat-tx-row{display:flex;align-items:center;height:21px;width:100%;margin-top:16px;font-size:15px;font-weight:500;line-height:21px;color:var(--name);}.cat-tx-row:first-child{margin-top:0;}
+.cat-tx-row .d{width:59.8px;flex:none;font-size:13px;font-weight:400;color:var(--weak);}
 .cat-tx-row .m{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.cat-tx-row .a{margin-left:auto;padding-left:8px;flex:none;}
-.cat-tx:last-child{border-bottom:none;}
+.cat-tx-row .a{margin-left:auto;padding-left:8px;flex:none;font-weight:700;color:var(--ink);}
+.cat-tx:empty{display:none;}
 .amt-in{display:inline-flex;align-items:baseline;max-width:100%;cursor:text;}
 .amt-in input{width:1ch;max-width:260px;}
 .amt-in input::placeholder{color:var(--empty);}
@@ -1134,7 +1134,7 @@ function renderCatCard(){
   if(catSel&&!list.some(x=>x.c===catSel))catSel=null;
   document.getElementById('catFull').innerHTML=`<div class="cat-hd"><div>${previous?'지난 주기 지출':'이번 달 지출'}</div><div class="big">${won(total)}</div></div>`
     +`<div class="tabs">${periodTabs(previous,!!prev,'selectCatPeriod')}<span class="s10">${from&&to?`${mmdd(from)}~${mmdd(to)}`:''}</span></div><div class="cat-list${catSel?' dim':''}">`
-    +(list.map((x,i)=>`<button class="cat-row${catSel===x.c?' on':''}${i<3&&!catSel?' big3':''}" aria-expanded="${catSel===x.c}" onclick="selCat(${jsArg(x.c)})"><span class="ln"><span class="nm">${escapeHtml(x.c)}</span><span class="s10">${Math.round(x.v/sum*100)}%</span><span class="r amt am">${won(x.v)}</span></span><span class="track" style="display:block"><i style="width:${x.v/max*100}%"></i></span></button>${catSel===x.c?catTxHtml(x.c,x.v,from,to):''}`).join('')||'<div class="empty" style="margin-top:15.5px">아직 지출이 없어요</div>')+'</div>';
+    +(list.map((x,i)=>`<button class="cat-row${catSel===x.c?' on':''}${i<3&&!catSel?' big3':''}" aria-expanded="${catSel===x.c}" onclick="selCat(${jsArg(x.c)})"><span class="ln"><span class="nm">${escapeHtml(x.c)}</span><span class="s10">${Math.round(x.v/sum*100)}%</span><span class="r amt am">${won(x.v)}</span></span><span class="track"><i style="width:${x.v/max*100}%"></i></span></button>${catSel===x.c?catTxHtml(x.c,x.v,from,to):''}`).join('')||'<div class="empty" style="margin-top:15.5px">아직 지출이 없어요</div>')+'</div>';
 }
 function openCats(){catSel=null;catPeriodView='current';renderCatCard();openModal('catModal');}
 function catTxHtml(cat,catTotal,from=S.budgetStart,to=toStr()){
