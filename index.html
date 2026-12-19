@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#FFFFFF"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="코스"/>
 <title>Cours</title>
-<link rel="manifest" href="/money-pace/manifest.json"/>
+<link rel="manifest" href="manifest.json"/>
 <script>
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('/money-pace/sw.js',{scope:'/money-pace/'}).catch(e=>console.log('SW 등록 실패',e));
+  navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(e=>console.log('SW 등록 실패',e));
 }
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
