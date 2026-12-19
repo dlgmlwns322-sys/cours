@@ -1,0 +1,34 @@
+const assert = require('assert');
+const fs = require('fs'), path = require('path');
+const brand = require('../brand.js');
+const root = path.join(__dirname, '..');
+const files = { index: fs.readFileSync(path.join(root, 'index.html'), 'utf8'), manifest: fs.readFileSync(path.join(root, 'manifest.json'), 'utf8') };
+let ok = 0; const t = (n, f) => { f(); ok++; console.log('ok -', n); };
+
+t('지금 저장소는 이름, 아이콘 버전, 경로가 맞음', () => {
+  assert.deepStrictEqual(brand.problems(files), []);
+});
+
+t('아이콘 그림을 바꿨는데 주소 버전이 그대로면 잡음', () => {
+  const stale = { ...files, manifest: files.manifest.replace(/icon-192\.png\?v=[\w-]+/, 'icon-192.png?v=old') };
+  assert.ok(brand.problems(stale).some((p) => p.startsWith('manifest')));
+  assert.deepStrictEqual(brand.problems(brand.want(stale)), []);
+});
+
+t('manifest 이름을 바꾸면 index 제목과 아이폰 이름이 따라가야 함', () => {
+  const m = JSON.parse(files.manifest); m.name = 'Next'; m.short_name = '넥스트';
+  const renamed = { ...files, manifest: JSON.stringify(m, null, 2) };
+  assert.ok(brand.problems(renamed).some((p) => p.startsWith('index')));
+  const fixed = brand.want(renamed);
+  assert.ok(fixed.index.includes('<title>Next</title>') && fixed.index.includes('content="넥스트"'));
+  assert.deepStrictEqual(brand.problems(fixed), []);
+});
+
+t('절대 경로가 들어오면 잡음(저장소 이름이 바뀌면 깨짐)', () => {
+  const abs = { ...files, manifest: files.manifest.replace('"scope": "./"', '"scope": "/old/"') };
+  assert.ok(brand.problems(abs).some((p) => p.includes('/old/')));
+  const absHtml = { ...files, index: files.index.replace('href="manifest.json"', 'href="/old/manifest.json"') };
+  assert.ok(brand.problems(absHtml).some((p) => p.includes('/old/manifest.json')));
+});
+
+console.log(`${ok}개 통과`);

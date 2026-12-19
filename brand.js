@@ -1,0 +1,105 @@
+const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
+const { execFileSync } = require('child_process');
+
+const root = __dirname;
+const OLD_NAMES = ['머니페이스', 'money-pace', 'moneypace'];
+
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const local = () => ({ index: read('index.html'), manifest: read('manifest.json') });
+const ver = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
+const bump = (text) => text.replace(/(icon-\d+\.png)(\?v=[\w-]*)?/g, (_, f) => `${f}?v=${ver(f)}`);
+
+function want(files) {
+  const m = JSON.parse(files.manifest);
+  const index = bump(files.index)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${m.name}</title>`)
+    .replace(/(<meta name="apple-mobile-web-app-title" content=")[^"]*/, (_, a) => a + m.short_name);
+  return { index, manifest: bump(files.manifest) };
+}
+
+function problems(files) {
+  const w = want(files);
+  const out = ['index', 'manifest'].filter((k) => w[k] !== files[k]).map((k) => `${k}: 이름이나 아이콘 버전이 manifest, 그림 파일과 다름 — node brand.js 로 맞춤`);
+  const abs = [...(files.index + files.manifest).matchAll(/(?:href|src|start_url|scope)"?\s*[:=]\s*"(\/[^"]*)"/g)].map((x) => x[1]);
+  if (abs.length) out.push(`절대 경로 ${abs.join(', ')} — 저장소 이름이 바뀌면 깨짐, 상대 경로로`);
+  return out;
+}
+
+function gitGrep(dir, extra = []) {
+  try {
+    return execFileSync('git', ['-c', 'core.quotepath=false', 'grep', '--untracked', '-lIi', '-E', OLD_NAMES.join('|'), '--', '.', ...extra], { cwd: dir, encoding: 'utf8' })
+      .split('\n').filter(Boolean).map((f) => path.join(dir, f));
+  } catch (e) {
+    if (e.status === 1) return [];
+    throw e;
+  }
+}
+
+function oldNames() {
+  const vault = path.dirname(root);
+  const hits = gitGrep(root, [':!brand.js']);
+  if (fs.existsSync(path.join(vault, '.git'))) hits.push(...gitGrep(vault));
+  const projects = path.join(os.homedir(), '.claude', 'projects');
+  const re = new RegExp(OLD_NAMES.join('|'), 'i');
+  for (const d of fs.existsSync(projects) ? fs.readdirSync(projects) : []) {
+    const mem = path.join(projects, d, 'memory');
+    for (const f of fs.existsSync(mem) ? fs.readdirSync(mem) : []) {
+      const p = path.join(mem, f);
+      if (f.endsWith('.md') && re.test(fs.readFileSync(p, 'utf8'))) hits.push(p);
+    }
+  }
+  return hits;
+}
+
+function siteBase() {
+  const remote = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd: root, encoding: 'utf8' }).trim();
+  const m = remote.match(/github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?$/);
+  if (!m) throw new Error(`RULE origin 이 GitHub 주소가 아님: ${remote}`);
+  return `https://${m[1].toLowerCase()}.github.io/${m[2]}/`;
+}
+
+async function live(tries = 18) {
+  const base = siteBase(), w = want(local());
+  const get = async (f) => {
+    const r = await fetch(`${base}${f}${f.includes('?') ? '&' : '?'}t=${Date.now()}`);
+    if (!r.ok) throw new Error(`TECH ${base}${f} ${r.status}`);
+    return r.text();
+  };
+  for (let i = 1; ; i++) {
+    const site = { index: await get('index.html'), manifest: await get('manifest.json') };
+    const diff = ['index', 'manifest'].filter((k) => site[k].replace(/\r/g, '') !== w[k].replace(/\r/g, ''));
+    if (!diff.length) break;
+    if (i >= tries) throw new Error(`TECH ${base} 배포본이 로컬과 다름(${diff.join(', ')}) — push 했는지, Pages 빌드가 끝났는지 확인`);
+    await new Promise((r) => setTimeout(r, 10000));
+  }
+  const icons = [...new Set(JSON.parse(w.manifest).icons.map((i) => i.src))];
+  for (const src of icons) await get(src);
+  return `${base} 배포 확인: 이름 ${JSON.parse(w.manifest).short_name}, 아이콘 ${icons.join(', ')}`;
+}
+
+module.exports = { OLD_NAMES, want, problems, oldNames, live };
+
+if (require.main === module) {
+  const arg = process.argv[2];
+  (async () => {
+    if (arg === '--check') {
+      const p = problems(local());
+      if (p.length) throw new Error('RULE ' + p.join(' / '));
+      console.log('이름, 아이콘 버전, 경로 맞음');
+    } else if (arg === '--old') {
+      const hits = oldNames();
+      if (hits.length) throw new Error(`RULE 옛 이름(${OLD_NAMES.join(', ')}) ${hits.length}곳:\n${hits.join('\n')}`);
+      console.log(`옛 이름 0건(앱 저장소, 볼트, 메모리)`);
+    } else if (arg === '--live') {
+      console.log(await live());
+    } else if (!arg) {
+      const before = local(), after = want(before);
+      fs.writeFileSync(path.join(root, 'index.html'), after.index);
+      fs.writeFileSync(path.join(root, 'manifest.json'), after.manifest);
+      const changed = ['index', 'manifest'].filter((k) => before[k] !== after[k]);
+      console.log(changed.length ? `맞춤: ${changed.join(', ')}` : '바꿀 것 없음');
+    } else {
+      throw new Error(`RULE 모르는 옵션 ${arg} — 없음(맞추기), --check, --old, --live`);
+    }
+  })().catch((e) => { console.error(e.message); process.exit(1); });
+}

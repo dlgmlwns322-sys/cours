@@ -6,7 +6,7 @@
 
 | 종류 | 실행 |
 |---|---|
-| 단위 | `node test/<이름>.test.js` (auto, payday, budget, daystart, audit-cases, txparse, ingest, sync-payload, app-data, escape) — 앱 코드는 `test/app.js`가 index.html을 통째로 불러 쓴다(함수 조각 추출 없음) |
+| 단위 | `node test/<이름>.test.js` (auto, payday, budget, daystart, audit-cases, txparse, ingest, sync-payload, app-data, escape, brand) — 앱 코드는 `test/app.js`가 index.html을 통째로 불러 쓴다(함수 조각 추출 없음) |
 | 성능(거래 1,000건) | `node test/perf.js` (저장소 루트에서) |
 | Edge Function 실제 실행(Deno 흉내) | `node test/edge/run.mjs` (경로 인자는 생략 가능, 기본은 저장소 functions·OS 임시 폴더) |
 | 끝에서 끝까지(실제 형식 알림 → 저장 → 읽기 → 월급 주기·저축·고정지출) | `node test/edge/e2e.mjs` |
