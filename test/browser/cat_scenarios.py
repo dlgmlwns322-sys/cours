@@ -25,7 +25,7 @@ try:
         p.add_init_script(f"if(!sessionStorage.getItem('s')){{localStorage.setItem('mp_v6',{json.dumps(json.dumps(seed))});localStorage.setItem('mp_tx',JSON.stringify({{rows:{json.dumps(rows)},maxId:{nid[0]},lastFetch:Date.now()}}));sessionStorage.setItem('s','1');}}")
         p.goto(URL, wait_until='load'); p.wait_for_timeout(1200)
         top = p.evaluate("[...document.querySelectorAll('#catCard .row span:first-child')].map(e=>e.textContent)")
-        check('홈에 쓴 카테고리 전부, 많은 순', top[:3] == ['기타', '배달', '식비'] and top == p.evaluate("catSorted(cycleCategoryTotals().out).map(x=>x.c)") and len(top) > 3, str(top))
+        check('홈 지출 분석은 많은 순 5개까지', top[:3] == ['기타', '배달', '식비'] and top == p.evaluate("catSorted(cycleCategoryTotals().out).slice(0,5).map(x=>x.c)"), str(top))
         gap = p.evaluate("""()=>{const keep=TX.rows;TX.rows=[['a',1000,99000],['b',1000,90000]].map(([n,amount,balance],i)=>({id:900+i,bank:'kb',type:'out',amount,balance,counterparty:n,method:'체크카드',at:`2026-09-25T1${i}:00:00+09:00`}));renderTx();
           const t=[...document.querySelectorAll('#txList .tx-row')].map(e=>e.textContent);TX.rows=keep;render();return t;}""")
         check('누락된 출금은 따로 한 줄, 뒤 거래 바로 아래', len(gap) == 3 and '누락된 출금' in gap[1] and '−8,000원' in gap[1], str(gap))
