@@ -3,10 +3,9 @@ import json
 import sys
 from datetime import datetime
 sys.stdout.reconfigure(encoding='utf-8')
-from pathlib import Path
 from playwright.sync_api import sync_playwright
+from _server import URL
 
-url = (Path(__file__).resolve().parents[2] / 'index.html').as_uri()
 seed = {'budget': 1000000, 'budgetStart': '2026-10-23', 'budgetEnd': '2026-11-24',
         'txSince': '2026-09-29', 'txReadSecret': 'fake-local-only', 'balances': {},
         'fixed': [], 'captures': [], 'memos': {},
@@ -28,7 +27,7 @@ with sync_playwright() as pw:
     page.add_init_script(f"""localStorage.setItem('mp_v6', {json.dumps(json.dumps(seed))});
       localStorage.setItem('mp_tx', JSON.stringify({{rows:{json.dumps(rows)},maxId:36,
         lastFull:Date.now(),lastFetch:Date.now(),lastOk:Date.now()}}));""")
-    page.goto(url, wait_until='load')
+    page.goto(URL,wait_until='load')
     page.locator('#catCard').get_by_role('button', name='전체 보기').click()
     assert '2,000원' in page.locator('#catFull .cat-hd').inner_text()
     page.locator('#catFull').get_by_role('button', name='지난 주기').click()

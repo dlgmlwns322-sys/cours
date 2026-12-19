@@ -1,12 +1,9 @@
-import subprocess, sys, time, os, json
+import sys, os, json
 sys.stdout.reconfigure(encoding='utf-8')
 from datetime import datetime
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
-root = os.path.expanduser('~/claude-vault')
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8799', '--bind', '127.0.0.1'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-time.sleep(1.5)
-URL = 'http://127.0.0.1:8799/%EC%BD%94%EC%8A%A4/index.html'
+from _server import URL, srv
 SB = 'https://fake-proj.supabase.co'
 results = []
 def check(name, cond, extra=''):
@@ -166,5 +163,5 @@ try:
         check('읽기 키 틀림: 안내 문구, 요청 1회', '읽기 키가 맞지 않아요' in msg and len(calls['read']) == 1, f'{msg} / {len(calls["read"])}회')
         b.close()
 finally:
-    srv.terminate()
+    srv.shutdown()
 print('\n결과:', sum(results), '/', len(results), '통과')

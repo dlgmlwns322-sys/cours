@@ -6,7 +6,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-url = (Path(__file__).resolve().parents[2] / 'index.html').as_uri()
+from _server import URL
 seed = {'budget': 800000, 'budgetStart': '2026-09-23', 'budgetEnd': '2026-10-22',
         'txSince': '2026-09-29', 'ownerNames': '홍길동', 'txReadSecret': 'fake-local-only',
         'balances': {'kakao': 517000, 'kb': 100000}, 'fixed': [], 'captures': [], 'memos': {},
@@ -25,7 +25,7 @@ with sync_playwright() as pw:
       localStorage.setItem('mp_tx', JSON.stringify({{rows:{json.dumps(rows)},maxId:1,lastFull:Date.now(),lastFetch:Date.now(),lastOk:Date.now()}}));
       sessionStorage.setItem('seeded','1');
     }}""")
-    page.goto(url, wait_until='load')
+    page.goto(URL,wait_until='load')
     asks = lambda: '확인할 입금 17,000원' in page.evaluate("computeNotices().map(n=>n.title).join()")
     assert asks()
     assert page.evaluate('effectiveBudget()-totSpent()') == 500000

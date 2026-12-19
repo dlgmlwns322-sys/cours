@@ -1,14 +1,11 @@
 # 마감 주기 재계산: 납부 체크 → 불완전 표시 → 그 주기 범위를 서버에서 끝까지 다시 받은 뒤에만 확정.
 # 거래를 받는 도중에 체크해도(경합) 끝난 뒤 한 번 더 받아서 확정되는지. 실행: python test/browser/recompute_scenarios.py
-import subprocess, sys, time, os, json, threading
+import sys, json
 sys.stdout.reconfigure(encoding='utf-8')
 from datetime import datetime
 from urllib.parse import urlparse, parse_qs, unquote
 from playwright.sync_api import sync_playwright
-root = os.path.expanduser('~/claude-vault')
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8799', '--bind', '127.0.0.1'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-time.sleep(1.5)
-URL = 'http://127.0.0.1:8799/%EC%BD%94%EC%8A%A4/index.html'
+from _server import URL, srv
 SB = 'https://fake-proj.supabase.co'
 results = []
 def check(name, cond, extra=''):
@@ -79,6 +76,6 @@ try:
         check('JS 오류 없음', not errs, str(errs))
         b.close()
 finally:
-    srv.terminate()
+    srv.shutdown()
 print(f"\n{sum(results)}/{len(results)} 통과")
 sys.exit(0 if all(results) else 1)

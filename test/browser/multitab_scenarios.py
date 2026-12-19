@@ -2,14 +2,11 @@
 # - 새 탭이 저장하면 옛 탭은 저장·동기화하지 않고 새로 읽는다(읽기 키를 지우지 않음, 충돌 PATCH 없음)
 # - 충돌 백업에는 캡처 사진을 넣지 않는다
 # - 월급 아닌 입금: '예산에 더함' 태그, 거래를 눌러 '예산에서 빼기'
-import subprocess, sys, time, os, json, base64
+import sys, json, base64
 sys.stdout.reconfigure(encoding='utf-8')
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
-root = os.path.expanduser('~/claude-vault')
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8796', '--bind', '127.0.0.1'], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-time.sleep(1.5)
-URL = 'http://127.0.0.1:8796/%EC%BD%94%EC%8A%A4/index.html'
+from _server import URL, srv
 SB = 'https://fake-proj.supabase.co'
 results = []
 def check(name, cond, extra=''):
@@ -126,6 +123,6 @@ try:
         check('세 번째 창 오류 없음', not errs, str(errs[:3]))
         b.close()
 finally:
-    srv.terminate()
+    srv.shutdown()
 print('결과:', sum(results), '/', len(results))
 sys.exit(0 if all(results) else 1)

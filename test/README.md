@@ -12,7 +12,7 @@
 | 끝에서 끝까지(실제 형식 알림 → 저장 → 읽기 → 월급 주기·저축·고정지출) | `node test/edge/e2e.mjs` |
 | 무작위 대량(알림→저장→읽기→계산) | `node test/edge/fuzz.mjs [functions 경로] [임시 폴더] [seed]` |
 | 저장 가드 SQL(실제 Postgres = PGlite) | `npm i @electric-sql/pglite`가 된 폴더에 `test/sql/guard.mjs`를 두고 `node guard.mjs <supabase/guard.sql 경로>` |
-| 브라우저(Edge, Playwright) | `python test/browser/<이름>.py` — app_scenarios · tx_scenarios · save_failure · bell_scenarios(알림 벨) · daystart_scenarios(새벽 6시 기준) · recompute_scenarios(마감 결산 재계산·경합) · cat_scenarios(많이 쓴 곳·전체 보기·카테고리·KB Pay 가게 이름) (볼트 루트를 127.0.0.1:8799로 띄움) |
+| 브라우저(Edge, Playwright) | `python test/browser/<이름>.py` — app_scenarios · tx_scenarios · save_failure · bell_scenarios(알림 벨) · daystart_scenarios(새벽 6시 기준) · recompute_scenarios(마감 결산 재계산·경합) · cat_scenarios(많이 쓴 곳·전체 보기·카테고리·KB Pay 가게 이름). 전부 동시에: `python test/browser/run_all.py`(약 1분). 서버는 `_server.py` 한 곳, 빈 포트를 자동으로 받음 |
 
 - 가계부 하루는 새벽 6시 시작(`DAY_START_HOUR`). 날짜 계산을 바꾸면 daystart 단위·브라우저 테스트와 parity(앱=리포트)를 같이 돌린다.
 - 테스트 데이터는 가짜 이름(홍길동)과 가짜 계좌(0000, 123456-**-***789)만 쓴다. 실제 값을 넣지 말 것(공개 저장소).
