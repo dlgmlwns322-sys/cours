@@ -1,2 +1,5 @@
 supabase/.temp/
 __pycache__/
+/bell_*.png
+/cat_*.png
+/daystart_*.png
