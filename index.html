@@ -88,8 +88,10 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .amount.m b{font-size:min(60px,15.4vw);line-height:60px;margin-bottom:12px;}
 .amount.m span{margin-bottom:16px;}
 .glass{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%;color:var(--text);}
-.glass>div{--edge:var(--glass-line);height:80px;border-radius:14px;background:var(--glass);box-shadow:var(--glow);display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;white-space:nowrap;}
+.glass>div{--edge:var(--glass-line);height:80px;border-radius:14px;background:var(--glass);box-shadow:var(--glow);display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:center;white-space:nowrap;}
 .glass b,.bank b{font-size:20px;line-height:26px;font-weight:500;}
+.glass b{position:relative;align-self:center;}
+.glass i{position:absolute;right:100%;font-style:normal;}
 .bank{--edge:var(--glass-line);display:flex;flex-direction:column;gap:14px;width:100%;padding:16px;border-radius:14px;background:var(--glass);box-shadow:var(--glow);color:var(--text);}
 .bank .ln{min-height:0;}
 .bank .r:not(b),.bank .s:first-child{font-size:16px;line-height:22px;letter-spacing:-.02em;color:var(--sub);}
@@ -1025,7 +1027,7 @@ function slide(id,items,i){
   put(id,items.map(([name,js],k)=>`<button type="button" class="${k===i?'on':''}" aria-pressed="${k===i}" onclick="${js}">${name}</button>`).join(''));
   document.getElementById(id).style.setProperty('--i',i);
 }
-const boxes=list=>list.map(([name,v])=>`<div class="edge"><span>${name}</span><b>${v}</b></div>`).join('');
+const boxes=list=>list.map(([name,v])=>`<div class="edge"><span>${name}</span><b>${v.replace(/^-/,"<i>-</i>")}</b></div>`).join('');
 const bigShown={};
 const calm=()=>!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bigAmt(id,v,quick){

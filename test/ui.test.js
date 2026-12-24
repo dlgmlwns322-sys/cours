@@ -16,12 +16,13 @@ const html = (a, id) => a.el(id).innerHTML;
 const names = (h) => [...h.matchAll(/class="nm">([^<]*)</g)].map((m) => m[1]);
 const shown = (a, id) => !a.el(id).classList.contains('hidden');
 const cells = (a) => [...html(a, 'dayRow').matchAll(/<span([^>]*)>(.*?)<\/span>/g)].slice(1, 6).map((m) => m[2].replace(/<i>(.*?)<\/i>/, '$1 ') + (m[1].includes('class="on"') ? '*' : ''));
-const wons = (h) => [...h.matchAll(/<b>(-?[\d,]+)원<\/b>/g)].map((m) => Number(m[1].replace(/,/g, '')));
+const wons = (h) => [...h.replace(/<i>-<\/i>/g, '-').matchAll(/<b>(-?[\d,]+)원<\/b>/g)].map((m) => Number(m[1].replace(/,/g, '')));
 
 const big = (a) => Number(html(a, 'heroAmt').match(/<b>(-?[\d,]+)</)[1].replace(/,/g, ''));
 const sums = (a, name) => {
   const [budget, out] = wons(html(a, 'heroBoxes')), spent = 0 - out;
   assert.ok(out <= 0 && !html(a, 'heroBoxes').includes('-0원'), '지출은 앞에 -, 0원이면 부호 없음');
+  assert.ok(!/<b>-/.test(html(a, 'heroBoxes')), '부호는 따로 매달아야 숫자가 상자 가운데에 옴');
   assert.ok(new RegExp(`>${name}<.*>지출<`).test(html(a, 'heroBoxes')), html(a, 'heroBoxes'));
   assert.ok(!/잔액/.test(html(a, 'heroBoxes')), '통장 잔액은 거래 화면에만');
   assert.strictEqual(big(a), budget - spent, '큰 숫자 = 예산 - 지출');
