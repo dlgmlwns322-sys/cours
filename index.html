@@ -1158,7 +1158,7 @@ function renderTx(){
   const p=periodOf(txView),{from,to}=p;
   const known=ACCOUNTS.every(a=>fromTx(a.id)),est=a=>fromTx(a.id)&&S.balanceEst&&S.balanceEst[a.id];
   monthTabs('txMonths',p,'selectTxPeriod');
-  sumCard('txSum',p,'지출 합계',p.spent,lineOf(`통장 합계${estMark(ACCOUNTS.some(est))}`,known?wonBal(totBal()):'—')
+  sumCard('txSum',p,'지출 합계',p.spent,lineOf(`계좌 잔액${estMark(ACCOUNTS.some(est))}`,known?wonBal(totBal()):'—')
     +ACCOUNTS.map(a=>lineOf(a.n+estMark(est(a)),fromTx(a.id)?wonBal(S.balances[a.id]||0):'—',' minor')).join(''));
   if(!S.txReadSecret){st.textContent='설정에서 읽기 키를 넣으면 은행 알림으로 거래가 자동 기록돼요';el.innerHTML='';return;}
   const rows=txWithFlags();

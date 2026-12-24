@@ -292,10 +292,10 @@ const text = (a, id) => html(a, id).replace(/<svg.*?<\/svg>/g, '').replace(/<[^>
 const months = (a, id) => [...html(a, id).matchAll(/class="(on)?"[^>]*>([^<]+)</g)].map((m) => m[2] + (m[1] ? '*' : ''));
 const CYCLES = [{ start: '2026-08-25', end: '2026-09-24', spent: 1 }, { start: '2026-09-25', end: '2026-10-24', spent: 0 }, { start: '2026-10-25', end: '2026-11-24', spent: 612400 }];
 
-t('거래 합계 카드: 기간, 지출 합계, 통장 합계. 달을 바꾸면 그 달 지출만', () => {
+t('거래 합계 카드: 기간, 지출 합계, 계좌 잔액.달을 바꾸면 그 달 지출만', () => {
   const a = app({ cycles: CYCLES });
   assert.deepStrictEqual(months(a, 'txMonths'), ['12월*', '11월', '10월'], '지금 달이 왼쪽, 최근 세 달까지');
-  assert.strictEqual(text(a, 'txSum'), '11/25~12/24 지출 합계 -28,000원 통장 합계 — 카카오뱅크 — 국민은행 —');
+  assert.strictEqual(text(a, 'txSum'), '11/25~12/24 지출 합계 -28,000원 계좌 잔액 — 카카오뱅크 — 국민은행 —');
   a.fn.selectTxPeriod(1);
   assert.deepStrictEqual(months(a, 'txMonths'), ['12월', '11월*', '10월']);
   assert.strictEqual(text(a, 'txSum'), '10/25~11/24 지출 합계 -612,400원');
@@ -437,10 +437,10 @@ t('회사명 창: 지금 이름을 글자 그대로 보여 주고, 고치면 설
 
 t('거래 통장 상자: 합계와 은행별 잔액, 한 곳이라도 모르면 합계도 모름', () => {
   const at = '2026-12-19T09:00:00+09:00', know = { balances: { kakao: 104000, kb: 156000 }, balanceTxId: { kakao: 1, kb: 2 }, balanceAt: { kakao: at, kb: at } };
-  const read = (S) => { const a = app(S); a.fn.showTab('capture'); return text(a, 'txSum').replace(/^.*?(?=통장 합계)/, ''); };
-  assert.strictEqual(read(know), '통장 합계 260,000원 카카오뱅크 104,000원 국민은행 156,000원');
-  assert.strictEqual(read({ ...know, balanceTxId: { kb: 2 }, balanceAt: { kb: at } }), '통장 합계 — 카카오뱅크 — 국민은행 156,000원');
-  assert.strictEqual(read({ ...know, balanceEst: { kb: true } }), '통장 합계 추정 260,000원 카카오뱅크 104,000원 국민은행 추정 156,000원');
+  const read = (S) => { const a = app(S); a.fn.showTab('capture'); return text(a, 'txSum').replace(/^.*?(?=계좌 잔액)/, ''); };
+  assert.strictEqual(read(know), '계좌 잔액 260,000원 카카오뱅크 104,000원 국민은행 156,000원');
+  assert.strictEqual(read({ ...know, balanceTxId: { kb: 2 }, balanceAt: { kb: at } }), '계좌 잔액 — 카카오뱅크 — 국민은행 156,000원');
+  assert.strictEqual(read({ ...know, balanceEst: { kb: true } }), '계좌 잔액 추정 260,000원 카카오뱅크 104,000원 국민은행 추정 156,000원');
 });
 
 console.log(`통과 ${ok}개`);
