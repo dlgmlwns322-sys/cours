@@ -325,7 +325,15 @@ t('큰 금액: 백만 원부터 작은 글자', () => {
   assert.ok(a.el('catAmt').classList.contains('m'));
 });
 
-t('금액 색: 들어온 돈만 파랑, 내 계좌 이동과 나간 돈은 그대로', () => {
+t('내 계좌 이동 줄만 이름과 금액이 회색', () => {
+  const a = app({}, [row(20, 39900, '가게0', '19', { type: 'in' }), row(21, 200000, '홍길동', '19', { type: 'in' }), row(22, 200000, '홍길동', '19', { bank: 'kakao' })]);
+  const moved = html(a, 'txList').split('<div class="tx-row').slice(1).filter((x) => x.startsWith(' move"'));
+  assert.ok(moved.length === 2 && moved.every((x) => x.includes('홍길동')), String(moved.length));
+  const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(css.includes('.move .nm,.move .amt{color:var(--sub);}'));
+});
+
+t('금액 색: 들어온 돈만 파랑, 내 계좌 이동과 나간 돈은 파랑 아님', () => {
   const a = app({}, [row(20, 39900, '가게0', '19', { type: 'in', method: '승인취소' }), row(21, 200000, '홍길동', '19', { type: 'in' }), row(22, 200000, '홍길동', '19', { bank: 'kakao' })]);
   const h = html(a, 'txList');
   assert.ok(h.includes('<span class="r amt in">+39,900원</span>'), h.slice(0, 900));
