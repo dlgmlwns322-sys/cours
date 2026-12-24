@@ -74,10 +74,11 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .days span{position:absolute;top:0;left:50%;width:60px;margin-left:-30px;}
 .days .on{font-weight:500;}
 .days i{display:block;font-style:normal;font-size:14px;line-height:20px;letter-spacing:0;}
-.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:56px;height:44px;}
-.seg::before{content:'';position:absolute;top:4px;left:0;width:56px;height:36px;border-radius:18px;background:var(--seg);transform:translateX(calc(var(--i,0)*56px));transition:transform .28s ease-out;}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:60px;height:44px;padding:0 3px;border-block:2px solid transparent;border-radius:22px;background:#0B1F3A24 padding-box;box-shadow:inset 0 0 0 1px #FFFFFF2E;}
+.seg::before{content:'';position:absolute;top:2px;left:3px;width:60px;height:36px;border-radius:18px;background:var(--seg);transform:translateX(calc(var(--i,0)*60px));transition:transform .28s ease-out;}
 .seg button,.tabs button{position:relative;text-align:center;font-size:14px;line-height:20px;letter-spacing:0;white-space:nowrap;}
-.seg button{color:var(--sky2);}
+.seg button{color:#FFFFFFC7;}
+[data-sky=night] .seg button:not(.on){color:var(--sky2);}
 .seg .on{color:var(--sky);font-weight:500;}
 .amount{display:flex;align-items:flex-end;gap:4px;height:92px;white-space:nowrap;font-variant-numeric:proportional-nums;}
 .amount b{font-size:min(76px,19.5vw);font-weight:600;line-height:78px;letter-spacing:-.02em;margin-bottom:14px;}
@@ -138,6 +139,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .cat .s{display:block;}
 .cat .r{margin-left:auto;flex:none;font-size:20px;line-height:26px;letter-spacing:-.02em;font-weight:500;}
 .due .cat{margin-top:16px;}
+.due .cat+.cat{margin-top:20px;}
 .due .ln .r{font-size:20px;line-height:26px;font-weight:500;}
 .ci{width:40px;height:40px;flex:none;}
 .fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .42s ease-out,visibility .42s;}
