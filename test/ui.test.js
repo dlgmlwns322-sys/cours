@@ -297,7 +297,8 @@ t('고정지출: 총 고정지출과 나간 돈, 실제로 나간 금액으로 �
   assert.ok(html(a, 'fxSummary').includes('총 고정지출') && html(a, 'fxSummary').includes('나간 돈'));
   assert.deepStrictEqual(wons(html(a, 'fxSummary')), [164500, 96500]);
   const l = html(a, 'fxList');
-  assert.ok(l.indexOf('나갈 예정') < l.indexOf('들어올 예정') && l.indexOf('들어올 예정') < l.indexOf('나감') && l.includes('+120,000원') && l.includes('96,500원'));
+  assert.ok(l.indexOf('나갈 예정') < l.indexOf('들어올 예정') && l.indexOf('들어올 예정') < l.indexOf('나감') && l.includes('+120,000원'));
+  assert.deepStrictEqual(l.match(/[-+]?[\d,]+원/g), ['-68,000원', '+120,000원', '96,500원'], '나갈 예정만 -, 이미 나간 것은 그대로');
   a.fn.openFixed('b');
   assert.strictEqual(a.el('sheetTitle').textContent, '보험');
   assert.ok(html(a, 'sheetBody').includes('고정지출에서 빼기') && !html(a, 'sheetBody').includes('빠져나간 날'));

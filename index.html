@@ -1630,7 +1630,7 @@ function renderFixed(){
   const out=S.fixed.filter(f=>!isInc(f)),paid=out.filter(f=>f.paid),total=sum(out),gone=sum(paid);
   bigAmt('fxAmtBig',total-gone);
   put('fxSummary',boxes([['총 고정지출',won(total)],['나간 돈',won(gone)]]));
-  const row=f=>{const d=fxWhen(f);return`<div class="ln fx-row" onclick="openFixed(${jsArg(f.id)})"><button class="ck${f.paid?' on':''}" role="checkbox" aria-checked="${!!f.paid}" aria-label="${escapeHtml(f.name)}" onclick="event.stopPropagation();toggleFixed(${jsArg(f.id)})"></button><span class="nm">${escapeHtml(f.name)}</span>${d?`<span class="s">${mmdd(d)}${f.paid?'':'쯤'}</span>`:''}<span class="r amt${f.paid?' done':''}">${isInc(f)?'+':''}${won(fxCost(f))}</span></div>`;};
+  const row=f=>{const d=fxWhen(f);return`<div class="ln fx-row" onclick="openFixed(${jsArg(f.id)})"><button class="ck${f.paid?' on':''}" role="checkbox" aria-checked="${!!f.paid}" aria-label="${escapeHtml(f.name)}" onclick="event.stopPropagation();toggleFixed(${jsArg(f.id)})"></button><span class="nm">${escapeHtml(f.name)}</span>${d?`<span class="s">${mmdd(d)}${f.paid?'':'쯤'}</span>`:''}<span class="r amt${f.paid?' done':''}">${isInc(f)?'+':f.paid?'':'-'}${won(fxCost(f))}</span></div>`;};
   const group=(title,list)=>list.length?`<div class="grp"><div class="day">${title}</div>${fxSorted(list).map(row).join('')}</div>`:'';
   put('fxList',group('나갈 예정',out.filter(f=>!f.paid))+group('들어올 예정',S.fixed.filter(f=>isInc(f)&&!f.paid))+group('나감',paid)+group('들어옴',S.fixed.filter(f=>isInc(f)&&f.paid)));
 }
