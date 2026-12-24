@@ -47,11 +47,46 @@ t('예상 날짜: 지난 납부 기록에서 이번 주기에 오는 같은 날'
   assert.strictEqual(a.fn.fixedExpected(item({ type: 'income' })), '', '이름이 같아도 입금과 지출은 다른 항목');
 });
 
-t('빠져나간 날: 오늘 이후와 출금에 연결된 항목은 못 바꿈', () => {
-  const a = app({ fixed: [item({ paid: true, paidDate: '2026-11-26' }), item({ id: 'b', paid: true, paidDate: '2026-11-27', txId: 9 })] });
-  a.fn.setFixedDate('a', '2026-12-20'); assert.strictEqual(a.S.fixed[0].paidDate, '2026-11-26');
-  a.fn.setFixedDate('b', '2026-12-01'); assert.strictEqual(a.S.fixed[1].paidDate, '2026-11-27');
-  a.fn.setFixedDate('a', '2026-12-19'); assert.strictEqual(a.S.fixed[0].paidDate, '2026-12-19');
+const edit = (a, id, { name, amount, date }) => {
+  a.fn.openEditFixed(id);
+  const f = a.S.fixed.find((x) => x.id === id);
+  a.el('fxName').value = name ?? f.name; a.el('fxAmt').value = amount ?? String(f.amount);
+  if (date) a.fn.pickFxDate(date);
+  a.fn.saveFixed();
+};
+
+t('고정지출 수정: 저장하기를 눌러야 바뀌고, 오늘 이후와 출금에 연결된 항목의 날짜는 못 바꿈', () => {
+  const a = app({ fixed: [item({ paid: true, paidDate: '2026-11-26' }), item({ id: 'b', name: '월세', paid: true, paidDate: '2026-11-27', txId: 9 }), item({ id: 'c', name: '보험' })] });
+  a.fn.openEditFixed('a'); a.fn.pickFxDate('2026-12-10');
+  assert.strictEqual(a.S.fixed[0].paidDate, '2026-11-26', '고르기만 하면 안 바뀜');
+  edit(a, 'a', { date: '2026-12-20' }); assert.strictEqual(a.S.fixed[0].paidDate, '2026-11-26');
+  edit(a, 'b', { date: '2026-12-01' }); assert.strictEqual(a.S.fixed[1].paidDate, '2026-11-27');
+  edit(a, 'c', { date: '2026-12-01' }); assert.strictEqual(a.S.fixed[2].paidDate, '', '안 나간 항목에 날짜가 생기지 않음');
+  edit(a, 'a', { date: '2026-12-19', amount: '18,500', name: ' 넷플 ' });
+  assert.deepStrictEqual([a.S.fixed[0].paidDate, a.S.fixed[0].amount, a.S.fixed[0].name], ['2026-12-19', 18500, '넷플']);
+  assert.strictEqual(a.saved().fixed[0].amount, 18500);
+  assert.ok(a.el('sheetModal').classList.contains('hidden'));
+});
+
+t('고정지출 수정: 금액이나 이름이 비면 저장하지 않음', () => {
+  const a = app({ fixed: [item()] });
+  for (const [o, msg] of [[{ amount: '' }, '금액을 입력해 주세요'], [{ amount: '0' }, '금액을 입력해 주세요'], [{ name: '  ' }, '이름을 입력해 주세요']]) {
+    edit(a, 'a', o);
+    assert.strictEqual(a.el('toast').textContent, msg);
+    assert.deepStrictEqual([a.S.fixed[0].name, a.S.fixed[0].amount], ['넷플릭스', 17000]);
+    assert.ok(!a.el('sheetModal').classList.contains('hidden'));
+  }
+});
+
+t('고정지출 이름을 바꿔도 예상 날짜와 지난 기록이 이어짐, 월급을 되돌려도 같음', () => {
+  const log = () => [{ name: '넷플릭스', type: 'expense', amount: 17000, paidDate: '2026-11-22' }, { name: '넷플릭스', type: 'income', amount: 1, paidDate: '2026-11-03' }];
+  const a = app({ fixed: [item()], fixedPaidLog: log(), salaryUndo: { fixedPaidLog: log() } });
+  edit(a, 'a', { name: '넷플' });
+  assert.strictEqual(a.fn.fixedExpected(a.S.fixed[0]), '2026-12-22');
+  for (const l of [a.S.fixedPaidLog, a.S.salaryUndo.fixedPaidLog]) assert.deepStrictEqual(l.map((x) => x.name), ['넷플', '넷플릭스'], '입금 쪽 같은 이름은 그대로');
+  const b = app({ fixed: [item(), item({ id: 'b' })], fixedPaidLog: log() });
+  edit(b, 'a', { name: '넷플' });
+  assert.strictEqual(b.S.fixedPaidLog[0].name, '넷플릭스', '같은 이름 항목이 또 있으면 기록은 그대로');
 });
 
 t('설정은 고치면 바로 저장', () => {

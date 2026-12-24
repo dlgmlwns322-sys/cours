@@ -51,7 +51,7 @@ try:
         p.goto(URL, wait_until='load'); p.wait_for_timeout(800)
         ui = p.evaluate("""({up:!!document.getElementById('imgInp'),vis:!!document.getElementById('sVision'),seg:!!document.getElementById('homeSeg'),
           gauges:[...document.querySelectorAll('#heroSeg button,#heroTabs button')].map(e=>e.textContent),
-          nav:document.getElementById('nav-capture').getAttribute('aria-label'),acc:!!document.getElementById('accBal'),
+          nav:document.getElementById('nav-capture').getAttribute('aria-label'),acc:document.getElementById('txSum').textContent.includes('통장 합계'),
           fns:['handleCap','autoProcessSharedImage','checkSharedImage','commitBalances'].filter(f=>typeof window[f]==='function')})""")
         check('캡처 업로드·Vision 키·세그먼트 버튼 없음', not ui['up'] and not ui['vis'] and not ui['seg'] and not ui['fns'], json.dumps(ui, ensure_ascii=False))
         check('홈: 기간 셋과 탭 셋', ui['gauges'] == ['오늘', '주간', '월간', '소진 속도', '요일별', '카테고리'],json.dumps(ui['gauges'], ensure_ascii=False))

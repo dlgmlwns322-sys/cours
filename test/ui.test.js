@@ -276,7 +276,7 @@ t('지출 분석: 열어 둔 분류는 다시 그려도 열려 있음', () => {
 
 t('지출 분석을 다시 열면 접힌 채 지금 달부터', () => {
   const a = app();
-  a.fn.openCats(); a.fn.toggleRest(); a.fn.selectCatPeriod('previous');
+  a.fn.openCats(); a.fn.toggleRest(); a.fn.selectCatPeriod(1);
   assert.ok(html(a, 'catFull').includes('아직 지출이 없어요'));
   a.fn.openCats();
   assert.ok(html(a, 'catFull').includes('배달') && !/class="acc on" id="catMore"/.test(html(a, 'catFull')));
@@ -288,21 +288,52 @@ t('카테고리가 5개 이하면 그 밖 줄이 없음', () => {
   assert.deepStrictEqual(names(html(a, 'catFull')), ['배달', '식비', '쇼핑']);
 });
 
-t('거래: 큰 금액은 그 달 지출, 달을 바꾸면 기간과 금액이 따라감', () => {
-  const a = app({ cycles: [{ start: '2026-10-25', end: '2026-11-24', spent: 612400 }] });
-  assert.ok(html(a, 'txAmt').includes('28,000'));
-  assert.strictEqual(a.el('txRange').textContent, '11/25~12/19');
-  a.fn.selectTxPeriod('previous');
-  assert.ok(html(a, 'txAmt').includes('612,400'));
-  assert.strictEqual(a.el('txRange').textContent, '10/25~11/24');
-  assert.ok(/12월.*11월/.test(html(a, 'txPeriodBar')), '지금 달이 왼쪽');
+const text = (a, id) => html(a, id).replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const months = (a, id) => [...html(a, id).matchAll(/class="(on)?"[^>]*>([^<]+)</g)].map((m) => m[2] + (m[1] ? '*' : ''));
+const CYCLES = [{ start: '2026-08-25', end: '2026-09-24', spent: 1 }, { start: '2026-09-25', end: '2026-10-24', spent: 0 }, { start: '2026-10-25', end: '2026-11-24', spent: 612400 }];
+
+t('거래 합계 카드: 기간, 지출 합계, 통장 합계. 달을 바꾸면 그 달 지출만', () => {
+  const a = app({ cycles: CYCLES });
+  assert.deepStrictEqual(months(a, 'txMonths'), ['12월*', '11월', '10월'], '지금 달이 왼쪽, 최근 세 달까지');
+  assert.strictEqual(text(a, 'txSum'), '11/25~12/24 지출 합계 -28,000원 통장 합계 — 카카오뱅크 — 국민은행 —');
+  a.fn.selectTxPeriod(1);
+  assert.deepStrictEqual(months(a, 'txMonths'), ['12월', '11월*', '10월']);
+  assert.strictEqual(text(a, 'txSum'), '10/25~11/24 지출 합계 -612,400원');
+  a.fn.selectTxPeriod(2);
+  assert.strictEqual(text(a, 'txSum'), '09/25~10/24 지출 합계 0원', '0원이면 부호 없음');
+});
+
+t('달 토글: 지난 달이 없으면 숨기고, 월급이 늦으면 기간이 오늘까지', () => {
+  const a = app({ cycles: [] }, [], '2026-12-27T12:00:00+09:00');
+  assert.ok(!shown(a, 'txMonths') && !shown(a, 'fxMonths'));
+  assert.ok(text(a, 'txSum').startsWith('11/25~12/27'), text(a, 'txSum'));
+  const b = app({ budgetStart: '', budgetEnd: '', cycles: [] });
+  assert.ok(text(b, 'txSum').startsWith('지출 합계 —') && !/NaN|undefined/.test(text(b, 'txSum') + text(b, 'fxSum')));
+});
+
+t('거래: 고른 달이 되돌려져 사라지면 남은 달을 보여 줌', () => {
+  const a = app({ cycles: CYCLES });
+  a.fn.selectTxPeriod(2);
+  a.S.cycles = CYCLES.slice(2); a.fn.render();
+  assert.deepStrictEqual(months(a, 'txMonths'), ['12월', '11월*']);
 });
 
 t('큰 금액: 백만 원부터 작은 글자', () => {
   const a = app({ cycles: [{ start: '2026-10-25', end: '2026-11-24', spent: 1250000 }] });
-  assert.ok(!a.el('txAmt').classList.contains('m'));
-  a.fn.selectTxPeriod('previous');
-  assert.ok(a.el('txAmt').classList.contains('m'));
+  assert.ok(!a.el('catAmt').classList.contains('m'));
+  a.fn.selectCatPeriod(1);
+  assert.ok(a.el('catAmt').classList.contains('m'));
+});
+
+t('금액 색: 들어온 돈만 파랑, 내 계좌 이동과 나간 돈은 그대로', () => {
+  const a = app({}, [row(20, 39900, '가게0', '19', { type: 'in', method: '승인취소' }), row(21, 200000, '홍길동', '19', { type: 'in' }), row(22, 200000, '홍길동', '19', { bank: 'kakao' })]);
+  const h = html(a, 'txList');
+  assert.ok(h.includes('<span class="r amt in">+39,900원</span>'), h.slice(0, 900));
+  assert.ok(h.includes('<span class="r amt">+200,000원</span>') && h.includes('<span class="r amt">-200,000원</span>'), '이동은 색 없음');
+  assert.ok(!/class="r amt in">-/.test(h));
+  a.fn.openTxSheet(20); assert.ok(a.el('txmAmt').classList.contains('in'));
+  a.fn.openTxSheet(21); assert.ok(!a.el('txmAmt').classList.contains('in'));
+  a.fn.openTxSheet(1); assert.ok(!a.el('txmAmt').classList.contains('in'));
 });
 
 t('거래 목록: 지출은 -, 시각과 분류를 점으로 나눔, 확인할 것은 표시', () => {
@@ -320,18 +351,63 @@ t('지출 창: 분류 7개와 더 보기, 이름과 음수 금액', () => {
   assert.ok(html(a, 'txmChips').includes('더 보기') && shown(a, 'txModal'));
 });
 
-t('고정지출: 총 고정지출과 나간 돈, 실제로 나간 금액으로 셈', () => {
-  const f = (id, name, amount, o) => ({ id, name, amount, type: 'expense', paid: false, paidDate: '', ...o });
-  const a = app({ fixed: [f('a', '복싱', 100000, { paid: true, paidDate: '2026-12-01', txId: 99, actual: 96500 }), f('b', '보험', 68000), f('c', '중고 판매', 120000, { type: 'income' })] });
-  assert.ok(html(a, 'fxAmtBig').includes('68,000'));
-  assert.ok(html(a, 'fxSummary').includes('총 고정지출') && html(a, 'fxSummary').includes('나간 돈'));
-  assert.deepStrictEqual(wons(html(a, 'fxSummary')), [164500, 96500]);
-  const l = html(a, 'fxList');
-  assert.ok(l.indexOf('나갈 예정') < l.indexOf('들어올 예정') && l.indexOf('들어올 예정') < l.indexOf('나감') && l.includes('+120,000원'));
-  assert.deepStrictEqual(l.match(/[-+]?[\d,]+원/g), ['-68,000원', '+120,000원', '96,500원'], '나갈 예정만 -, 이미 나간 것은 그대로');
-  a.fn.openFixed('b');
-  assert.strictEqual(a.el('sheetTitle').textContent, '보험');
-  assert.ok(html(a, 'sheetBody').includes('고정지출에서 빼기') && !html(a, 'sheetBody').includes('빠져나간 날'));
+const fx = (id, name, amount, o) => ({ id, name, amount, type: 'expense', paid: false, paidDate: '', ...o });
+const FIXED = () => [fx('a', '복싱', 100000, { paid: true, paidDate: '2026-12-01', txId: 99, actual: 96500 }), fx('b', '보험', 68000), fx('c', '중고 판매', 120000, { type: 'income' }), fx('d', '월세', 450000, { paid: true, paidDate: '2026-11-26' })];
+
+t('고정지출: 합계 카드는 실제로 나간 금액으로 셈, 나간 돈은 모두 -', () => {
+  const a = app({ fixed: FIXED() });
+  assert.strictEqual(text(a, 'fxSum'), '11/25~12/24 나갈 예정 -68,000원 총 고정지출 -614,500원 나간 돈 -546,500원');
+  assert.strictEqual(text(a, 'fxList').replace(/수정하기 빼기 /g, '').replace(/ 수정하기 빼기$/, ''), '나갈 예정 보험 -68,000원 들어올 예정 중고 판매 +120,000원 나감 월세 11/26 -450,000원 복싱 12/01 -96,500원');
+  assert.ok(html(a, 'fxList').includes('class="r amt in">+120,000원') && shown(a, 'fxAdd'));
+});
+
+t('고정지출 지난달: 나간 항목과 날짜만, 체크와 버튼과 항목 추가 없음', () => {
+  const log = [{ name: '월세', type: 'expense', amount: 450000, paidDate: '2026-10-26' }, { name: '보험', type: 'expense', amount: 70000, actual: 68000, txId: 5, paidDate: '2026-11-20' },
+    { name: '중고 판매', type: 'income', amount: 30000, paidDate: '2026-11-02' }, { name: '옛것', type: 'expense', amount: 1000, paidDate: '2026-10-24' }];
+  const a = app({ fixed: FIXED(), fixedPaidLog: log, cycles: CYCLES });
+  a.fn.selectFxPeriod(1);
+  assert.deepStrictEqual(months(a, 'fxMonths'), ['12월', '11월*', '10월']);
+  assert.strictEqual(text(a, 'fxSum'), '10/25~11/24 나간 돈 -518,000원');
+  assert.strictEqual(text(a, 'fxList'), '나감 월세 10/26 -450,000원 보험 11/20 -68,000원 들어옴 중고 판매 11/02 +30,000원');
+  assert.ok(!/<button|onclick/.test(html(a, 'fxList')) && !shown(a, 'fxAdd'));
+  assert.deepStrictEqual(months(a, 'txMonths')[0], '12월*', '거래 화면의 달은 따로');
+  a.S.fixedPaidLog = []; a.fn.render();
+  assert.strictEqual(text(a, 'fxList'), '나간 고정지출이 없어요');
+  a.fn.selectFxPeriod(0);
+  assert.ok(shown(a, 'fxAdd'));
+});
+
+t('고정지출 항목: 누르면 그 줄 아래만 펼쳐지고 다시 누르면 접힘, 다시 그려도 그대로', () => {
+  const a = app({ fixed: FIXED() });
+  const open = () => [0, 1, 2, 3].filter((i) => a.el(`fx-${i}`).classList.contains('on'));
+  a.fn.selFx('d'); assert.deepStrictEqual(open(), [2]);
+  a.fn.selFx('a'); assert.deepStrictEqual(open(), [3], '하나만 열림');
+  a.fn.render();
+  assert.ok(/class="acc on" id="fx-3"/.test(html(a, 'fxList')) && (html(a, 'fxList').match(/class="acc on"/g) || []).length === 1);
+  a.fn.selFx('a'); assert.deepStrictEqual(open(), []);
+  a.fn.selFx('d'); a.fn.delFixed('d');
+  assert.ok(!html(a, 'fxList').includes('월세') && !html(a, 'fxList').includes('acc on'));
+});
+
+t('고정지출 수정 창: 직접 체크한 것만 달력, 실제 금액이 다르면 한 줄', () => {
+  const a = app({ fixed: [...FIXED(), fx('e', '"가짜"<b>', 5000)] });
+  const body = () => html(a, 'sheetBody');
+  a.fn.openEditFixed('d');
+  assert.strictEqual(a.el('sheetTitle').textContent, '고정지출 수정');
+  assert.ok(body().includes('value="450,000"') && body().includes('value="월세"') && body().includes('저장하기') && !/빼기|실제로/.test(body()));
+  assert.ok(html(a, 'fxCal').includes('2026년 11월') && /class="on"[^>]*>26</.test(html(a, 'fxCal')));
+  a.fn.openEditFixed('a');
+  assert.ok(!body().includes('fxCal') && /실제로 나간 금액<span class="r v">96,500원/.test(body()), '은행 알림으로 체크된 것은 날짜를 못 바꿈');
+  a.fn.openEditFixed('b');
+  assert.ok(!body().includes('fxCal') && !body().includes('실제로'));
+  a.fn.openEditFixed('e');
+  assert.ok(body().includes('value="&quot;가짜&quot;&lt;b&gt;"'), body());
+});
+
+t('알림의 두 칸 버튼과 펼침 버튼: 토글과 같은 테두리', () => {
+  const css = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(/\.nt-act\{[^}]*border:1px solid var\(--tab-line\)/.test(css));
+  assert.ok(html(app({ fixed: FIXED() }), 'fxList').includes('class="nt-act"'));
 });
 
 t('알림 화면: 먼저 볼 것, 확인할 것, 알아 둘 것으로 나누고 설정 메뉴에 속함', () => {
@@ -361,7 +437,7 @@ t('회사명 창: 지금 이름을 글자 그대로 보여 주고, 고치면 설
 
 t('거래 통장 상자: 합계와 은행별 잔액, 한 곳이라도 모르면 합계도 모름', () => {
   const at = '2026-12-19T09:00:00+09:00', know = { balances: { kakao: 104000, kb: 156000 }, balanceTxId: { kakao: 1, kb: 2 }, balanceAt: { kakao: at, kb: at } };
-  const read = (S) => { const a = app(S); a.fn.showTab('capture'); return html(a, 'accBal').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+  const read = (S) => { const a = app(S); a.fn.showTab('capture'); return text(a, 'txSum').replace(/^.*?(?=통장 합계)/, ''); };
   assert.strictEqual(read(know), '통장 합계 260,000원 카카오뱅크 104,000원 국민은행 156,000원');
   assert.strictEqual(read({ ...know, balanceTxId: { kb: 2 }, balanceAt: { kb: at } }), '통장 합계 — 카카오뱅크 — 국민은행 156,000원');
   assert.strictEqual(read({ ...know, balanceEst: { kb: true } }), '통장 합계 추정 260,000원 카카오뱅크 104,000원 국민은행 추정 156,000원');

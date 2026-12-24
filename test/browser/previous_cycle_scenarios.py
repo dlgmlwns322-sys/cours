@@ -44,9 +44,8 @@ with sync_playwright() as pw:
     assert page.locator('#txList .tx-row').count() == 1, '이번 주기만 기본 표시'
     page.get_by_role('button', name='10월').click()
     assert page.locator('#txList .tx-row[onclick]').count() == 35, '지난 주기 거래 30건 초과도 전부 표시'
-    assert page.locator('#txPeriodBar button').count() == 2
-    amount('txAmt', '155,000원')
-    assert page.inner_text('#txRange') == '09/23~10/22'
+    assert page.locator('#txMonths button').count() == 2
+    assert page.inner_text('#txSum').split() == ['09/23~10/22', '지출', '합계', '-155,000원']
     assert '120,000원' in page.inner_text('#txList'), '알림 연결 전 직접 기록도 표시'
     assert '직접 기록' in page.locator('#txList .tx-row').last.inner_text(), '오래된 직접 기록은 목록 끝'
     assert '오늘가게' not in page.inner_text('#txList')
