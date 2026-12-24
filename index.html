@@ -87,7 +87,10 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .amount.m span{margin-bottom:16px;}
 .glass{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%;color:var(--text);}
 .glass>div{--edge:var(--glass-line);height:80px;border-radius:14px;background:var(--glass);box-shadow:var(--glow);display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;white-space:nowrap;}
-.glass b{font-size:20px;line-height:26px;font-weight:500;}
+.glass b,.bank b{font-size:20px;line-height:26px;font-weight:500;}
+.bank{--edge:var(--glass-line);display:flex;flex-direction:column;gap:14px;width:100%;padding:16px;border-radius:14px;background:var(--glass);box-shadow:var(--glow);color:var(--text);}
+.bank .ln{min-height:0;}
+.bank .r:not(b){font-size:16px;line-height:22px;color:var(--sub);}
 .s,.glass span{font-size:14px;line-height:20px;letter-spacing:0;color:var(--sub);}
 .tabs{--edge:var(--tab-line);display:grid;grid-template-columns:repeat(var(--n,3),1fr);height:40px;padding:2px 3px;border-radius:20px;background:var(--tab);}
 .tabs::after{content:'';position:absolute;top:2px;left:3px;width:calc((100% - 6px)/var(--n,3));height:36px;border-radius:18px;background:var(--tab-on);transform:translateX(calc(var(--i,0)*100%));transition:transform .28s ease-out;}
@@ -316,7 +319,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
   <div class="top">
     <div class="seg" id="txPeriodBar"></div>
     <div class="amount" id="txAmt"></div>
-    <div class="glass" id="accBal"></div>
+    <div class="bank edge" id="accBal"></div>
   </div>
   <div class="card">
     <div class="ln">거래 내역<span class="r s" id="txRange"></span></div>
@@ -1140,7 +1143,9 @@ function renderTx(){
   const el=document.getElementById('txList'),st=document.getElementById('txStatus');
   const p=periodOf(txPeriodView),{previous,from,to}=p;
   periodHead(p,'txPeriodBar','txAmt','selectTxPeriod');
-  put('accBal',boxes(ACCOUNTS.map(a=>[a.n+estMark(fromTx(a.id)&&S.balanceEst&&S.balanceEst[a.id]),fromTx(a.id)?wonBal(S.balances[a.id]||0):'—'])));
+  const known=ACCOUNTS.every(a=>fromTx(a.id)),est=a=>fromTx(a.id)&&S.balanceEst&&S.balanceEst[a.id];
+  put('accBal',`<div class="ln"><span class="nm">통장 합계</span>${estMark(ACCOUNTS.some(est))}<b class="r">${known?wonBal(totBal()):'—'}</b></div><div class="rule"></div>`
+    +ACCOUNTS.map(a=>`<div class="ln"><span class="s">${a.n}</span>${estMark(est(a))}<span class="r">${fromTx(a.id)?wonBal(S.balances[a.id]||0):'—'}</span></div>`).join(''));
   document.getElementById('txRange').textContent=rangeText(p);
   if(!S.txReadSecret){st.textContent='설정에서 읽기 키를 넣으면 은행 알림으로 거래가 자동 기록돼요';el.innerHTML='';return;}
   const rows=txWithFlags();

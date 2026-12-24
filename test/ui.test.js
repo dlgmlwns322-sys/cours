@@ -327,4 +327,12 @@ t('회사명 창: 지금 이름을 글자 그대로 보여 주고, 고치면 설
   assert.strictEqual(a.el('sPayer').textContent, '새회사');
 });
 
+t('거래 통장 상자: 합계와 은행별 잔액, 한 곳이라도 모르면 합계도 모름', () => {
+  const at = '2026-12-19T09:00:00+09:00', know = { balances: { kakao: 104000, kb: 156000 }, balanceTxId: { kakao: 1, kb: 2 }, balanceAt: { kakao: at, kb: at } };
+  const read = (S) => { const a = app(S); a.fn.showTab('capture'); return html(a, 'accBal').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
+  assert.strictEqual(read(know), '통장 합계 260,000원 카카오뱅크 104,000원 국민은행 156,000원');
+  assert.strictEqual(read({ ...know, balanceTxId: { kb: 2 }, balanceAt: { kb: at } }), '통장 합계 — 카카오뱅크 — 국민은행 156,000원');
+  assert.strictEqual(read({ ...know, balanceEst: { kb: true } }), '통장 합계 추정 260,000원 카카오뱅크 104,000원 국민은행 추정 156,000원');
+});
+
 console.log(`통과 ${ok}개`);
