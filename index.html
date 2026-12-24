@@ -33,7 +33,7 @@ if('serviceWorker' in navigator){
 [data-sky=sunset]{--tab:#FAEDE9CC;--tab-line:#E2766C26;--card:linear-gradient(#FAF5F5,#FCFAFA);--fill:linear-gradient(90deg,#F9D2C8,#EC8078);}
 [data-sky=dusk]{--tab:#FCF1DFCC;--tab-line:#E07A2E26;--card:linear-gradient(#FBF7F1,#FDFBF8);--fill:linear-gradient(90deg,#FCD79C,#EE7A3C);}
 [data-sky=night]{
-  --text:#FFFFFFEB;--sub:#FFFFFFC7;--sky2:#FFFFFFC7;--red:#F27878;
+  --text:#FFFFFF;--sub:#FFFFFF99;--red:#F27878;
   --page:#0B101E;--card:linear-gradient(#FFFFFF14,#FFFFFF0D);--inner:#FFFFFF1F;--line:#FFFFFF29;--arrow:#FFFFFF73;
   --glass:linear-gradient(#FFFFFF30,#FFFFFF1F 30%,#FFFFFF17);--glass-line:linear-gradient(#FFFFFF4D,#FFFFFF0F 50%,#FFFFFF24);--glow:none;
   --seg:linear-gradient(#FFFFFF3D,#FFFFFF24);--tab:#FFFFFF14;--tab-line:#FFFFFF26;--tab-on:#FFFFFF33;
@@ -67,7 +67,8 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .back svg{width:6px;height:12px;transform:scaleX(-1);}
 #homeTop{touch-action:pan-y;user-select:none;-webkit-user-select:none;}
 .days{position:relative;align-self:stretch;height:75px;margin:0 -20px;overflow-x:clip;font-size:16px;line-height:22px;text-align:center;}
-.days svg{position:absolute;top:-55px;left:50%;width:390px;height:160px;margin-left:-195px;overflow:visible;pointer-events:none;}
+.days svg{position:absolute;top:-55px;left:50%;width:390px;height:160px;margin-left:-195px;overflow:visible;pointer-events:none;opacity:0;transition:opacity .5s ease-out;}
+.turn .days svg{opacity:1;transition-duration:.25s;}
 #dayRow{position:absolute;inset:0;outline:none;}
 #dayRow:focus-visible{outline:2px solid var(--sky2);outline-offset:2px;border-radius:18px;}
 .days span{position:absolute;top:0;left:50%;width:60px;margin-left:-30px;}
@@ -113,7 +114,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .over #paceFill{border-radius:4px 0 0 4px;}
 #paceOver{background:var(--red);}
 #paceTick{width:2px;margin-left:-2px;border-radius:1px;background:var(--tick);}
-#tab-home.drag .bar i{transition:none;}
+.turn .bar i{transition:none;}
 .pace .ln:last-child{min-height:20px;}
 .state{display:flex;align-items:center;gap:5px;font-size:14px;line-height:20px;letter-spacing:0;}
 .state::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);}
@@ -128,13 +129,13 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .bar-col.on .bar-tip{opacity:1;}
 .bar-col:first-child .bar-tip{left:0;transform:none;}
 .bar-col:last-child .bar-tip{left:auto;right:0;transform:none;}
-.due>*+*{margin-top:14px;}
-.due .rule{margin-bottom:14px;}
-.due .ln.s{min-height:22px;font-size:16px;line-height:22px;letter-spacing:-.02em;}
+.due>*+*{margin-top:16px;}
 .cat{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin-top:28px;}
 .cat>div{min-width:0;}
 .cat .s{display:block;}
 .cat .r{margin-left:auto;flex:none;font-size:20px;line-height:26px;letter-spacing:-.02em;font-weight:500;}
+.due .cat{margin-top:16px;}
+.due .ln .r{font-size:20px;line-height:26px;font-weight:500;}
 .ci{width:40px;height:40px;flex:none;}
 .fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .42s ease-out,visibility .42s;}
 .fold>div{overflow:hidden;min-height:0;}
@@ -608,12 +609,12 @@ const effectiveBudget=()=>Math.max(0, S.budget - totFixed() - cycleSavings() + c
 const balKnown=()=>!!S.txSince&&ACCOUNTS.every(a=>S.balanceTxId&&S.balanceTxId[a.id]!=null&&S.balanceAt&&S.balanceAt[a.id]);
 const realLeft=()=>totBal()-(S.fixed||[]).filter(f=>!f.paid&&f.type!=="income"&&f.affectsBalance!==false).reduce((a,f)=>a+(f.amount||0),0);
 const spendable=()=>balKnown()?Math.max(0,totSpent()+realLeft()):effectiveBudget();
-const unpaidFixedAt=d=>{
+const unpaidFixedAt=(d,list=S.fixed||[])=>{
   const prev=dayBefore(d);
   const early=S.txSince?(txDerived().byDate.get(prev)||[]).filter(r=>r.type==='out'&&!r.isTransfer&&isEarlyOf(r,prev)).map(r=>r.amount):[];
   const linked=fixedLinks();
   const dayOut=txMode(d)?(txDerived().byDate.get(d)||[]).filter(r=>r.type==='out'&&!r.isTransfer&&!linked.has(r.id)).map(r=>r.amount):null;
-  return (S.fixed||[]).filter(f=>{
+  return list.filter(f=>{
     if(!f.paid)return true;
     if(!(f.paidDate&&f.paidDate>=d))return false;
     if(f.paidDate===d&&f.type!=='income'&&f.affectsBalance!==false){
@@ -663,7 +664,7 @@ function startSalaryCycle(r,month){
     const end=dayBefore(r.date);
     const spent=sumSpentInRange(S.budgetStart,end),savings=cycleSavings(S.budgetStart,end),income=cycleIncome(S.budgetStart,end);
     const effective=S.budget-totFixed()-savings+income;
-    S.cycles=[...(S.cycles||[]),{start:S.budgetStart,end,budget:S.budget,effective,spent,savings,income,closedAt:toStr()}].slice(-24);
+    S.cycles=[...(S.cycles||[]),{start:S.budgetStart,end,budget:S.budget,effective,spent,savings,income,due:S.budgetEnd,closedAt:toStr()}].slice(-24);
     carry=effective-spent;
     const paid=(S.fixed||[]).filter(f=>f.paid&&f.paidDate&&f.paidDate<r.date);
     S.fixedPaidLog=[...(S.fixedPaidLog||[]),...paid.map(f=>({name:f.name,amount:f.amount,type:f.type||'expense',paidDate:f.paidDate,affectsBalance:f.affectsBalance,txId:f.txId,actual:f.actual}))]
@@ -733,17 +734,27 @@ function confirmFixed(fid,txId,yes){
 const kstDayDiff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const cycleAt=d=>(d<S.budgetStart&&(S.cycles||[]).find(c=>c.start<=d&&d<=c.end))||{start:S.budgetStart,end:S.budgetEnd,now:true};
 const cycleBudget=c=>c.effective??c.budget??0;
-const leftFrom=(c,d)=>{
-  if(c.now&&balKnown())return realLeft()+sumSpentInRange(d,toStr());
-  return(c.now?effectiveBudget():cycleBudget(c))-(d>c.start?sumSpentInRange(c.start,dayBefore(d)):0);
-};
+const cycleDue=c=>c.now?c.end:c.due||Payday.cycleEndFor(Payday.payMonthOf(c.start,S.payDay||25).month,S.payDay||25);
+function fixedOf(c){
+  if(c.now)return S.fixed||[];
+  const same=(a,b)=>a.name===b.name&&(a.type||'expense')===(b.type||'expense');
+  const paid=(S.fixedPaidLog||[]).filter(f=>f.paidDate>=c.start&&f.paidDate<=c.end).map(f=>({...f,paid:true}));
+  const unpaid=(S.fixed||[]).filter(f=>!paid.some(x=>same(x,f))&&!(Number(f.id)>Date.parse(dayAfter(c.end)))).map(f=>({...f,paid:false,paidDate:'',txId:null,actual:null}));
+  return[...paid,...unpaid];
+}
+function realLeftAt(d,c=cycleAt(d)){
+  const bal=txMode(d)?balanceBefore(dayAfter(d)):null;
+  return bal==null?null:bal-fixedOf(c).filter(f=>f.type!=='income'&&f.affectsBalance!==false&&!(f.paid&&f.paidDate<=d)).reduce((a,f)=>a+(f.amount||0),0);
+}
+const leftSeen=(d,c)=>d<toStr()?realLeftAt(d,c):balKnown()?realLeft():null;
 function weekSpan(weekStartStr){
-  const end=Payday.addDays(weekStartStr,6),today=toStr(),c=cycleAt(end<today?end:today);
-  return{c,end,from:weekStartStr<c.start?c.start:weekStartStr,to:end>c.end?c.end:end};
+  const end=Payday.addDays(weekStartStr,6),today=toStr(),seen=end<today?end:today,c=cycleAt(seen),due=cycleDue(c);
+  return{c,due,seen,from:weekStartStr<c.start?c.start:weekStartStr,to:end>due?due:end};
 }
 const weeklyShare=(weekStartStr=getWeekInfo().weekStartStr)=>{
-  const{c,from,to}=weekSpan(weekStartStr),left=leftFrom(c,from);
-  const daysLeft=kstDayDiff(from,c.end)+1,days=Math.max(0,kstDayDiff(from,to)+1);
+  const{c,due,seen,from,to}=weekSpan(weekStartStr),real=leftSeen(seen,c);
+  const left=real!=null?real+sumSpentInRange(from,seen):(c.now?effectiveBudget():cycleBudget(c))-(from>c.start?sumSpentInRange(c.start,dayBefore(from)):0);
+  const daysLeft=kstDayDiff(from,due)+1,days=Math.max(0,kstDayDiff(from,to)+1);
   if(daysLeft<=0||!days)return Math.max(0,left);
   return Math.max(0,Math.round(left*days/daysLeft));
 };
@@ -912,6 +923,7 @@ function applyTxToState(coveredFromMs){
   if(linkFixedTx())changed=true;
   if(syncSalaryCycle())changed=true;
   if(linkFixedTx())changed=true;
+  (S.cycles||[]).forEach(c=>{const left=c.left==null?realLeftAt(c.end,c):null;if(left!=null){c.left=left;changed=true;}});
   if(changed)save();
   render();
 }
@@ -1120,7 +1132,7 @@ function periodOf(view){
   return{prev,previous,from:previous?prev.start:S.budgetStart,to:previous?prev.end:toStr(),spent:previous?Math.max(0,prev.spent||0):S.budgetStart?totSpent():null};
 }
 function periodHead(p,bar,amt,fn){
-  slide(bar,[...(p.prev?[[cycleMonth(p.prev.end),`${fn}('previous')`]]:[]),[cycleMonth(S.budgetEnd),`${fn}('current')`]],p.prev&&!p.previous?1:0);
+  slide(bar,[[cycleMonth(S.budgetEnd),`${fn}('current')`],...(p.prev?[[cycleMonth(p.prev.end),`${fn}('previous')`]]:[])],p.previous?1:0);
   bigAmt(amt,p.spent);
 }
 const rangeText=p=>p.from?`${mmdd(p.from)}~${mmdd(p.to)}`:'';
@@ -1325,17 +1337,15 @@ function sumSpentInRange(fromStr, toStr){
 
 const spentTodayOf=ds=>ds?ds.spent:0;
 function getTodayBudget(today=toStr()){
-  const cycle=cycleAt(today),ds=getDailySpent(today);
-  if(!cycle.now)return Math.floor(leftFrom(cycle,today)/(kstDayDiff(today,cycle.end)+1))-spentTodayOf(ds);
-  const eff=spendable();
-  const{remaining:dl}=getBD(today);
-  const spentBefore=S.budgetStart&&today>S.budgetStart?sumSpentInRange(S.budgetStart,dayBefore(today)):0;
-  const budgetLeft=balKnown()?realLeft()+spentTodayOf(ds)+(today<toStr()?sumSpentInRange(dayAfter(today),toStr()):0):eff-spentBefore;
+  const c=cycleAt(today),ds=getDailySpent(today),real=leftSeen(today,c);
+  const dl=c.now?getBD(today).remaining:Math.max(1,kstDayDiff(today,cycleDue(c))+1);
+  const spentBefore=c.start&&today>c.start?sumSpentInRange(c.start,dayBefore(today)):0;
+  const budgetLeft=real!=null?real+spentTodayOf(ds):(c.now?spendable():cycleBudget(c))-spentBefore;
   const prevTotal=ds&&balanceBefore(today),useDayStart=prevTotal!=null;
-  const incToday=useDayStart?cycleIncomeRows().filter(r=>r.date===today).reduce((a,r)=>a+r.amount,0):0;
-  const salaryToday=useDayStart&&S.budgetStart===today&&S.salaryTxId!=null
-    ?(txWithFlags().find(r=>r.id===S.salaryTxId&&r.date===today)?.amount||0):0;
-  const avail=useDayStart?prevTotal-unpaidFixedAt(today)+incToday+salaryToday:null;
+  const incToday=useDayStart?cycleIncomeRows(c.start,c.now?toStr():c.end).filter(r=>r.date===today).reduce((a,r)=>a+r.amount,0):0;
+  const salaryId=!useDayStart||c.start!==today?null:c.now?S.salaryTxId:salaryCandidates().find(x=>x.row&&x.row.date===today)?.row.id;
+  const salaryToday=salaryId!=null?(txWithFlags().find(r=>r.id===salaryId&&r.date===today)?.amount||0):0;
+  const avail=useDayStart?prevTotal-unpaidFixedAt(today,fixedOf(c))+incToday+salaryToday:null;
   const remainAtDayStart=avail!=null?Math.min(budgetLeft, avail):budgetLeft;
   const baseline=dl>0?Math.floor(remainAtDayStart/dl):Math.min(0,remainAtDayStart);
   return baseline-spentTodayOf(ds);
@@ -1381,12 +1391,12 @@ function homeView(n){
   }else{
     let spent,budget,elapsed,total;
     if(homePeriod==='week'){
-      const info=getWeekInfo(),start=Payday.addDays(info.weekStartStr,n*7),{c,end,from,to}=weekSpan(start),days=kstDayDiff(from,to)+1;
-      spent=n?sumSpentInRange(from,c.now?end:to):getWeeklySpent()?.spent||0;budget=weeklyShare(start);
+      const info=getWeekInfo(),start=Payday.addDays(info.weekStartStr,n*7),{seen,from,to}=weekSpan(start),days=kstDayDiff(from,to)+1;
+      spent=n?sumSpentInRange(from,seen):getWeeklySpent()?.spent||0;budget=weeklyShare(start);
       total=days>0?days:info.total;elapsed=n?total:days>0?Math.min(days,kstDayDiff(from,today)+1):info.elapsed;
     }else if(n){
-      const c=S.cycles.at(n);
-      spent=Math.max(0,c.spent||0);budget=cycleBudget(c);elapsed=total=kstDayDiff(c.start,c.end)+1;
+      const c=S.cycles.at(n),left=realLeftAt(c.end,c)??c.left;
+      spent=Math.max(0,c.spent||0);budget=left!=null?Math.max(0,spent+left):cycleBudget(c);elapsed=total=kstDayDiff(c.start,c.end)+1;
     }else{spent=totSpent();budget=spendable();({elapsed,total}=getBD());}
     v={spent,budget,tick:elapsed/total,name:n?homeLabel(n):homePeriod==='week'?'이번 주':'이번 달',when:n?`${total}일`:`${total}일 중 ${elapsed}일째`};
   }
@@ -1420,7 +1430,7 @@ function paintHome(quick){
     beads+=`<g transform="translate(${195+u*DAY_STEP} ${y+45})" opacity="${far>3?0:1-.18*far}"><circle r="16" fill="url(#string-halo)" opacity="${lit}"/><circle r="${2+1.5*lit}" fill="#FFFFFF" opacity="${open?.6+.4*lit:.45}"/></g>`;
   }
   put('dayRow',cells);put('dayBeads',beads);
-  document.getElementById('tab-home').classList.toggle('drag',!!quick);
+  document.getElementById('tab-home').classList.toggle('turn',!!(homeRaf||homeHold&&homeHold.moved));
   bigAmt('heroAmt',v?v.budget-v.spent:null,quick);
   put('heroBoxes',boxes([[`${{day:'일',week:'주',month:'월'}[homePeriod]} 예산`,v?wonBal(v.budget):'—'],['지출',v?wonBal(v.spent):'—']]));
   renderPace(v,homePeriod==='day'||near<0);
@@ -1437,7 +1447,7 @@ function renderHome(){
   for(const t of['pace','week','cat'])document.getElementById(t+'Card').classList.toggle('hidden',t!==homeTab);
   paintHome(!!homeHold);
   const due=fxSorted((S.fixed||[]).filter(f=>!f.paid&&f.type!=='income'));
-  put('dueCard',due.length?`<div class="ln">나갈 예정<span class="r">${won(due.reduce((a,f)=>a+fxCost(f),0))}</span></div><div class="rule"></div>${due.map(f=>{const d=fxWhen(f);return`<div class="ln s"><span class="nm">${escapeHtml(f.name)}${d?` ${mmdd(d)}쯤`:''}</span><span class="r">${won(fxCost(f))}</span></div>`;}).join('')}`:'');
+  put('dueCard',due.length?`<div class="ln">나갈 예정<span class="r">${won(due.reduce((a,f)=>a+fxCost(f),0))}</span></div><div class="rule"></div>${due.map(f=>{const d=fxWhen(f);return`<div class="cat"><div><div class="nm">${escapeHtml(f.name)}</div>${d?`<span class="s">${mmdd(d)}쯤</span>`:''}</div><span class="r">${won(fxCost(f))}</span></div>`;}).join('')}`:'');
 }
 function goHome(to){
   stopHome();

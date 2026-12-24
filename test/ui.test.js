@@ -64,14 +64,48 @@ t('날짜 밀기: 지난 날의 예산은 그날 아침에 본 값과 같음', (
   assert.strictEqual(now.el('paceName').textContent, '오늘 예산 소진', '앞날로는 못 감');
 });
 
-t('날짜 밀기: 지난 주기의 날과 주는 그 주기 예산을 남은 날로 나눔', () => {
+t('날짜 밀기: 월급으로 새 주기가 시작돼도 지난 날, 주, 달은 그때 본 값 그대로', () => {
+  let kb = 900000;
+  const rows = [row(1, 1000, '가게', '01', { bank: 'kakao', balance: 300000, at: '2026-11-24T12:00:00+09:00' }), row(2, 1000, '가게', '01', { balance: 900000, at: '2026-11-24T13:00:00+09:00' })];
+  for (let i = 0; i < 29; i++) {
+    const day = new Date(Date.UTC(2026, 10, 25 + i)).toISOString().slice(0, 10), out = i === 6 ? 450000 : 5000 + i * 700;
+    kb -= out;
+    rows.push(row(10 + i, out, i === 6 ? '집주인' : '가게', '', { balance: kb, at: `${day}T12:00:00+09:00` }));
+  }
+  rows.push(row(90, 2500000, '오피엠에스', '', { bank: 'kakao', type: 'in', balance: 2800000, at: '2026-12-24T09:00:00+09:00' }));
+  const at = (iso, budget) => {
+    const a = makeApp({ now: iso });
+    a.set({ S: { budget, budgetStart: '2026-11-25', budgetEnd: '2026-12-23', txSince: '2026-11-20', payDay: 25, salaryMonth: '2026-11', payer: '오피엠에스',
+      fixed: [{ id: 'a', name: '월세', amount: 450000, type: 'expense', paid: true, paidDate: '2026-12-01', txId: 16, actual: 450000 }, { id: 'b', name: '보험', amount: 68000, type: 'expense', paid: false, paidDate: '' }] },
+      TX: { rows: rows.filter((r) => Date.parse(r.at) <= Date.parse(iso)) } });
+    a.fn.applyTxToState(null);
+    return a;
+  };
+  for (const budget of [900000, 1200000]) {
+    const now = at('2026-12-24T12:00:00+09:00', budget), nums = (v) => [v.budget, v.spent];
+    assert.strictEqual(now.S.budgetStart, '2026-12-24');
+    assert.strictEqual(now.S.cycles.at(-1).due, '2026-12-23', '그때 정해 둔 월급 전날을 남겨 둠');
+    const same = (period, n, iso) => {
+      const then = at(iso, budget);
+      then.fn.pickPeriod(period); now.fn.pickPeriod(period);
+      assert.deepStrictEqual(nums(now.fn.homeView(n)), nums(then.fn.homeView(0)), `${period} ${iso.slice(0, 10)} 장부 ${budget}`);
+      assert.ok(now.fn.homeView(n).budget > 0);
+    };
+    same('day', -1, '2026-12-23T23:00:00+09:00');
+    same('day', -9, '2026-12-15T23:00:00+09:00');
+    same('week', -1, '2026-12-20T23:00:00+09:00');
+    same('month', -1, '2026-12-23T23:00:00+09:00');
+  }
+});
+
+t('날짜 밀기: 잔액 기록이 없는 지난 주기는 그 주기 예산을 남은 날로 나눔', () => {
   const S = { budgetStart: '2026-12-15', budgetEnd: '2027-01-14', txSince: '2026-12-01', cycles: [{ start: '2026-12-05', end: '2026-12-14', effective: 100000, spent: 25000 }] };
   const a = app(S);
   assert.strictEqual(a.fn.homeReach(), -14);
   a.fn.goHome(-9);
-  assert.deepStrictEqual(sums(a, '일 예산'), [20000, 7000], '12/10 = 100,000 / 5일');
+  assert.deepStrictEqual(sums(a, '일 예산'), [7142, 7000], '12/10 = 100,000 / 예정된 월급 전날까지 14일');
   a.fn.goHome(-8);
-  assert.deepStrictEqual(sums(a, '일 예산'), [23250, 6000], '12/11 = 93,000 / 4일');
+  assert.deepStrictEqual(sums(a, '일 예산'), [7153, 6000], '12/11 = 93,000 / 13일');
 });
 
 t('날짜 밀기: 월간은 저장된 주기, 카테고리는 거래가 남아 있는 주기까지만', () => {
@@ -230,7 +264,7 @@ t('거래: 큰 금액은 그 달 지출, 달을 바꾸면 기간과 금액이 �
   a.fn.selectTxPeriod('previous');
   assert.ok(html(a, 'txAmt').includes('612,400'));
   assert.strictEqual(a.el('txRange').textContent, '10/25~11/24');
-  assert.ok(/11월.*12월/.test(html(a, 'txPeriodBar')));
+  assert.ok(/12월.*11월/.test(html(a, 'txPeriodBar')), '지금 달이 왼쪽');
 });
 
 t('큰 금액: 백만 원부터 작은 글자', () => {
