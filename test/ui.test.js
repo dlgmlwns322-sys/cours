@@ -207,7 +207,8 @@ t('홈 카테고리: 많은 순 5개, 분류마다 아이콘, 직접 만든 분�
 t('나갈 예정: 안 나간 고정지출만, 없으면 칸이 빔', () => {
   const f = (id, name, amount, o) => ({ id, name, amount, type: 'expense', paid: false, paidDate: '', ...o });
   const a = app({ fixed: [f('a', '월세', 450000, { paid: true, paidDate: '2026-12-01' }), f('b', '보험', 68000), f('c', '중고 판매', 120000, { type: 'income' })] });
-  assert.ok(html(a, 'dueCard').includes('보험') && html(a, 'dueCard').includes('68,000원'));
+  assert.ok(html(a, 'dueCard').includes('보험'));
+  assert.deepStrictEqual(html(a, 'dueCard').match(/[-+]?[\d,]+원/g), ['-68,000원', '-68,000원'], '합계와 줄 모두 나갈 돈이라 -');
   assert.ok(!/월세|중고/.test(html(a, 'dueCard')));
   assert.strictEqual(html(app(), 'dueCard'), '');
 });

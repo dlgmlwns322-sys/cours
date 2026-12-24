@@ -1452,7 +1452,7 @@ function renderHome(){
   for(const t of['pace','week','cat'])document.getElementById(t+'Card').classList.toggle('hidden',t!==homeTab);
   paintHome(!!homeHold);
   const due=fxSorted((S.fixed||[]).filter(f=>!f.paid&&f.type!=='income'));
-  put('dueCard',due.length?`<div class="ln">나갈 예정<span class="r">${won(due.reduce((a,f)=>a+fxCost(f),0))}</span></div><div class="rule"></div>${due.map(f=>{const d=fxWhen(f);return`<div class="cat"><div><div class="nm">${escapeHtml(f.name)}</div>${d?`<span class="s">${mmdd(d)}쯤</span>`:''}</div><span class="r">${won(fxCost(f))}</span></div>`;}).join('')}`:'');
+  put('dueCard',due.length?`<div class="ln">나갈 예정<span class="r">-${won(due.reduce((a,f)=>a+fxCost(f),0))}</span></div><div class="rule"></div>${due.map(f=>{const d=fxWhen(f);return`<div class="cat"><div><div class="nm">${escapeHtml(f.name)}</div>${d?`<span class="s">${mmdd(d)}쯤</span>`:''}</div><span class="r">-${won(fxCost(f))}</span></div>`;}).join('')}`:'');
 }
 function goHome(to){
   stopHome();
