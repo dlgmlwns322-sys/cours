@@ -28,22 +28,25 @@ with sync_playwright() as pw:
       localStorage.setItem('mp_tx', JSON.stringify({{rows:{json.dumps(rows)},maxId:36,
         lastFull:Date.now(),lastFetch:Date.now(),lastOk:Date.now()}}));""")
     page.goto(URL,wait_until='load')
+    amount = lambda id, text: page.wait_for_function('([id,text])=>document.getElementById(id).textContent===text', arg=[id, text], timeout=3000)
+    page.get_by_role('button', name='카테고리').click()
     page.locator('#catCard').get_by_role('button', name='전체 보기').click()
-    assert '2,000원' in page.locator('#catFull .per .on').inner_text()
-    page.locator('#catFull').get_by_role('button', name='10월').click()
-    assert '155,000원' in page.locator('#catFull .per .on').inner_text()
-    assert '09/23~10/22' in page.locator('#catFull .per .on').inner_text()
+    amount('catAmt', '2,000원')
+    page.locator('#catPeriodBar').get_by_role('button', name='10월').click()
+    amount('catAmt', '155,000원')
+    assert '09/23~10/22' in page.locator('#catFull').inner_text()
     assert '1,000원' in page.locator('#catFull .cat-row:has-text("카페")').inner_text()
     page.locator('#catFull .cat-row:has-text("기타")').click()
-    assert page.locator('#catFull .cat-tx-row').count() == 35
-    page.locator('#catModal .m-x').click()
-    page.evaluate("showTab('capture')")
+    assert page.locator('#catFull .acc.on .cat-tx-row').count() == 35
+    page.locator('#tab-cats .back').click()
+    assert page.locator('#tab-home').is_visible()
+    page.locator('#nav-capture').click()
     assert page.locator('#txList .tx-row').count() == 1, '이번 주기만 기본 표시'
     page.get_by_role('button', name='10월').click()
     assert page.locator('#txList .tx-row[onclick]').count() == 35, '지난 주기 거래 30건 초과도 전부 표시'
     assert page.locator('#txPeriodBar button').count() == 2
-    on = page.inner_text('#txPeriodBar .on')
-    assert '09/23~10/22' in on and '155,000원' in on
+    amount('txAmt', '155,000원')
+    assert page.inner_text('#txRange') == '09/23~10/22'
     assert '120,000원' in page.inner_text('#txList'), '알림 연결 전 직접 기록도 표시'
     assert '직접 기록' in page.locator('#txList .tx-row').last.inner_text(), '오래된 직접 기록은 목록 끝'
     assert '오늘가게' not in page.inner_text('#txList')

@@ -14,7 +14,7 @@ try:
         p.evaluate("showTab('fixed');toggleFixed('f1')");p.wait_for_timeout(400)
         r=p.evaluate("({toast:document.getElementById('toast').textContent,ok:save()===false})")
         p.evaluate("openAddFixed();document.getElementById('fxName').value='월세'");p.fill('#fxAmt','123456789')
-        gap=p.evaluate("(()=>{const e=document.getElementById('fxAmt');const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(e).font;return Math.abs(e.offsetWidth-c.measureText(e.value).width)})()")
+        gap=p.evaluate("(()=>{const e=document.getElementById('fxAmt');const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(e).font;c.letterSpacing=getComputedStyle(e).letterSpacing;return Math.abs(e.offsetWidth-c.measureText(e.value).width)})()")
         p.click('.fill');r['add']=p.evaluate("document.getElementById('toast').textContent")
         print('저장 실패 시:',json.dumps(r,ensure_ascii=False),'금액 칸 남는 폭',gap,errs)
         print('PASS' if '부족' in r['toast'] and '부족' in r['add'] and r['ok'] and gap<4 and not errs else 'FAIL')

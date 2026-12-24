@@ -4,8 +4,8 @@ let ok = 0; const t = (n, f) => { f(); ok++; console.log('ok -', n); };
 
 const CATS = ['배달', '식비', '쇼핑', '기타', '옷', '카페', '병원'];
 const row = (id, amount, name, day, o = {}) => ({ id, bank: 'kb', type: 'out', amount, balance: null, counterparty: name, method: '체크카드', at: `2026-12-${day}T12:00:00+09:00`, needs_review: false, ...o });
-function app(S = {}, extra = []) {
-  const a = makeApp({ now: '2026-12-19T12:00:00+09:00' });
+function app(S = {}, extra = [], now = '2026-12-19T12:00:00+09:00') {
+  const a = makeApp({ now });
   const rows = [...CATS.map((c, i) => row(i + 1, (7 - i) * 1000, `가게${i}`, `1${i}`)), ...extra];
   a.set({ S: { budget: 1000000, budgetStart: '2026-11-25', budgetEnd: '2026-12-24', txSince: '2026-11-20', ownerNames: '홍길동', txReadSecret: 'x',
     txCat: Object.fromEntries(CATS.map((c, i) => [i + 1, c])), cycles: [{ start: '2026-10-25', end: '2026-11-24', spent: 0 }], ...S }, TX: { rows } });
@@ -14,63 +14,170 @@ function app(S = {}, extra = []) {
 }
 const html = (a, id) => a.el(id).innerHTML;
 const names = (h) => [...h.matchAll(/class="nm">([^<]*)</g)].map((m) => m[1]);
+const shown = (a, id) => !a.el(id).classList.contains('hidden');
+const cells = (a) => [...html(a, 'dayRow').matchAll(/<span([^>]*)>(.*?)<\/span>/g)].map((m) => m[2].replace(/<i>(.*?)<\/i>/, '$1 ') + (m[1].includes('class="on"') ? '*' : ''));
+const wons = (h) => [...h.matchAll(/<b>(-?[\d,]+)원<\/b>/g)].map((m) => Number(m[1].replace(/,/g, '')));
 
-t('홈: 오늘 권장 지출 아래에 예산과 사용, 사용은 - 를 붙임', () => {
+t('홈 하루: 큰 금액은 쓴 돈, 상자는 예산, 남은 돈, 통장 잔액', () => {
   const a = app({}, [row(20, 17100, '초밥집', '19')]);
-  const h = html(a, 'ggToday');
-  assert.ok(h.includes('예산') && h.includes('사용<b>-17,100원</b>'), h);
+  assert.ok(html(a, 'heroAmt').includes('17,100'), html(a, 'heroAmt'));
+  const [budget, left] = wons(html(a, 'heroBoxes'));
+  assert.strictEqual(budget - 17100, left);
+  assert.ok(/예산.*남은 돈.*통장 잔액/.test(html(a, 'heroBoxes')));
 });
 
-t('주간 잔액을 누르면 예산과 사용이 펼쳐지고, 월간은 그대로, 다시 누르면 접힘', () => {
+t('홈 주간과 월간: 예산 - 쓴 돈 = 남은 돈', () => {
   const a = app();
-  assert.ok(html(a, 'ggWeek').includes('aria-expanded="false"') && !html(a, 'ggWeek').includes('class="fold"'));
-  a.fn.toggleFold('week');
-  assert.ok(html(a, 'ggWeek').includes('aria-expanded="true"') && /class="fold".*예산.*사용.*-6,000원/s.test(html(a, 'ggWeek')), html(a, 'ggWeek'));
-  assert.ok(!html(a, 'ggMonth').includes('class="fold"'));
-  a.fn.toggleFold('week');
-  assert.ok(!html(a, 'ggWeek').includes('class="fold"'));
+  for (const [period, spent] of [['week', 6000], ['month', 28000]]) {
+    a.fn.pickPeriod(period);
+    assert.ok(html(a, 'heroAmt').includes(spent.toLocaleString('ko-KR')), html(a, 'heroAmt'));
+    const [budget, left] = wons(html(a, 'heroBoxes'));
+    assert.strictEqual(budget - spent, left);
+  }
 });
 
-t('월간 잔액 펼침: 예산 - 사용 = 잔액', () => {
+t('날짜 줄: 하루는 요일과 날짜, 월간은 주기가 끝나는 달이 가운데', () => {
   const a = app();
-  a.fn.toggleFold('month');
-  const [left, budget, spent] = [...html(a, 'ggMonth').matchAll(/(-?[\d,]+)원/g)].map((m) => Number(m[1].replace(/,/g, '')));
-  assert.strictEqual(spent, -28000);
-  assert.strictEqual(left, budget + spent);
+  assert.deepStrictEqual(cells(a), ['목 17', '금 18', '토 19*', '일 20', '월 21']);
+  a.fn.pickPeriod('month');
+  assert.deepStrictEqual(cells(a), ['10월', '11월', '12월*', '1월', '2월']);
 });
 
-t('전체 보기: 많은 순 5개와 그 밖 2개, 그 밖을 누르면 나머지가 나옴', () => {
+t('날짜 줄 주간: 주차는 그 주 목요일이 든 달 기준', () => {
+  const a = app();
+  a.fn.pickPeriod('week');
+  assert.deepStrictEqual(cells(a), ['1주차', '2주차', '3주차*', '4주차', '5주차']);
+  const b = app({ budgetStart: '2026-12-25', budgetEnd: '2027-01-24' }, [], '2027-01-01T12:00:00+09:00');
+  b.fn.pickPeriod('week');
+  assert.deepStrictEqual(cells(b), ['3주차', '4주차', '5주차*', '1주차', '2주차'], '2027-01-01(금)이 든 주의 목요일은 12/31');
+});
+
+t('소진 카드: 날짜보다 느리면 양호', () => {
+  const a = app();
+  a.fn.pickPeriod('month');
+  assert.strictEqual(a.el('paceState').textContent, '양호');
+  assert.strictEqual(a.el('paceDay').textContent, '30일 중 25일째');
+  assert.strictEqual(a.el('paceOver').style.width, '0%');
+});
+
+t('소진 카드: 날짜보다 빠르면 초과, 눈금부터 넘은 만큼만 빨강', () => {
+  const a = app({ budget: 140000 }, [row(20, 100000, '큰가게', '19')]);
+  a.fn.pickPeriod('month');
+  assert.strictEqual(a.el('paceState').textContent, '초과');
+  assert.strictEqual(a.el('pacePct').textContent, '91%');
+  assert.ok(a.el('paceCard').classList.contains('over'));
+  assert.strictEqual(parseFloat(a.el('paceFill').style.width).toFixed(1), '83.3');
+  assert.strictEqual(parseFloat(a.el('paceOver').style.width).toFixed(1), '8.1');
+});
+
+t('소진 카드: 예산을 넘겨도 막대가 칸을 벗어나지 않음', () => {
+  const a = app({ budget: 64000 }, [row(20, 100000, '큰가게', '19')]);
+  a.fn.pickPeriod('month');
+  assert.strictEqual(a.el('pacePct').textContent, '200%');
+  const w = parseFloat(a.el('paceFill').style.width) + parseFloat(a.el('paceOver').style.width);
+  assert.ok(Math.abs(w - 100) < 0.01, String(w));
+});
+
+t('소진 카드 주간: 주 중간에 주기가 시작되면 남은 날만 셈', () => {
+  const a = app({ budgetStart: '2026-12-17', budgetEnd: '2027-01-16' });
+  a.fn.pickPeriod('week');
+  assert.strictEqual(a.el('paceDay').textContent, '4일 중 3일째');
+});
+
+t('예산이 시작되기 전: 금액 대신 안내', () => {
+  const a = app({ budgetStart: '', budgetEnd: '' });
+  assert.ok(html(a, 'heroAmt').includes('—') && !html(a, 'heroAmt').includes('원'));
+  assert.strictEqual(a.el('paceName').textContent, '월급이 들어오면 예산이 시작돼요');
+  assert.ok(!/NaN|undefined/.test(html(a, 'heroBoxes') + html(a, 'dayRow') + a.el('paceDay').textContent));
+});
+
+t('탭: 요일별은 주간, 카테고리는 월간으로 바뀌고, 기간을 누르면 소진 속도로', () => {
+  const a = app();
+  a.fn.pickHomeTab('week');
+  assert.ok(shown(a, 'weekCard') && !shown(a, 'paceCard') && cells(a).includes('3주차*'));
+  a.fn.pickHomeTab('cat');
+  assert.ok(shown(a, 'catCard') && !shown(a, 'weekCard') && cells(a).includes('12월*'));
+  a.fn.pickPeriod('day');
+  assert.ok(shown(a, 'paceCard') && !shown(a, 'catCard') && cells(a).includes('토 19*'));
+});
+
+t('홈 카테고리: 많은 순 5개, 분류마다 아이콘, 직접 만든 분류는 기타 아이콘', () => {
+  const a = app({ customCats: ['키보드'], txCat: { ...Object.fromEntries(CATS.map((c, i) => [i + 1, c])), 1: '키보드' } });
+  assert.deepStrictEqual(names(html(a, 'catCard')), ['키보드', '식비', '쇼핑', '기타', '옷']);
+  const icons = [...html(a, 'catCard').matchAll(/href="#(ct-\d+)"/g)].map((m) => m[1]);
+  assert.strictEqual(icons.length, 5);
+  assert.strictEqual(icons[0], icons[3]);
+  assert.notStrictEqual(icons[1], icons[2]);
+});
+
+t('나갈 예정: 안 나간 고정지출만, 없으면 칸이 빔', () => {
+  const f = (id, name, amount, o) => ({ id, name, amount, type: 'expense', paid: false, paidDate: '', ...o });
+  const a = app({ fixed: [f('a', '월세', 450000, { paid: true, paidDate: '2026-12-01' }), f('b', '보험', 68000), f('c', '중고 판매', 120000, { type: 'income' })] });
+  assert.ok(html(a, 'dueCard').includes('보험') && html(a, 'dueCard').includes('68,000원'));
+  assert.ok(!/월세|중고/.test(html(a, 'dueCard')));
+  assert.strictEqual(html(app(), 'dueCard'), '');
+});
+
+t('지출 분석: 많은 순 5개와 그 밖 2개, 누르면 나머지가 펴지고 접기로 되돌림', () => {
   const a = app();
   a.fn.openCats();
-  assert.deepStrictEqual(names(html(a, 'catFull')), ['배달', '식비', '쇼핑', '기타', '옷', '그 밖 2개']);
+  assert.ok(shown(a, 'tab-cats') && !shown(a, 'tab-home') && a.el('nav-home').classList.contains('active'));
+  assert.deepStrictEqual(names(html(a, 'catFull')).slice(0, 6), ['배달', '식비', '쇼핑', '기타', '옷', '그 밖 2개']);
   assert.ok(html(a, 'catFull').includes('11%') && html(a, 'catFull').includes('3,000원'), '2,000 + 1,000 = 3,000원, 28,000원의 11%');
-  a.fn.toggleFold('rest');
-  assert.deepStrictEqual(names(html(a, 'catFull')).slice(5), ['그 밖 2개', '카페', '병원']);
+  a.fn.toggleRest();
+  assert.ok(!a.el('catLess').classList.contains('on') && a.el('catMore').classList.contains('on'));
+  a.fn.toggleRest();
+  assert.ok(a.el('catLess').classList.contains('on') && !a.el('catMore').classList.contains('on'));
 });
 
-t('전체 보기: 카테고리를 누르면 그 거래가 나오고, 그 밖 안의 카테고리도 열림', () => {
+t('지출 분석: 분류를 누르면 그 거래만 펴지고, 하나만 열림', () => {
   const a = app();
   a.fn.openCats();
   a.fn.selCat('배달');
-  assert.ok(html(a, 'catFull').includes('openTxSheet(1)') && !html(a, 'catFull').includes('openTxSheet(2)'));
-  a.fn.selCat('배달');
-  assert.ok(!html(a, 'catFull').includes('openTxSheet('));
-  a.fn.toggleFold('rest'); a.fn.selCat('병원');
-  assert.ok(html(a, 'catFull').includes('openTxSheet(7)'));
+  assert.ok(a.el('cat-0').classList.contains('on'));
+  a.fn.selCat('식비');
+  assert.ok(!a.el('cat-0').classList.contains('on') && a.el('cat-1').classList.contains('on'));
+  a.fn.selCat('식비');
+  assert.ok(!a.el('cat-1').classList.contains('on'));
+  const block = (i) => html(a, 'catFull').split('id="cat-')[i + 1];
+  assert.ok(block(0).includes('openTxSheet(1)') && !block(0).includes('openTxSheet(2)') && block(6).includes('openTxSheet(7)'));
 });
 
-t('전체 보기를 다시 열면 접힌 채 이번 주기부터', () => {
+t('지출 분석: 열어 둔 분류는 다시 그려도 열려 있음', () => {
   const a = app();
-  a.fn.openCats(); a.fn.toggleFold('rest'); a.fn.selectCatPeriod('previous');
+  a.fn.openCats(); a.fn.toggleRest(); a.fn.selCat('병원'); a.fn.render();
+  assert.ok(/class="acc on" id="cat-6"/.test(html(a, 'catFull')) && /class="acc on" id="catMore"/.test(html(a, 'catFull')));
+});
+
+t('지출 분석을 다시 열면 접힌 채 지금 달부터', () => {
+  const a = app();
+  a.fn.openCats(); a.fn.toggleRest(); a.fn.selectCatPeriod('previous');
   assert.ok(html(a, 'catFull').includes('아직 지출이 없어요'));
   a.fn.openCats();
-  assert.strictEqual(names(html(a, 'catFull')).length, 6);
+  assert.ok(html(a, 'catFull').includes('배달') && !/class="acc on" id="catMore"/.test(html(a, 'catFull')));
 });
 
 t('카테고리가 5개 이하면 그 밖 줄이 없음', () => {
   const a = app({ txCat: Object.fromEntries(CATS.map((c, i) => [i + 1, CATS[i % 3]])) });
   a.fn.openCats();
   assert.deepStrictEqual(names(html(a, 'catFull')), ['배달', '식비', '쇼핑']);
+});
+
+t('거래: 큰 금액은 그 달 지출, 달을 바꾸면 기간과 금액이 따라감', () => {
+  const a = app({ cycles: [{ start: '2026-10-25', end: '2026-11-24', spent: 612400 }] });
+  assert.ok(html(a, 'txAmt').includes('28,000'));
+  assert.strictEqual(a.el('txRange').textContent, '11/25~12/19');
+  a.fn.selectTxPeriod('previous');
+  assert.ok(html(a, 'txAmt').includes('612,400'));
+  assert.strictEqual(a.el('txRange').textContent, '10/25~11/24');
+  assert.ok(/11월.*12월/.test(html(a, 'txPeriodBar')));
+});
+
+t('큰 금액: 백만 원부터 작은 글자', () => {
+  const a = app({ cycles: [{ start: '2026-10-25', end: '2026-11-24', spent: 1250000 }] });
+  assert.ok(!a.el('txAmt').classList.contains('m'));
+  a.fn.selectTxPeriod('previous');
+  assert.ok(a.el('txAmt').classList.contains('m'));
 });
 
 t('거래 목록: 지출은 -, 시각과 분류를 점으로 나눔, 확인할 것은 표시', () => {
@@ -85,14 +192,15 @@ t('지출 창: 분류 7개와 더 보기, 이름과 음수 금액', () => {
   assert.strictEqual(a.el('txmTitle').textContent, '가게0');
   assert.strictEqual(a.el('txmAmt').textContent, '-7,000원');
   assert.strictEqual((html(a, 'txmChips').match(/<button/g) || []).length, 8);
-  assert.ok(html(a, 'txmChips').includes('더 보기') && !a.el('txModal').classList.contains('hidden'));
+  assert.ok(html(a, 'txmChips').includes('더 보기') && shown(a, 'txModal'));
 });
 
 t('고정지출: 총 고정지출과 나간 돈, 실제로 나간 금액으로 셈', () => {
   const f = (id, name, amount, o) => ({ id, name, amount, type: 'expense', paid: false, paidDate: '', ...o });
   const a = app({ fixed: [f('a', '복싱', 100000, { paid: true, paidDate: '2026-12-01', txId: 99, actual: 96500 }), f('b', '보험', 68000), f('c', '중고 판매', 120000, { type: 'income' })] });
-  const s = html(a, 'fxSummary');
-  assert.ok(s.includes('68,000원') && s.includes('총 고정지출<b>164,500원</b>') && s.includes('나간 돈<b>-96,500원</b>'), s);
+  assert.ok(html(a, 'fxAmtBig').includes('68,000'));
+  assert.ok(html(a, 'fxSummary').includes('총 고정지출') && html(a, 'fxSummary').includes('나간 돈'));
+  assert.deepStrictEqual(wons(html(a, 'fxSummary')), [164500, 96500]);
   const l = html(a, 'fxList');
   assert.ok(l.indexOf('나갈 예정') < l.indexOf('들어올 예정') && l.indexOf('들어올 예정') < l.indexOf('나감') && l.includes('+120,000원') && l.includes('96,500원'));
   a.fn.openFixed('b');
@@ -100,14 +208,29 @@ t('고정지출: 총 고정지출과 나간 돈, 실제로 나간 금액으로 �
   assert.ok(html(a, 'sheetBody').includes('고정지출에서 빼기') && !html(a, 'sheetBody').includes('빠져나간 날'));
 });
 
-t('제목 줄: 홈은 코스와 로고, 다른 탭은 이름만', () => {
-  const a = app();
-  a.fn.showTab('capture');
-  assert.strictEqual(a.el('headerTitle').textContent, '거래');
-  assert.ok(!a.el('appHeader').classList.contains('home'));
-  a.fn.showTab('home');
-  assert.strictEqual(a.el('headerTitle').textContent, '코스');
-  assert.ok(a.el('appHeader').classList.contains('home'));
+t('알림 화면: 먼저 볼 것, 확인할 것, 알아 둘 것으로 나누고 설정 메뉴에 속함', () => {
+  const a = app({}, [row(20, 12500, '초밥집', '19', { needs_review: true })]);
+  a.fn.updateSyncBadge('error');
+  a.fn.showTab('notices');
+  const h = html(a, 'noticeList'), at = (x) => h.indexOf(x);
+  const order = ['먼저 볼 것', '저장이 안 되고 있어요', '확인할 것', '확인이 필요한 거래 1건', '알아 둘 것', '폰 상태를 아직 몰라요'].map(at);
+  assert.ok(order[0] >= 0 && order.every((v, i) => !i || v > order[i - 1]), order.join());
+  assert.ok(shown(a, 'tab-notices') && a.el('nav-settings').classList.contains('active'));
+});
+
+t('알림이 없으면 안내 한 줄', () => {
+  const a = app({ txReadSecret: '' });
+  a.fn.showTab('notices');
+  assert.ok(html(a, 'noticeList').includes('확인할 알림이 없어요') && !html(a, 'noticeList').includes('먼저 볼 것'));
+});
+
+t('회사명 창: 지금 이름을 글자 그대로 보여 주고, 고치면 설정 줄이 바뀜', () => {
+  const a = app({ payer: '"가짜"<회사>' });
+  a.fn.openPayer();
+  assert.strictEqual(a.el('sheetTitle').textContent, '회사명');
+  assert.ok(html(a, 'sheetBody').includes('value="&quot;가짜&quot;&lt;회사&gt;"'), html(a, 'sheetBody'));
+  a.fn.setPayer('새회사');
+  assert.strictEqual(a.el('sPayer').textContent, '새회사');
 });
 
 console.log(`통과 ${ok}개`);

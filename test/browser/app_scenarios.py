@@ -50,17 +50,17 @@ try:
         p.on('request', lambda r: vision_calls.append(r.url) if 'vision.googleapis' in r.url else None)
         p.goto(URL, wait_until='load'); p.wait_for_timeout(800)
         ui = p.evaluate("""({up:!!document.getElementById('imgInp'),vis:!!document.getElementById('sVision'),seg:!!document.getElementById('homeSeg'),
-          gauges:['headerTitle','ggWeek','ggMonth'].map(id=>document.getElementById(id).innerText.split('\\n')[0]),
-          nav:document.querySelector('#nav-capture .nl').textContent,acc:!!document.getElementById('accBal'),
+          gauges:[...document.querySelectorAll('#heroSeg button,#heroTabs button')].map(e=>e.textContent),
+          nav:document.getElementById('nav-capture').getAttribute('aria-label'),acc:!!document.getElementById('accBal'),
           fns:['handleCap','autoProcessSharedImage','checkSharedImage','commitBalances'].filter(f=>typeof window[f]==='function')})""")
         check('캡처 업로드·Vision 키·세그먼트 버튼 없음', not ui['up'] and not ui['vis'] and not ui['seg'] and not ui['fns'], json.dumps(ui, ensure_ascii=False))
-        check('홈: 제목과 주간, 월간 잔액이 한 화면에', ui['gauges'] == ['코스','주간 잔액', '월간 잔액'], json.dumps(ui['gauges'], ensure_ascii=False))
+        check('홈: 기간 셋과 탭 셋', ui['gauges'] == ['오늘', '주간', '월간', '소진 속도', '요일별', '카테고리'],json.dumps(ui['gauges'], ensure_ascii=False))
         check('탭 이름 "거래" + 계좌 잔액 카드', ui['nav'] == '거래' and ui['acc'])
         man = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'manifest.json'), encoding='utf-8'))
         check('공유 받기(share_target) 제거, 이미지 인식 호출 없음', 'share_target' not in man and not vision_calls)
-        ui2 = p.evaluate("""({tabs:[...document.querySelectorAll('.nb .nl')].map(e=>e.textContent),
+        ui2 = p.evaluate("""({tabs:[...document.querySelectorAll('.nb')].map(e=>e.getAttribute('aria-label').split(',')[0]),
           gone:['sBudget','sWeekly','sStart','sEnd','sAlarm','sClaude','tab-add','tab-ai','memoModal','heroTotal'].filter(id=>document.getElementById(id)),
-          cta:!!document.querySelector('.cta2'),payer:document.getElementById('sPayer').value,payday:document.getElementById('sPayDay').textContent,
+          cta:!!document.querySelector('.cta2'),payer:document.getElementById('sPayer').textContent,payday:document.getElementById('sPayDay').textContent,
           kw:!!document.getElementById('fxKw')})""")
         check('탭은 홈·거래·고정지출·설정 4개', ui2['tabs'] == ['홈', '거래', '고정지출', '설정'], json.dumps(ui2['tabs'], ensure_ascii=False))
         check('예산·알림·Gemini 설정, 지출·AI 탭, 한 번에 기록 버튼, 숨긴 옛 카드 없음', not ui2['gone'] and not ui2['cta'], str(ui2['gone']))

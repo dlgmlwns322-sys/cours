@@ -53,8 +53,8 @@ try:
         p.goto(URL, wait_until='load'); p.wait_for_timeout(2500)
 
         check('거래 받은 뒤 상태도 한 번 받음', state['status_calls'] == 1, str(state['status_calls']))
-        dot = p.evaluate("(()=>{const d=document.querySelector('#appHeader.home [data-bell] .bell-dot');return d?d.className:null})()")
-        check('홈 히어로 벨에 빨간 점(경고 있음)', dot and 'warn' in dot, str(dot))
+        dot = lambda: p.is_visible('#nav-settings .bell-dot')
+        check('메뉴 설정 아이콘에 빨간 점', dot())
         titles = p.evaluate("computeNotices().map(n=>n.level+':'+n.title)")
         tj = ' | '.join(titles)
         check('폰 자동화 멈춤 경고(40시간)', 'warn:폰 자동화가 멈춘 것 같아요' in tj, tj)
@@ -63,27 +63,23 @@ try:
         check('확인 필요 거래 1건', '확인이 필요한 거래 1건' in tj)
         p.screenshot(path=os.path.join(os.environ.get('SHOTS', '.'), 'bell_home.png'))
 
-        p.click('#appHeader [data-bell]'); p.wait_for_timeout(300)
-        vis = p.is_visible('#noticeModal')
+        p.click('#nav-settings'); p.click('#tab-settings .card >> nth=0'); p.wait_for_timeout(300)
+        vis = p.is_visible('#tab-notices')
         n_items = p.evaluate("document.querySelectorAll('#noticeList .nt-item').length")
-        check('벨 누르면 목록 열림', vis and n_items == len(titles), f'{n_items} items')
+        check('설정의 알림 줄을 누르면 알림 화면', vis and n_items == len(titles), f'{n_items} items')
         p.screenshot(path=os.path.join(os.environ.get('SHOTS', '.'), 'bell_list.png'))
-        p.click('#noticeModal .nt-go >> nth=0'); p.wait_for_timeout(300)
-        check('보러 가기 → 해당 탭으로 이동·모달 닫힘', not p.is_visible('#noticeModal') and p.is_visible('#tab-capture'))
-        dot2 = p.evaluate("document.querySelectorAll('[data-bell] .bell-dot').length")
-        check('본 뒤에는 점 사라짐', dot2 == 0, str(dot2))
-        hdr_bell = p.is_visible('#appHeader [data-bell]')
-        check('다른 탭 헤더에도 벨', hdr_bell)
+        p.click('#noticeList .nt-go >> nth=0'); p.wait_for_timeout(300)
+        check('줄을 누르면 해당 탭으로 이동', not p.is_visible('#tab-notices') and p.is_visible('#tab-capture'))
+        check('본 뒤에는 점 사라짐', not dot())
 
         # 새로고침해도 확인 기록 유지(이 기기)
         p.reload(wait_until='load'); p.wait_for_timeout(2500)
-        check('새로고침 후에도 확인 유지', p.evaluate("document.querySelectorAll('[data-bell] .bell-dot').length") == 0)
+        check('새로고침 후에도 확인 유지', not dot())
 
         # 같은 문제가 '다시' 생기면(새 미해석 발생) 새 알림으로 점이 다시 뜸
         state['status']['unparsed'] = {"count": 3, "newest": iso(now - timedelta(minutes=5))}
         p.evaluate("TX.lastFetch=0"); p.evaluate("fetchTx()"); p.wait_for_timeout(1500)
-        dot3 = p.evaluate("(()=>{const d=document.querySelector('[data-bell] .bell-dot');return d?d.className:null})()")
-        check('새 미해석 발생 → 다시 빨간 점', dot3 and 'warn' in dot3, str(dot3))
+        check('새 미해석 발생 → 다시 빨간 점', dot())
 
         # 상태 조회만 실패: 독립 경고 + 로컬 거래 검토 알림은 그대로 + 생존 신호 판정은 마지막 확인 기준
         state['status_fail'] = True
@@ -107,7 +103,7 @@ try:
         p.evaluate("updateSyncBadge('saved')")
         check('저장 성공하면 해제', not any(n['title'] == '저장이 안 되고 있어요' for n in p.evaluate("computeNotices()")))
         # 동기화 장애가 같은 날 '복구 후 재발'하면 새 알림(빨간 점)
-        p.evaluate("updateSyncBadge('error')"); p.evaluate("openNotices();closeNotices()")
+        p.evaluate("updateSyncBadge('error')"); p.evaluate("showTab('notices');showTab('home')")
         p.evaluate("updateSyncBadge('saved')"); p.wait_for_timeout(50)
         p.evaluate("updateSyncBadge('error')")
         unseen = p.evaluate("computeNotices().filter(n=>n.title==='저장이 안 되고 있어요'&&!noticeSeen.includes(n.id)).length")

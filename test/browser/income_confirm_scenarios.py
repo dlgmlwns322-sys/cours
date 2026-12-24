@@ -29,7 +29,8 @@ with sync_playwright() as pw:
     asks = lambda: '확인할 입금 17,000원' in page.evaluate("computeNotices().map(n=>n.title).join()")
     assert asks()
     assert page.evaluate('effectiveBudget()-totSpent()') == 500000
-    page.locator('[data-bell]').click()
+    page.locator('#nav-settings').click()
+    page.locator('#tab-settings').get_by_role('button', name='알림').click()
     notice = page.locator('.nt-item').filter(has_text='확인할 입금 17,000원')
     assert notice.locator('.nt-act').count() == 2
     shot_dir = Path(os.environ['SHOTS'])
@@ -44,9 +45,9 @@ with sync_playwright() as pw:
     assert asks()
     page.evaluate('() => { Storage.prototype.setItem=window.realSetItem; }')
 
-    page.locator('[data-bell]').click()
     notice.get_by_role('button', name='새로 받은 돈', exact=True).click()
     assert page.evaluate('effectiveBudget()-totSpent()') == 517000
+    assert notice.count() == 0, '고르면 알림 화면에서 바로 빠짐'
     assert not asks()
     assert page.evaluate("JSON.parse(localStorage.getItem('mp_v6')).txOverrides[1].transfer") is False
     page.reload(wait_until='load')
