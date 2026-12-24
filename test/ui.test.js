@@ -146,6 +146,27 @@ t('날짜 줄 주간: 주차는 그 주 목요일이 든 달 기준', () => {
   assert.deepStrictEqual(cells(b), ['3주차', '4주차', '5주차*', '1주차', '2주차'], '2027-01-01(금)이 든 주의 목요일은 12/31');
 });
 
+t('소진 카드 하루: 내일 예산은 다음 날 아침에 보는 일 예산과 같음', () => {
+  const bank = { balances: { kakao: 300000, kb: 454900 }, balanceTxId: { kakao: 80, kb: 20 }, balanceAt: { kakao: 'x', kb: 'x' }, fixed: [{ id: 'b', name: '보험', amount: 68000, type: 'expense', paid: false, paidDate: '' }] };
+  const extra = [row(80, 1000, '가게', '01', { bank: 'kakao', balance: 300000 }), row(20, 17100, '초밥집', '19', { balance: 454900 })];
+  for (const [S, rows, tomorrow] of [[{}, [row(20, 17100, '초밥집', '19')], 190980], [{}, extra, 150980], [bank, extra, 137380]]) {
+    const a = app(S, rows), next = app(S, rows, '2026-12-20T07:00:00+09:00');
+    assert.strictEqual(a.el('paceDay').textContent, `내일 예산 ${tomorrow.toLocaleString('ko-KR')}원`);
+    assert.strictEqual(sums(next, '일 예산')[0], tomorrow);
+  }
+});
+
+t('소진 카드 하루: 지난 날은 다음 날 예산, 월급 전날과 월급이 늦을 때는 안내', () => {
+  const a = app({}, [row(20, 17100, '초밥집', '19')]), today = sums(a, '일 예산')[0];
+  a.fn.goHome(-1);
+  assert.strictEqual(a.el('paceDay').textContent, `다음 날 예산 ${today.toLocaleString('ko-KR')}원`);
+  assert.strictEqual(app({}, [], '2026-12-24T12:00:00+09:00').el('paceDay').textContent, '내일 월급날');
+  assert.strictEqual(app({}, [], '2026-12-26T12:00:00+09:00').el('paceDay').textContent, '월급이 들어오면 새 예산');
+  const b = app({ budgetStart: '2026-12-15', budgetEnd: '2027-01-14', txSince: '2026-12-01', cycles: [{ start: '2026-12-05', end: '2026-12-14', effective: 100000, spent: 25000 }] });
+  b.fn.goHome(-5);
+  assert.strictEqual(b.el('paceDay').textContent, '다음 날 월급날');
+});
+
 t('소진 카드: 날짜보다 느리면 양호', () => {
   const a = app();
   a.fn.pickPeriod('month');

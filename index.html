@@ -65,8 +65,9 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .title{position:relative;width:100%;height:44px;padding:10px 44px;text-align:center;font-weight:500;}
 .back{position:absolute;left:-12px;top:0;width:44px;height:44px;display:grid;place-items:center;}
 .back svg{width:6px;height:12px;transform:scaleX(-1);}
-#homeTop{touch-action:pan-y;user-select:none;-webkit-user-select:none;}
-.days{position:relative;align-self:stretch;height:75px;margin:0 -20px;overflow-x:clip;font-size:16px;line-height:22px;text-align:center;}
+#homeTop{user-select:none;-webkit-user-select:none;}
+.days{touch-action:pan-y;position:relative;align-self:stretch;height:75px;margin:0 -20px;overflow-x:clip;font-size:16px;line-height:22px;text-align:center;}
+.days::before{content:'';position:absolute;inset:-48px 0 -8px;}
 .days svg{position:absolute;top:-55px;left:50%;width:390px;height:160px;margin-left:-195px;overflow:visible;pointer-events:none;opacity:0;transition:opacity .5s ease-out;}
 .turn .days svg{opacity:1;transition-duration:.25s;}
 #dayRow{position:absolute;inset:0;outline:none;}
@@ -281,7 +282,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 <script src="sky.js"></script>
 <main id="tab-home">
   <div class="top" id="homeTop">
-    <div class="days">
+    <div class="days" id="days">
       <svg viewBox="0 0 390 160" aria-hidden="true"><defs>
         <linearGradient id="string-ink" gradientUnits="userSpaceOnUse" x1="0" x2="390" y1="0" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".2" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset=".8" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
         <radialGradient id="string-halo"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".75"/><stop offset=".3" stop-color="#FFFFFF" stop-opacity=".25"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
@@ -1343,7 +1344,7 @@ function sumSpentInRange(fromStr, toStr){
 }
 
 const spentTodayOf=ds=>ds?ds.spent:0;
-function getTodayBudget(today=toStr()){
+function dayPool(today){
   const c=cycleAt(today),ds=getDailySpent(today),real=leftSeen(today,c);
   const dl=c.now?getBD(today).remaining:Math.max(1,kstDayDiff(today,cycleDue(c))+1);
   const spentBefore=c.start&&today>c.start?sumSpentInRange(c.start,dayBefore(today)):0;
@@ -1354,8 +1355,16 @@ function getTodayBudget(today=toStr()){
   const salaryToday=salaryId!=null?(txWithFlags().find(r=>r.id===salaryId&&r.date===today)?.amount||0):0;
   const avail=useDayStart?prevTotal-unpaidFixedAt(today,fixedOf(c))+incToday+salaryToday:null;
   const remainAtDayStart=avail!=null?Math.min(budgetLeft, avail):budgetLeft;
-  const baseline=dl>0?Math.floor(remainAtDayStart/dl):Math.min(0,remainAtDayStart);
-  return baseline-spentTodayOf(ds);
+  return{pool:remainAtDayStart,dl,spent:spentTodayOf(ds)};
+}
+const dayPoolOf=d=>homeViews[d]??=dayPool(d);
+const dayBudget=({pool,dl})=>dl>0?Math.floor(pool/dl):Math.min(0,pool);
+function getTodayBudget(today=toStr()){const p=dayPool(today);return dayBudget(p)-p.spent;}
+function nextBudget(d,n){
+  const next=Payday.addDays(d,1);
+  if(d>S.budgetEnd)return'월급이 들어오면 새 예산';
+  const day=n?'다음 날':'내일';
+  return d===S.budgetEnd||cycleAt(next).start===next?`${day} 월급날`:`${day} 예산 ${wonBal(dayBudget(dayPoolOf(next)))}`;
 }
 
 function render(){
@@ -1393,8 +1402,8 @@ function homeView(n){
   const key=homePeriod+n;if(homeViews[key])return homeViews[key];
   const today=toStr();let v;
   if(homePeriod==='day'){
-    const d=Payday.addDays(today,n),spent=spentTodayOf(getDailySpent(d)),say=o=>new Date(d).toLocaleDateString('ko-KR',{timeZone:'UTC',month:'long',day:'numeric',...o});
-    v={spent,budget:getTodayBudget(d)+spent,tick:1,name:n?say():'오늘',when:say({weekday:'long'})};
+    const d=Payday.addDays(today,n),p=dayPoolOf(d);
+    v={spent:p.spent,budget:dayBudget(p),tick:1,name:n?new Date(d).toLocaleDateString('ko-KR',{timeZone:'UTC',month:'long',day:'numeric'}):'오늘',when:nextBudget(d,n)};
   }else{
     let spent,budget,elapsed,total;
     if(homePeriod==='week'){
@@ -1467,14 +1476,14 @@ function goHome(to){
     paintHome(true);
   })(t0);
 }
-(top=>{
-  top.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.target.closest('.seg'))return;
+(days=>{
+  days.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary)return;
     stopHome();
-    homeHold={x:e.clientX,from:homeAt,last:e.clientX,t:e.timeStamp,v:0,moved:false,onDays:!!e.target.closest('.days')};
-    top.setPointerCapture(e.pointerId);
+    homeHold={x:e.clientX,from:homeAt,last:e.clientX,t:e.timeStamp,v:0,moved:false};
+    days.setPointerCapture(e.pointerId);
   });
-  top.addEventListener('pointermove',e=>{
+  days.addEventListener('pointermove',e=>{
     const h=homeHold;if(!h||!e.isPrimary)return;
     const dx=e.clientX-h.x,dt=e.timeStamp-h.t;
     if(!h.moved&&Math.abs(dx)<=4)return;
@@ -1488,11 +1497,11 @@ function goHome(to){
     const h=homeHold;if(!h||!e.isPrimary)return;
     homeHold=null;
     if(h.moved)return goHome(Math.round(homeAt-(e.timeStamp-h.t>80?0:Math.max(-2,Math.min(2,h.v*120/DAY_STEP)))));
-    const r=top.getBoundingClientRect();
-    goHome(Math.round(homeAt)+(e.type==='pointerup'&&h.onDays?Math.round((e.clientX-r.left-r.width/2)/DAY_STEP):0));
+    const r=days.getBoundingClientRect();
+    goHome(Math.round(homeAt)+(e.type==='pointerup'?Math.round((e.clientX-r.left-r.width/2)/DAY_STEP):0));
   };
-  top.addEventListener('pointerup',drop);top.addEventListener('pointercancel',drop);
-})(document.getElementById('homeTop'));
+  days.addEventListener('pointerup',drop);days.addEventListener('pointercancel',drop);
+})(document.getElementById('days'));
 document.getElementById('dayRow').addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();goHome(Math.round(homeAt)+d);}});
 
 let weekBarsData=[],barSel=null;

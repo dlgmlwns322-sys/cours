@@ -46,6 +46,21 @@ try:
         first = p.evaluate("document.querySelector('#txList .tx-row .tx-sub').innerText")
         day = p.evaluate("document.querySelector('#txList .day').innerText")
         check('새벽 거래는 오늘(23일) 묶음에 "24일 새벽 03:00"', day == '오늘' and first.startswith('24일 새벽 03:00'), f'{day} {first}')
+        def swipe(sel, dy=0):
+            p.evaluate("showTab('home');pickPeriod('day')")
+            box = p.locator(sel).bounding_box()
+            x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2 + dy
+            p.mouse.move(x, y); p.mouse.down(); p.mouse.move(x + 30, y, steps=4); p.mouse.move(x + 60, y, steps=4)
+            p.wait_for_timeout(120); p.mouse.up(); p.wait_for_timeout(700)
+            return p.evaluate("Math.round(homeAt)")
+        check('날짜 줄을 밀면 하루 전으로', swipe('.days') == -1)
+        check('날짜 줄 바로 위 빛줄을 밀어도 하루 전으로', swipe('.days', -50) == -1)
+        for sel in ('#heroAmt', '#heroBoxes'):
+            check(f'{sel} 을 밀면 그대로', swipe(sel) == 0)
+        p.evaluate("showTab('home');pickPeriod('day')")
+        box = p.locator('.days').bounding_box()
+        p.mouse.click(box['x'] + box['width'] / 2 - 60, box['y'] + box['height'] / 2); p.wait_for_timeout(700)
+        check('하루 전 날짜를 누르면 그날로', p.evaluate("Math.round(homeAt)") == -1)
         # 6시가 지나면 24일, 지출 0원
         p.clock.set_fixed_time(datetime.fromisoformat('2026-09-24T06:05:00+09:00'))
         check('6:05의 오늘 = 24일', p.evaluate("toStr()") == '2026-09-24')
