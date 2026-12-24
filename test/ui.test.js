@@ -15,25 +15,85 @@ function app(S = {}, extra = [], now = '2026-12-19T12:00:00+09:00') {
 const html = (a, id) => a.el(id).innerHTML;
 const names = (h) => [...h.matchAll(/class="nm">([^<]*)</g)].map((m) => m[1]);
 const shown = (a, id) => !a.el(id).classList.contains('hidden');
-const cells = (a) => [...html(a, 'dayRow').matchAll(/<span([^>]*)>(.*?)<\/span>/g)].map((m) => m[2].replace(/<i>(.*?)<\/i>/, '$1 ') + (m[1].includes('class="on"') ? '*' : ''));
+const cells = (a) => [...html(a, 'dayRow').matchAll(/<span([^>]*)>(.*?)<\/span>/g)].slice(1, 6).map((m) => m[2].replace(/<i>(.*?)<\/i>/, '$1 ') + (m[1].includes('class="on"') ? '*' : ''));
 const wons = (h) => [...h.matchAll(/<b>(-?[\d,]+)원<\/b>/g)].map((m) => Number(m[1].replace(/,/g, '')));
 
-t('홈 하루: 큰 금액은 쓴 돈, 상자는 예산, 남은 돈, 통장 잔액', () => {
+const big = (a) => Number(html(a, 'heroAmt').match(/<b>(-?[\d,]+)</)[1].replace(/,/g, ''));
+const sums = (a, name) => {
+  const [budget, spent] = wons(html(a, 'heroBoxes'));
+  assert.ok(new RegExp(`>${name}<.*>지출<`).test(html(a, 'heroBoxes')), html(a, 'heroBoxes'));
+  assert.ok(!/잔액/.test(html(a, 'heroBoxes')), '통장 잔액은 거래 화면에만');
+  assert.strictEqual(big(a), budget - spent, '큰 숫자 = 예산 - 지출');
+  return [budget, spent];
+};
+
+t('홈 하루: 큰 금액은 남은 돈, 상자는 일 예산과 지출 둘', () => {
   const a = app({}, [row(20, 17100, '초밥집', '19')]);
-  assert.ok(html(a, 'heroAmt').includes('17,100'), html(a, 'heroAmt'));
-  const [budget, left] = wons(html(a, 'heroBoxes'));
-  assert.strictEqual(budget - 17100, left);
-  assert.ok(/예산.*남은 돈.*통장 잔액/.test(html(a, 'heroBoxes')));
+  assert.strictEqual(sums(a, '일 예산')[1], 17100);
 });
 
-t('홈 주간과 월간: 예산 - 쓴 돈 = 남은 돈', () => {
+t('홈 주간과 월간: 큰 금액은 남은 돈, 상자 이름은 주 예산과 월 예산', () => {
   const a = app();
-  for (const [period, spent] of [['week', 6000], ['month', 28000]]) {
+  for (const [period, name, spent] of [['week', '주 예산', 6000], ['month', '월 예산', 28000]]) {
     a.fn.pickPeriod(period);
-    assert.ok(html(a, 'heroAmt').includes(spent.toLocaleString('ko-KR')), html(a, 'heroAmt'));
-    const [budget, left] = wons(html(a, 'heroBoxes'));
-    assert.strictEqual(budget - spent, left);
+    assert.strictEqual(sums(a, name)[1], spent);
   }
+});
+
+t('날짜 밀기: 지난 날의 예산은 그날 아침에 본 값과 같음', () => {
+  const kbAt = { 14: 475000, 18: 472000, 19: 454900 };
+  const at = (day, known) => {
+    let kb = 500000;
+    const rows = [row(80, 1000, '가게', '01', { bank: 'kakao', balance: 300000 }), ...CATS.map((c, i) => row(i + 1, (7 - i) * 1000, `가게${i}`, `1${i}`, { balance: (kb -= (7 - i) * 1000) })), row(20, 17100, '초밥집', '19', { balance: 454900 })];
+    const a = makeApp({ now: `2026-12-${day}T23:00:00+09:00` });
+    a.set({ S: { budget: 1000000, budgetStart: '2026-11-25', budgetEnd: '2026-12-24', txSince: '2026-11-20', ...(known ? { balances: { kakao: 300000, kb: kbAt[day] }, balanceTxId: { kakao: 80, kb: 1 }, balanceAt: { kakao: 'x', kb: 'x' } } : {}) },
+      TX: { rows: rows.filter((r) => r.at.slice(8, 10) <= day) } });
+    a.fn.render();
+    return a;
+  };
+  for (const known of [false, true]) {
+    const now = at('19', known);
+    for (const [n, day] of [[-1, '18'], [-5, '14']]) {
+      now.fn.goHome(n);
+      assert.deepStrictEqual(sums(now, '일 예산'), sums(at(day, known), '일 예산'), `12/${day} 잔액 ${known}`);
+      assert.strictEqual(now.el('paceName').textContent, `12월 ${day}일 예산 소진`);
+    }
+  }
+  const now = app();
+  now.fn.goHome(3);
+  assert.strictEqual(now.el('paceName').textContent, '오늘 예산 소진', '앞날로는 못 감');
+});
+
+t('날짜 밀기: 지난 주기의 날과 주는 그 주기 예산을 남은 날로 나눔', () => {
+  const S = { budgetStart: '2026-12-15', budgetEnd: '2027-01-14', txSince: '2026-12-01', cycles: [{ start: '2026-12-05', end: '2026-12-14', effective: 100000, spent: 25000 }] };
+  const a = app(S);
+  assert.strictEqual(a.fn.homeReach(), -14);
+  a.fn.goHome(-9);
+  assert.deepStrictEqual(sums(a, '일 예산'), [20000, 7000], '12/10 = 100,000 / 5일');
+  a.fn.goHome(-8);
+  assert.deepStrictEqual(sums(a, '일 예산'), [23250, 6000], '12/11 = 93,000 / 4일');
+});
+
+t('날짜 밀기: 월간은 저장된 주기, 카테고리는 거래가 남아 있는 주기까지만', () => {
+  const S = { cycles: [{ start: '2026-07-25', end: '2026-08-24', effective: 500000, spent: 400000 }, { start: '2026-10-25', end: '2026-11-24', effective: 640000, spent: 598400 }], txSince: '2026-10-01' };
+  const a = app(S);
+  a.fn.pickPeriod('month');
+  a.fn.goHome(-1);
+  assert.deepStrictEqual(sums(a, '월 예산'), [640000, 598400]);
+  assert.deepStrictEqual([a.el('paceName').textContent, a.el('paceDay').textContent], ['11월 예산 소진', '31일']);
+  a.fn.goHome(-9);
+  assert.strictEqual(sums(a, '월 예산')[1], 400000);
+  a.fn.pickHomeTab('cat');
+  assert.strictEqual(sums(a, '월 예산')[1], 598400, '8월 거래는 기기에 없어 11월까지만');
+});
+
+t('날짜 밀기: 주를 옮기면 요일별 막대도 그 주, 기간을 바꾸면 오늘로', () => {
+  const a = app();
+  a.fn.pickHomeTab('week');
+  a.fn.goHome(-1);
+  assert.ok(html(a, 'wk2Bars').includes('목 7,000원'), html(a, 'wk2Bars').slice(0, 300));
+  a.fn.pickPeriod('day');
+  assert.strictEqual(a.el('paceName').textContent, '오늘 예산 소진');
 });
 
 t('날짜 줄: 하루는 요일과 날짜, 월간은 주기가 끝나는 달이 가운데', () => {

@@ -1,7 +1,7 @@
 (function (root) {
   const TIMES = [[5.5, 'night'], [8, 'dawn'], [16.5, 'day'], [18.25, 'sunset'], [20, 'dusk'], [24, 'night']];
   const TOP = {
-    dawn: ['#5468BE', '#797DCC'], day: ['#1F7DE5', '#4894EB'], sunset: ['#5490BA', '#759EC1'], dusk: ['#4E3256', '#864152'], night: ['#090F28', '#142352'],
+    dawn: ['#5468BE', '#797DCC'], day: ['#1F7DE5', '#4894EB'], sunset: ['#5490BA', '#759EC1'], dusk: ['#4E3256', '#864152'], night: ['#060918', '#0B132D'],
   };
   const themeOf = (h) => TIMES.find(([end]) => h < end)[1];
   const skyHour = (h) => (themeOf(h) === 'night' ? 22 : Math.min(19, Math.max(6.5, h)));
@@ -43,7 +43,7 @@ vec3 duskSky(float y) {
   return ramp(y, vec3[](vec3(78, 50, 86), vec3(98, 58, 88), vec3(150, 68, 80), vec3(200, 78, 62), vec3(214, 82, 56), vec3(240, 124, 54), vec3(246, 152, 64), vec3(253, 212, 122), vec3(254, 226, 160), vec3(255, 241, 208), vec3(255)));
 }
 vec3 nightSky(float y) {
-  return ramp(y, vec3[](vec3(9, 15, 40), vec3(13, 23, 58), vec3(23, 41, 92), vec3(34, 57, 116), vec3(38, 63, 124), vec3(44, 71, 134), vec3(41, 66, 126), vec3(27, 43, 84), vec3(24, 37, 71), vec3(20, 30, 56), vec3(16, 23, 42)));
+  return ramp(y, vec3[](vec3(6, 9, 24), vec3(8, 13, 33), vec3(12, 21, 50), vec3(17, 29, 64), vec3(19, 32, 69), vec3(21, 35, 74), vec3(20, 33, 70), vec3(15, 24, 50), vec3(14, 21, 43), vec3(12, 18, 35), vec3(11, 16, 30)));
 }
 void main() {
   vec2 p = vec2(gl_FragCoord.x / k, size.y - gl_FragCoord.y / k);
@@ -59,7 +59,7 @@ void main() {
   vec2 bend = vec2(cloud(q + vec2(t * .035, 0.)), cloud(q + vec2(5.2, t * .03)));
   float w = smoothstep(.42, .8, cloud(q + bend * 1.3 + vec2(-t * .05, t * .012)));
   float still = smoothstep(202., 262., p.y) * (1. - smoothstep(317., 377., p.y));
-  c = mix(c, puff, w * .7 * (1. - .35 * night + .3 * dusk) * (1. - .9 * still) * smoothstep(20., 150., p.y) * (1. - smoothstep(430., 600., p.y)));
+  c = mix(c, puff, w * (.7 - .35 * night) * (1. - .35 * night + .3 * dusk) * (1. - .9 * still) * smoothstep(20., 150., p.y) * (1. - smoothstep(430., 600., p.y)));
   vec2 d = (p - vec2(size.x * .5, 290.)) / vec2(190., 62.);
   c = mix(c, deep, .34 * exp(-dot(d, d)));
   c += (hash(floor(p * 2.) + .5) - .5) * .0175 * (1. - smoothstep(360., 600., p.y));

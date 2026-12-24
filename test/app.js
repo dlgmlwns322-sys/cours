@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const main = scripts.sort((a, b) => b.length - a.length)[0]; // 가장 긴 인라인 스크립트가 앱 본체
 
-const EXPORTS = ['render', 'pickPeriod', 'pickHomeTab', 'toggleRest', 'openCats', 'selCat', 'selectCatPeriod', 'selectTxPeriod', 'openPayer', 'openTxSheet', 'openFixed', 'showTab','sumSpentInRange', 'getDailySpent', 'txGaps', 'txWithFlags', 'applyTxToState', 'getTodayBudget', 'getBD', 'effectiveBudget',
+const EXPORTS = ['render', 'goHome', 'homeView', 'homeReach', 'pickPeriod', 'pickHomeTab', 'toggleRest', 'openCats', 'selCat', 'selectCatPeriod', 'selectTxPeriod', 'openPayer', 'openTxSheet', 'openFixed', 'showTab','sumSpentInRange', 'getDailySpent', 'txGaps', 'txWithFlags', 'applyTxToState', 'getTodayBudget', 'getBD', 'effectiveBudget',
   'totSpent', 'getWeeklySpent', 'cycleSavings', 'syncSalaryCycle', 'salaryCandidates', 'undoSalary', 'pickSalary', 'linkFixedTx', 'fixedCandidates',
   'confirmFixed', 'toggleFixed', 'computeNotices', 'toStr', 'txDate', 'weeklyShare', 'recomputeClosedCycles', 'balanceBefore', 'cycleCategoryTotals', 'txCategory', 'cycleIncome', 'cycleIncomeRows', 'startSalaryCycle', 'pendingOwnIncomeRows', 'resolveOwnIncome', 'setTxCat', 'spendable', 'getWeekInfo', 'wonBal', 'realLeft', 'setTxCatNew', 'mmdd',
   'fixedExpected', 'setFixedDate', 'setPayDay', 'setPayer', 'phoneState', 'updateSyncBadge'];
