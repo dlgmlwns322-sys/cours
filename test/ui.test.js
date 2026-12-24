@@ -20,7 +20,8 @@ const wons = (h) => [...h.matchAll(/<b>(-?[\d,]+)원<\/b>/g)].map((m) => Number(
 
 const big = (a) => Number(html(a, 'heroAmt').match(/<b>(-?[\d,]+)</)[1].replace(/,/g, ''));
 const sums = (a, name) => {
-  const [budget, spent] = wons(html(a, 'heroBoxes'));
+  const [budget, out] = wons(html(a, 'heroBoxes')), spent = 0 - out;
+  assert.ok(out <= 0 && !html(a, 'heroBoxes').includes('-0원'), '지출은 앞에 -, 0원이면 부호 없음');
   assert.ok(new RegExp(`>${name}<.*>지출<`).test(html(a, 'heroBoxes')), html(a, 'heroBoxes'));
   assert.ok(!/잔액/.test(html(a, 'heroBoxes')), '통장 잔액은 거래 화면에만');
   assert.strictEqual(big(a), budget - spent, '큰 숫자 = 예산 - 지출');
@@ -257,6 +258,13 @@ t('지출 분석: 분류를 누르면 그 거래만 펴지고, 하나만 열림'
   assert.ok(!a.el('cat-1').classList.contains('on'));
   const block = (i) => html(a, 'catFull').split('id="cat-')[i + 1];
   assert.ok(block(0).includes('openTxSheet(1)') && !block(0).includes('openTxSheet(2)') && block(6).includes('openTxSheet(7)'));
+  assert.ok(block(0).includes('<span class="s">12/10 12:00</span>') && !/은행|뱅크/.test(html(a, 'catFull')), '거래에는 날짜와 시간만');
+});
+
+t('나갈 예정: 홈과 고정지출 모두 날짜 뒤에 예정', () => {
+  const f = { id: 'b', name: '테니스', amount: 68000, type: 'expense', paid: false, paidDate: '' };
+  const a = app({ fixed: [f], fixedPaidLog: [{ name: '테니스', type: 'expense', amount: 68000, paidDate: '2026-11-29' }] });
+  for (const id of ['dueCard', 'fxList']) assert.ok(html(a, id).includes('<span class="s">12/29 예정</span>'), html(a, id));
 });
 
 t('지출 분석: 열어 둔 분류는 다시 그려도 열려 있음', () => {

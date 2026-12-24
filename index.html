@@ -175,6 +175,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .fx-row .nm{margin-left:2px;}
 .fx-row .s{margin-left:2px;}
 .fx-row .done{color:var(--sub);}
+@media (max-width:340px){.fx-row{gap:7px;}}
 .ck{position:relative;width:20px;height:20px;border-radius:6px;border:1px solid var(--ck-line);flex:none;}
 .ck::after{content:'';position:absolute;inset:-9px;}
 .ck.on,.cat-lbl input:checked{border-color:transparent;background:var(--ck-on);background-clip:border-box;}
@@ -1245,10 +1246,10 @@ function catTxHtml(cat,catTotal,rows,from,to){
   const sum=rows.reduce((a,r)=>a+(r.type==='out'?r.amount:-r.amount),0);
   const adj=cat==='기타'?spentAdjustIn(from,to):0;
   const extra=cat==='기타'?catTotal-sum-adj:0;
-  const line=(name,info,amt,click)=>{const tag=click?'button':'div';return`<${tag} class="cat-tx-row"${click?` onclick="${click}"`:''}><div><span class="m">${escapeHtml(name)}</span><span class="s dots">${info.map(x=>`<span>${x}</span>`).join('')}</span></div><span class="r amt">${amt}</span></${tag}>`;};
-  return(adj>0?line(S.spentAdjust.note||'직접 기록',[mmdd(S.spentAdjust.date)],won(adj)):'')
-    +rows.map(r=>line(r.merchant||r.counterparty||r.method||'',[mmdd(txDate(r.at)),bankName(r.bank)],(r.type==='in'?'+':'')+won(r.amount),`openTxSheet(${Number(r.id)})`)).join('')
-    +(extra>0?line('누락 추정',['잔액 차이로 찾았어요'],won(extra)):'');
+  const line=(name,info,amt,click)=>{const tag=click?'button':'div';return`<${tag} class="cat-tx-row"${click?` onclick="${click}"`:''}><div><span class="m">${escapeHtml(name)}</span><span class="s">${info}</span></div><span class="r amt">${amt}</span></${tag}>`;};
+  return(adj>0?line(S.spentAdjust.note||'직접 기록',mmdd(S.spentAdjust.date),won(adj)):'')
+    +rows.map(r=>line(r.merchant||r.counterparty||r.method||'',`${mmdd(realDate(r.at))} ${txTime(r.at)}`,(r.type==='in'?'+':'')+won(r.amount),`openTxSheet(${Number(r.id)})`)).join('')
+    +(extra>0?line('누락 추정','잔액 차이로 찾았어요',won(extra)):'');
 }
 function selCat(c){
   catSel=catSel===c?null:c;drawn.catFull=null;
@@ -1450,7 +1451,7 @@ function paintHome(quick){
   put('dayRow',cells);put('dayBeads',beads);
   document.getElementById('tab-home').classList.toggle('turn',!!(homeRaf||homeHold&&homeHold.moved));
   bigAmt('heroAmt',v?v.budget-v.spent:null,quick);
-  put('heroBoxes',boxes([[`${{day:'일',week:'주',month:'월'}[homePeriod]} 예산`,v?wonBal(v.budget):'—'],['지출',v?wonBal(v.spent):'—']]));
+  put('heroBoxes',boxes([[`${{day:'일',week:'주',month:'월'}[homePeriod]} 예산`,v?wonBal(v.budget):'—'],['지출',v?wonBal(-v.spent):'—']]));
   renderPace(v,homePeriod==='day'||near<0);
   const row=document.getElementById('dayRow');
   for(const[k,x]of[['min',homeMin],['max',0],['now',near],['text',v?`${v.name} 남은 돈 ${wonBal(v.budget-v.spent)}`:'']])row.setAttribute('aria-value'+k,x);
@@ -1465,7 +1466,7 @@ function renderHome(){
   for(const t of['pace','week','cat'])document.getElementById(t+'Card').classList.toggle('hidden',t!==homeTab);
   paintHome(!!homeHold);
   const due=fxSorted((S.fixed||[]).filter(f=>!f.paid&&f.type!=='income'));
-  put('dueCard',due.length?`<div class="ln">나갈 예정<span class="r">-${won(due.reduce((a,f)=>a+fxCost(f),0))}</span></div><div class="rule"></div>${due.map(f=>{const d=fxWhen(f);return`<div class="cat"><div><div class="nm">${escapeHtml(f.name)}</div>${d?`<span class="s">${mmdd(d)}쯤</span>`:''}</div><span class="r">-${won(fxCost(f))}</span></div>`;}).join('')}`:'');
+  put('dueCard',due.length?`<div class="ln">나갈 예정<span class="r">-${won(due.reduce((a,f)=>a+fxCost(f),0))}</span></div><div class="rule"></div>${due.map(f=>{const d=fxWhen(f);return`<div class="cat"><div><div class="nm">${escapeHtml(f.name)}</div>${d?`<span class="s">${mmdd(d)} 예정</span>`:''}</div><span class="r">-${won(fxCost(f))}</span></div>`;}).join('')}`:'');
 }
 function goHome(to){
   stopHome();
@@ -1641,7 +1642,7 @@ function renderFixed(){
   const out=S.fixed.filter(f=>!isInc(f)),paid=out.filter(f=>f.paid),total=sum(out),gone=sum(paid);
   bigAmt('fxAmtBig',total-gone);
   put('fxSummary',boxes([['총 고정지출',won(total)],['나간 돈',won(gone)]]));
-  const row=f=>{const d=fxWhen(f);return`<div class="ln fx-row" onclick="openFixed(${jsArg(f.id)})"><button class="ck${f.paid?' on':''}" role="checkbox" aria-checked="${!!f.paid}" aria-label="${escapeHtml(f.name)}" onclick="event.stopPropagation();toggleFixed(${jsArg(f.id)})"></button><span class="nm">${escapeHtml(f.name)}</span>${d?`<span class="s">${mmdd(d)}${f.paid?'':'쯤'}</span>`:''}<span class="r amt${f.paid?' done':''}">${isInc(f)?'+':f.paid?'':'-'}${won(fxCost(f))}</span></div>`;};
+  const row=f=>{const d=fxWhen(f);return`<div class="ln fx-row" onclick="openFixed(${jsArg(f.id)})"><button class="ck${f.paid?' on':''}" role="checkbox" aria-checked="${!!f.paid}" aria-label="${escapeHtml(f.name)}" onclick="event.stopPropagation();toggleFixed(${jsArg(f.id)})"></button><span class="nm">${escapeHtml(f.name)}</span>${d?`<span class="s">${mmdd(d)}${f.paid?'':' 예정'}</span>`:''}<span class="r amt${f.paid?' done':''}">${isInc(f)?'+':f.paid?'':'-'}${won(fxCost(f))}</span></div>`;};
   const group=(title,list)=>list.length?`<div class="grp"><div class="day">${title}</div>${fxSorted(list).map(row).join('')}</div>`:'';
   put('fxList',group('나갈 예정',out.filter(f=>!f.paid))+group('들어올 예정',S.fixed.filter(f=>isInc(f)&&!f.paid))+group('나감',paid)+group('들어옴',S.fixed.filter(f=>isInc(f)&&f.paid)));
 }
