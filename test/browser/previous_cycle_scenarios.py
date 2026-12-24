@@ -29,10 +29,10 @@ with sync_playwright() as pw:
         lastFull:Date.now(),lastFetch:Date.now(),lastOk:Date.now()}}));""")
     page.goto(URL,wait_until='load')
     page.locator('#catCard').get_by_role('button', name='전체 보기').click()
-    assert '2,000원' in page.locator('#catFull .cat-hd').inner_text()
+    assert '2,000원' in page.locator('#catFull .per .on').inner_text()
     page.locator('#catFull').get_by_role('button', name='10월').click()
-    assert '155,000원' in page.locator('#catFull .cat-hd').inner_text()
-    assert '09/23~10/22' in page.locator('#catFull .tabs').inner_text()
+    assert '155,000원' in page.locator('#catFull .per .on').inner_text()
+    assert '09/23~10/22' in page.locator('#catFull .per .on').inner_text()
     assert '1,000원' in page.locator('#catFull .cat-row:has-text("카페")').inner_text()
     page.locator('#catFull .cat-row:has-text("기타")').click()
     assert page.locator('#catFull .cat-tx-row').count() == 35

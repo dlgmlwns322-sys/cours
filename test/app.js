@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
 const main = scripts.sort((a, b) => b.length - a.length)[0]; // 가장 긴 인라인 스크립트가 앱 본체
 
-const EXPORTS = ['gaugeHtml', 'sumSpentInRange', 'getDailySpent', 'txGaps', 'txWithFlags', 'applyTxToState', 'getTodayBudget', 'getBD', 'effectiveBudget',
+const EXPORTS = ['render', 'toggleFold', 'openCats', 'selCat', 'selectCatPeriod', 'openTxSheet', 'openFixed', 'showTab', 'openNotices', 'sumSpentInRange', 'getDailySpent', 'txGaps', 'txWithFlags', 'applyTxToState', 'getTodayBudget', 'getBD', 'effectiveBudget',
   'totSpent', 'getWeeklySpent', 'cycleSavings', 'syncSalaryCycle', 'salaryCandidates', 'undoSalary', 'pickSalary', 'linkFixedTx', 'fixedCandidates',
   'confirmFixed', 'toggleFixed', 'computeNotices', 'toStr', 'txDate', 'weeklyShare', 'recomputeClosedCycles', 'balanceBefore', 'cycleCategoryTotals', 'txCategory', 'cycleIncome', 'cycleIncomeRows', 'startSalaryCycle', 'pendingOwnIncomeRows', 'resolveOwnIncome', 'setTxCat', 'spendable', 'getWeekInfo', 'wonBal', 'realLeft', 'setTxCatNew', 'mmdd',
   'fixedExpected', 'setFixedDate', 'setPayDay', 'setPayer', 'phoneState', 'updateSyncBadge'];
@@ -19,10 +19,13 @@ module.exports = function makeApp(opt = {}) {
   const now = () => (opt.nowFn ? opt.nowFn() : nowMs); // nowFn: 테스트가 시각을 바꿔 가며 쓸 때
   class FakeDate extends RealDate { constructor(...a) { super(...(a.length ? a : [now()])); } static now() { return now(); } }
   const store = new Map();
-  const el = () => new Proxy({ style: {}, classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, dataset: {},
+  const cls = (set) => ({ add: (c) => set.add(c), remove: (c) => set.delete(c), toggle: (c, on = !set.has(c)) => { on ? set.add(c) : set.delete(c); return on; }, contains: (c) => set.has(c) });
+  const el = () => new Proxy({ style: {}, classList: cls(new Set()), dataset: {},
     value: '', textContent: '', innerHTML: '', appendChild() {}, remove() {}, addEventListener() {}, setAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; } },
   { get: (t, k) => (k in t ? t[k] : undefined), set: (t, k, v) => { t[k] = v; return true; } });
-  const document = { getElementById: () => el(), querySelector: () => null, querySelectorAll: () => [], createElement: () => el(), addEventListener() {}, body: el(), hidden: false, activeElement: null };
+  const els = new Map();
+  const byId = (id) => { if (!els.has(id)) els.set(id, el()); return els.get(id); };
+  const document = { getElementById: byId, querySelector: () => null, querySelectorAll: () => [], createElement: () => el(), addEventListener() {}, body: el(), hidden: false, activeElement: null };
   const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), key: () => null, get length() { return 0; } };
   const window = { TxParse: require(path.join(root, 'supabase/functions/_shared/txparse.js')), Payday: require(path.join(root, 'payday.js')), Category: require(path.join(root, 'category.js')), addEventListener() {}, confirm: (m) => (opt.confirm ? opt.confirm(m) : true), location: { href: '' } };
   const ctx = { Date: FakeDate, document, localStorage, window, Payday: window.Payday, TxParse: window.TxParse, Category: window.Category, navigator: {}, Notification: undefined, setInterval: () => 0, setTimeout: () => 0, clearTimeout() {},
@@ -32,6 +35,7 @@ module.exports = function makeApp(opt = {}) {
   const api = new Function('ctx', body)(ctx);
   return {
     fn: api.fn,
+    el: byId,
     get S() { return api.S; },
     source: main,
     saved: () => JSON.parse(store.get('mp_v6')),

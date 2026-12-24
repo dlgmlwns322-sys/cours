@@ -4,8 +4,8 @@ const { execFileSync } = require('child_process');
 const root = __dirname;
 const OLD_NAMES = ['머니페이스', 'money-pace', 'moneypace'];
 
-const COLORS = ['#0B5FEF', '#24344F', '#3E4D69', '#596984', '#68758E', '#9CA5B6', '#ABB3C2', '#C3CAD6', '#B0B8C6', '#5A92F7', '#8FB5F9', '#C9DBFB', '#E0E9F8',
-  '#E6EFFE', '#F4F7FC', '#DFE8F6', '#EDF2FA', '#FCFDFF', '#FFFFFF', '#D32F3C', '#DC858D', '#2A2D33', '#70757D', '#A3ACBC', '#8A909A', '#D3DBE8', '#D5DEEC', '#1A263D73'];
+const COLORS = ['#111111', '#505050', '#767676', '#999999', '#FFFFFF', '#F4F7FC', '#DFE8F6', '#D5DEEC', '#EDF2FA', '#24344F', '#0B5FEF', '#C94444',
+  '#A3ACBC', '#D3DBE8', '#ABB3C2', '#596984', '#1A263D73'];
 
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const local = () => ({ index: read('index.html'), manifest: read('manifest.json') });

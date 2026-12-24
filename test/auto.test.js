@@ -107,7 +107,20 @@ t('카카오뱅크 저금통으로 옮긴 잔돈은 저축(지출 아님). 국�
   assert.strictEqual(app.fn.effectiveBudget(), 1000000 - 200);
 });
 
-t('고정지출 자동 체크: 알림 이름이 들어간 출금(±20%)이면 체크·연결, 실제액과 예정액 차이만 지출. 신한 2만(본인 이름)은 저축으로 한 번 더 안 셈', () => {
+t('고정지출이 예정보다 적게 나가도 지출은 쓴 만큼, 이월은 실제 남은 돈 그대로', () => {
+  const app = makeApp({ now: '2026-10-23T12:00:00+09:00' });
+  const rows = [...seedRows(), tx('kb', 'out', 96500, 903500, '카카오페이', '2026-10-01'), tx('kb', 'out', 7890, 895610, '쿠팡', '2026-10-02')];
+  app.set({ S: baseS({ fixed: [{ id: 'b', name: '복싱', kw: '카카오페이', amount: 100000, paid: false, paidDate: '' }] }), TX: { rows } });
+  app.fn.applyTxToState(null);
+  assert.strictEqual(app.S.fixed[0].actual, 96500);
+  assert.strictEqual(app.fn.totSpent(), 7890);
+  app.set({ TX: { rows: [...rows, tx('kakao', 'in', 3000000, 3500000, '급여', '2026-10-23', '09:00')] } });
+  app.fn.applyTxToState(null);
+  assert.strictEqual(app.S.cycles[0].spent, 7890);
+  assert.strictEqual(app.S.carry, 1000000 - 96500 - 7890);
+});
+
+t('고정지출 자동 체크: 알림 이름이 들어간 출금(±20%)이면 체크·연결, 예산에서 실제 금액을 뺌. 신한 2만(본인 이름)은 저축으로 한 번 더 안 셈', () => {
   const app = makeApp({ now: '2026-09-26T20:00:00+09:00' });
   const rows = [...seedRows(),
     tx('kb', 'out', 54000, 946000, '케이티모바일', '2026-09-24', '09:00'),
@@ -123,7 +136,8 @@ t('고정지출 자동 체크: 알림 이름이 들어간 출금(±20%)이면 �
   assert.ok(F.m.paid && F.m.txId === rows[2].id && F.m.actual === 54000 && F.m.paidDate === '2026-09-24');
   assert.ok(F.s.paid && F.s.txId === rows[3].id, '2만 원은 신한 저축으로 연결(10만은 범위 밖)');
   assert.ok(!F.n.paid, '금액이 크게 다르면 자동 체크 안 함');
-  assert.strictEqual(app.fn.getDailySpent('2026-09-24').spent, -1000, '통신: 실제 5.4만 − 예정 5.5만');
+  assert.strictEqual(app.fn.getDailySpent('2026-09-24').spent, 0, '연결된 고정지출은 차액도 지출에 안 섞임');
+  assert.strictEqual(app.fn.effectiveBudget(), 1000000 - 54000 - 20000 - 13500 - 100000, '예산에서는 실제 나간 5.4만을 뺌');
   assert.strictEqual(app.fn.sumSpentInRange('2026-09-25', '2026-09-25'), 30000, '넷플릭스 3만은 일반 지출, 신한·토스는 지출 아님');
   assert.strictEqual(app.fn.cycleSavings(), 100000, '신한 2만은 고정지출로만, 토스 10만만 저축');
 });
@@ -139,6 +153,18 @@ t('이름이 없는 고정지출은 금액이 같으면 벨에서 "맞아요?" �
   assert.ok(app.S.fixed[0].paid && app.S.fixed[0].txId === rows[2].id);
   app.set(mk()); app.fn.confirmFixed('b', rows[2].id, false);
   assert.ok(!app.fn.computeNotices().some((x) => x.id.startsWith('fxc-')), '아니에요 → 다시 안 물음');
+});
+
+t('주 중간에 월급이 들어오면 주간 지출도 새 주기 시작일부터', () => {
+  const app = makeApp({ now: '2026-12-24T12:00:00+09:00' });
+  const rows = [tx('kb', 'out', 1, 1000000, '가게', '2026-12-18'), tx('kakao', 'out', 1, 500000, '가게', '2026-12-18'),
+    tx('kb', 'out', 130000, 870000, '마트', '2026-12-21'),
+    tx('kakao', 'out', 8000, 492000, '가게', '2026-12-24', '10:00'), tx('kakao', 'in', 2500000, 2992000, '급여', '2026-12-24', '11:00')];
+  app.set({ S: baseS({ budgetStart: '2026-11-25', budgetEnd: '2026-12-23', txSince: '2026-12-19' }), TX: { rows } });
+  assert.strictEqual(app.fn.getWeeklySpent().spent, 138000, '월급 전에는 월요일부터');
+  app.fn.applyTxToState(null);
+  assert.strictEqual(app.S.budgetStart, '2026-12-24');
+  assert.strictEqual(app.fn.getWeeklySpent().spent, 8000);
 });
 
 t('주간 몫 = 주 시작 때 남은 돈 ÷ 남은 일수 × 이번 주 주기 안 일수(주간 예산 입력 없음, 2026-09-30 변경)', () => {

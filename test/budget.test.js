@@ -83,11 +83,9 @@ const app={setS:v=>A.set({S:v}),getS:()=>A.S,setTX:v=>A.set({TX:v}),...A.fn};
     assert.strictEqual(app.getTodayBudget(),100000,'잔액 모름 → 예산 기준(옛 캡처도 안 씀)');
     console.log('ok - 오늘 권장 지출: 주기 시작 전 옛 캡처 무시, 부족하면 음수');n++;
   }
-  // (Codex) 음수 하루 몫이면 막대 오른쪽 예산도 − 부호
   {
-    const h=app.gaugeHtml('오늘',0,-6250,null,'');
-    assert.ok(h.includes('−6,250원'),'음수 예산 표시');
-    console.log('ok - 막대: 음수 하루 몫 − 표시');n++;
+    assert.strictEqual(app.wonBal(-6250),'-6,250원');
+    console.log('ok - 음수 금액은 - 표시');n++;
   }
   // 2026-09-29: 알림 연결 전 지출을 조정 지출(기타) 한 건으로 — 이번 달·결산에는 들어가고, 주기 시작일 날짜라 이번 주 막대엔 안 들어감
   {
