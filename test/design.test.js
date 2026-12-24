@@ -66,10 +66,14 @@ t('폰 자동화 상태: 30시간 넘게 신호가 없으면 멈춤', () => {
   const a = app({ txReadSecret: 'x' });
   const at = Date.parse('2026-12-19T12:00:00+09:00');
   const state = (h) => { a.set({ TX: { rows: [], statusAt: at, status: { heartbeatAt: new Date(at - h * 3600e3).toISOString() } } }); return a.fn.phoneState(); };
+  const line = () => { a.fn.render(); return a.el('lastAlerts').innerHTML.split('폰 자동화')[1]; };
   assert.deepStrictEqual(state(2), { text: '정상', bad: false });
+  assert.ok(line().startsWith('<span class="r v state">정상'), line());
   assert.strictEqual(state(40).bad, true);
+  assert.ok(line().startsWith('<span class="r v state late">멈춘 것 같아요'), line());
   a.set({ TX: { rows: [] } });
-  assert.strictEqual(a.fn.phoneState().bad, false);
+  assert.strictEqual(a.fn.phoneState().bad, null);
+  assert.ok(line().startsWith('<span class="r v">확인 전'), '모를 때는 점 없음');
 });
 
 t('동기화 실패 안내에 설정에 없는 기능을 말하지 않음', () => {
