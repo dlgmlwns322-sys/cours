@@ -54,9 +54,10 @@ button:active:not(:disabled){transform:scale(.97);}
 button:focus-visible,input:focus-visible{outline:2px solid var(--arrow);outline-offset:2px;border-radius:4px;}
 .hidden{display:none!important;}
 main{padding:55px 20px 0;animation:fade .2s ease-out;}
-#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#1B78E6;pointer-events:none;animation:clear .24s .34s ease-in-out both;}
-#boot svg{width:160px;height:160px;animation:leave .22s .36s ease-in-out both;}
-#boot .pen{stroke-dasharray:1;animation:write .32s .02s ease-in-out both;}
+#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#559FF2;pointer-events:none;animation:clear .45s .8s ease-in-out both;}
+#boot::before{content:'';position:absolute;inset:0;background:linear-gradient(#1B78E6,#559FF2 55%,#8FC3FA);animation:fade .5s ease-in-out;}
+#boot svg{position:relative;width:160px;height:160px;animation:leave .4s .8s ease-in-out both;}
+#boot .pen{stroke-dasharray:1;animation:write .6s .05s ease-in-out both;}
 @keyframes clear{to{opacity:0;visibility:hidden;}}
 @keyframes leave{to{opacity:0;transform:scale(1.12);}}
 @keyframes write{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
@@ -404,7 +405,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
   <button class="nb" onclick="showTab('settings')" id="nav-settings" aria-label="설정"><svg class="ni"><use href="#ic-set"></use></svg><i class="bell-dot"></i></button>
 </div>
 <div class="toast edge" id="toast"></div>
-<script>if(document.getElementById('boot')?.offsetWidth)for(const[s,from]of[['#tab-home',{opacity:0,translate:'0 24px'}],['.bnav',{opacity:0}]])document.querySelector(s).animate([from,{}],{duration:360,delay:520,easing:'ease-out',fill:'backwards'});</script>
+<script>if(document.getElementById('boot')?.offsetWidth)for(const[s,from]of[['#tab-home',{opacity:0,translate:'0 24px'}],['.bnav',{opacity:0}]])document.querySelector(s).animate([from,{}],{duration:500,delay:1100,easing:'ease-out',fill:'backwards'});</script>
 
 <script src="supabase/functions/_shared/txparse.js"></script>
 <script src="payday.js"></script>

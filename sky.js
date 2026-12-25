@@ -77,7 +77,7 @@ void main() {
   function dress() {
     const theme = themeOf(nowHour()), [high, low] = TOP[theme];
     document.documentElement.dataset.sky = theme;
-    themeColor.content = closed ? '#1B78E6' : up ? low : high;
+    themeColor.content = closed ? '#559FF2' : up ? low : high;
     cv.style.background = `linear-gradient(${high},${low} 50%,var(--page))`;
   }
   api.home = (on) => {
@@ -86,7 +86,7 @@ void main() {
     dress();
   };
   dress();
-  if (closed) boot.addEventListener('animationstart', (e) => { if (e.target === boot) { closed = false; dress(); } });
+  if (closed) boot.addEventListener('animationstart', (e) => { if (e.animationName === 'clear') { closed = false; dress(); } });
 
   function start() {
     const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });

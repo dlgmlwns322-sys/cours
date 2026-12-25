@@ -24,10 +24,12 @@ t('manifest 이름을 바꾸면 index 제목과 아이폰 이름이 따라가야
   assert.deepStrictEqual(brand.problems(fixed), []);
 });
 
-t('폰이 띄우는 첫 화면과 앱의 시작 화면은 같은 파랑이고, 움직임 줄이기에서는 시작 화면이 앱을 가리지 않음', () => {
+t('폰이 띄우는 첫 화면은 아이콘 가운데 색, 앱의 시작 화면은 거기서 아이콘 그라데이션으로 이어지고, 움직임 줄이기에서는 앱을 가리지 않음', () => {
   const blue = JSON.parse(files.manifest).background_color;
-  assert.strictEqual(blue, '#1B78E6');
+  assert.strictEqual(blue, '#559FF2');
   assert.ok(files.index.match(/#boot\{[^}]*/)?.[0].includes(`background:${blue}`));
+  assert.ok(files.index.match(/#boot::before\{[^}]*/)?.[0].includes(`linear-gradient(#1B78E6,${blue} 55%,#8FC3FA)`));
+  assert.ok(fs.readFileSync(path.join(root, 'sky.js'), 'utf8').includes(`closed ? '${blue}'`));
   assert.ok(/prefers-reduced-motion:reduce\)\{[^\n]*#boot\{display:none;\}/.test(files.index));
 });
 
