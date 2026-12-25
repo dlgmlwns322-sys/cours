@@ -18,7 +18,7 @@ const shown = (a, id) => !a.el(id).classList.contains('hidden');
 const cells = (a) => [...html(a, 'dayRow').matchAll(/<span([^>]*)>(.*?)<\/span>/g)].slice(1, 6).map((m) => m[2].replace(/<i>(.*?)<\/i>/, '$1 ') + (m[1].includes('class="on"') ? '*' : ''));
 const wons = (h) => [...h.replace(/<i>-<\/i>/g, '-').matchAll(/<b>(-?[\d,]+)원<\/b>/g)].map((m) => Number(m[1].replace(/,/g, '')));
 
-const big = (a) => (a.el('heroName').textContent === '초과 금액' ? -1 : 1) * Number(html(a, 'heroAmt').match(/<b>([\d,]+)</)[1].replace(/,/g, ''));
+const big = (a) => Number(html(a, 'heroAmt').match(/<b>(-?[\d,]+)</)[1].replace(/,/g, ''));
 const sums = (a, name) => {
   const [budget, out] = wons(html(a, 'heroBoxes')), spent = 0 - out;
   assert.ok(out <= 0 && !html(a, 'heroBoxes').includes('-0원'), '지출은 앞에 -, 0원이면 부호 없음');
@@ -34,11 +34,10 @@ t('홈 하루: 큰 금액은 남은 돈, 상자는 일 예산과 지출 둘', ()
   assert.strictEqual(sums(a, '일 예산')[1], 17100);
 });
 
-t('홈 큰 금액 이름: 남으면 남은 금액, 넘기면 초과 금액이고 - 는 없음', () => {
-  assert.strictEqual(app().el('heroName').textContent, '남은 금액');
+t('홈 큰 금액: 예산을 넘기면 금액 앞에 -, 이름은 바꾸지 않음', () => {
   const a = app({}, [row(20, 900000, '가전', '19')]);
-  assert.strictEqual(a.el('heroName').textContent, '초과 금액');
-  assert.ok(sums(a, '일 예산')[1] === 900000 && !html(a, 'heroAmt').includes('-'));
+  assert.ok(sums(a, '일 예산')[1] === 900000 && big(a) < 0);
+  assert.ok(!a.source.includes('초과 금액'));
 });
 
 t('홈 주간과 월간: 큰 금액은 남은 돈, 상자 이름은 주 예산과 월 예산', () => {

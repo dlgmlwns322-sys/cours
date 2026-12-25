@@ -302,7 +302,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
       <div id="dayRow" role="slider" tabindex="0" aria-label="날짜 고르기"></div>
     </div>
     <div class="seg" id="heroSeg"></div>
-    <div class="left"><span id="heroName"></span><div class="amount" id="heroAmt"></div></div>
+    <div class="left"><span>남은 금액</span><div class="amount" id="heroAmt"></div></div>
     <div class="glass" id="heroBoxes"></div>
   </div>
   <div class="list">
@@ -1460,13 +1460,11 @@ function paintHome(quick){
   }
   put('dayRow',cells);put('dayBeads',beads);
   document.getElementById('tab-home').classList.toggle('turn',!!(homeRaf||homeHold&&homeHold.moved));
-  const left=v?v.budget-v.spent:null,leftName=left<0?'초과 금액':'남은 금액';
-  document.getElementById('heroName').textContent=leftName;
-  bigAmt('heroAmt',v?Math.abs(left):null,quick);
+  bigAmt('heroAmt',v?v.budget-v.spent:null,quick);
   put('heroBoxes',boxes([[`${{day:'일',week:'주',month:'월'}[homePeriod]} 예산`,v?wonBal(v.budget):'—'],['지출',v?wonBal(-v.spent):'—']]));
   renderPace(v,homePeriod==='day'||near<0);
   const row=document.getElementById('dayRow');
-  for(const[k,x]of[['min',homeMin],['max',0],['now',near],['text',v?`${v.name} ${leftName} ${wonBal(Math.abs(left))}`:'']])row.setAttribute('aria-value'+k,x);
+  for(const[k,x]of[['min',homeMin],['max',0],['now',near],['text',v?`${v.name} 남은 금액 ${wonBal(v.budget-v.spent)}`:'']])row.setAttribute('aria-value'+k,x);
   const cards=homeTab+homePeriod+near;
   if(cards!==homeCards){homeCards=cards;barSel=null;if(homeTab==='week')renderWeekBars();if(homeTab==='cat')renderHomeCats();}
 }
