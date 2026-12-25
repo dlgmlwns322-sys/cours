@@ -18,7 +18,7 @@ const shown = (a, id) => !a.el(id).classList.contains('hidden');
 const cells = (a) => [...html(a, 'dayRow').matchAll(/<span([^>]*)>(.*?)<\/span>/g)].slice(1, 6).map((m) => m[2].replace(/<i>(.*?)<\/i>/, '$1 ') + (m[1].includes('class="on"') ? '*' : ''));
 const wons = (h) => [...h.replace(/<i>-<\/i>/g, '-').matchAll(/<b>(-?[\d,]+)원<\/b>/g)].map((m) => Number(m[1].replace(/,/g, '')));
 
-const big = (a) => Number(html(a, 'heroAmt').match(/<b>(-?[\d,]+)</)[1].replace(/,/g, ''));
+const big = (a) => (a.el('heroName').textContent === '초과 금액' ? -1 : 1) * Number(html(a, 'heroAmt').match(/<b>([\d,]+)</)[1].replace(/,/g, ''));
 const sums = (a, name) => {
   const [budget, out] = wons(html(a, 'heroBoxes')), spent = 0 - out;
   assert.ok(out <= 0 && !html(a, 'heroBoxes').includes('-0원'), '지출은 앞에 -, 0원이면 부호 없음');
@@ -32,6 +32,13 @@ const sums = (a, name) => {
 t('홈 하루: 큰 금액은 남은 돈, 상자는 일 예산과 지출 둘', () => {
   const a = app({}, [row(20, 17100, '초밥집', '19')]);
   assert.strictEqual(sums(a, '일 예산')[1], 17100);
+});
+
+t('홈 큰 금액 이름: 남으면 남은 금액, 넘기면 초과 금액이고 - 는 없음', () => {
+  assert.strictEqual(app().el('heroName').textContent, '남은 금액');
+  const a = app({}, [row(20, 900000, '가전', '19')]);
+  assert.strictEqual(a.el('heroName').textContent, '초과 금액');
+  assert.ok(sums(a, '일 예산')[1] === 900000 && !html(a, 'heroAmt').includes('-'));
 });
 
 t('홈 주간과 월간: 큰 금액은 남은 돈, 상자 이름은 주 예산과 월 예산', () => {
@@ -227,7 +234,7 @@ t('홈 카테고리: 많은 순 5개, 분류마다 아이콘, 직접 만든 분�
   assert.notStrictEqual(icons[1], icons[2]);
 });
 
-t('나갈 예정: 안 나간 고정지출만, 없으면 칸이 빔', () => {
+t('지출 예정: 안 나간 고정지출만, 없으면 칸이 빔', () => {
   const f = (id, name, amount, o) => ({ id, name, amount, type: 'expense', paid: false, paidDate: '', ...o });
   const a = app({ fixed: [f('a', '월세', 450000, { paid: true, paidDate: '2026-12-01' }), f('b', '보험', 68000), f('c', '중고 판매', 120000, { type: 'income' })] });
   assert.ok(html(a, 'dueCard').includes('보험'));
@@ -262,7 +269,7 @@ t('지출 분석: 분류를 누르면 그 거래만 펴지고, 하나만 열림'
   assert.ok(block(0).includes('<span class="s">12/10 12:00</span>') && !/은행|뱅크/.test(html(a, 'catFull')), '거래에는 날짜와 시간만');
 });
 
-t('나갈 예정: 홈과 고정지출 모두 날짜 뒤에 예정', () => {
+t('지출 예정: 홈과 고정지출 모두 날짜 뒤에 예정', () => {
   const f = { id: 'b', name: '테니스', amount: 68000, type: 'expense', paid: false, paidDate: '' };
   const a = app({ fixed: [f], fixedPaidLog: [{ name: '테니스', type: 'expense', amount: 68000, paidDate: '2026-11-29' }] });
   for (const id of ['dueCard', 'fxList']) assert.ok(html(a, id).includes('<span class="s">12/29 예정</span>'), html(a, id));
@@ -364,8 +371,8 @@ const FIXED = () => [fx('a', '복싱', 100000, { paid: true, paidDate: '2026-12-
 
 t('고정지출: 합계 카드는 실제로 나간 금액으로 셈, 나간 돈은 모두 -', () => {
   const a = app({ fixed: FIXED() });
-  assert.strictEqual(text(a, 'fxSum'), '11/25~12/24 나갈 예정 -68,000원 총 고정지출 -614,500원 나간 돈 -546,500원');
-  assert.strictEqual(text(a, 'fxList').replace(/수정하기 빼기 /g, '').replace(/ 수정하기 빼기$/, ''), '나갈 예정 보험 -68,000원 들어올 예정 중고 판매 +120,000원 나감 월세 11/26 -450,000원 복싱 12/01 -96,500원');
+  assert.strictEqual(text(a, 'fxSum'), '11/25~12/24 지출 예정 -68,000원 총 고정지출 -614,500원 나간 돈 -546,500원');
+  assert.strictEqual(text(a, 'fxList').replace(/수정하기 빼기 /g, '').replace(/ 수정하기 빼기$/, ''), '지출 예정 보험 -68,000원 들어올 예정 중고 판매 +120,000원 나감 월세 11/26 -450,000원 복싱 12/01 -96,500원');
   assert.ok(html(a, 'fxList').includes('class="r amt in">+120,000원') && shown(a, 'fxAdd'));
 });
 

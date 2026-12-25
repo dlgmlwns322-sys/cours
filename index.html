@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<meta name="theme-color" content="#1F7DE5"/>
+<meta name="theme-color" content="#1058BA"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="코스"/>
@@ -22,8 +22,8 @@ if('serviceWorker' in navigator){
 :root{
   --text:#333333;--sub:#11111199;--sky:#FFFFFF;--sky2:#FFFFFF99;--red:#C94444;--green:#25C087;--in:#1A72DC;
   --page:#FFFFFF;--card:linear-gradient(#F7F9FD,#FBFCFE);--inner:#FFFFFF;--line:#1A3A6A14;--arrow:#A3ACBC;
-  --glass:linear-gradient(#FFFFFF85,#FFFFFF5E 30%,#FFFFFF52);--glass-line:linear-gradient(#FFFFFF99,#FFFFFF1F 50%,#FFFFFF47);--glow:0 0 14px #FFFFFF2E;
-  --seg:linear-gradient(#FFFFFF66,#FFFFFF38);--tab:#EDF2FBCC;--tab-line:#4A8FE626;--tab-on:#FFFFFF;
+  --glass:linear-gradient(#FFFFFFD1,#FFFFFFB8);--glass-line:linear-gradient(#FFFFFF99,#FFFFFF1F 50%,#FFFFFF47);--glow:0 0 14px #FFFFFF2E;
+  --seg:#FFFFFFEB;--seg-on:#0B1F3A;--tab:#EDF2FBCC;--tab-line:#4A8FE626;--tab-on:#FFFFFF;
   --bar:#E3E8EC;--fill:linear-gradient(90deg,#CFE3FB,#5C9FEE);--col:linear-gradient(#5C9FEE,#A9CDF8);--past:#D3E4F8;--tick:#33333380;
   --nav-on:#333333;--nav:#767676;--fade:linear-gradient(#FFFFFF00,#FFFFFF99 38%,#FFFFFF 66%);
   --sheet:linear-gradient(#FFFFFFEB,#FFFFFFD6);--sheet-line:linear-gradient(#FFFFFF,#FFFFFF47 50%,#FFFFFF99);--dim:#0B1F3A47;--shadow:0 12px 40px #1B4F9633;
@@ -36,7 +36,7 @@ if('serviceWorker' in navigator){
   --text:#FFFFFF;--sub:#FFFFFF99;--red:#F27878;--in:#9CBCF5;
   --page:#0B101E;--card:linear-gradient(#FFFFFF14,#FFFFFF0D);--inner:#FFFFFF14;--line:#FFFFFF29;--arrow:#FFFFFF73;
   --glass:linear-gradient(#FFFFFF30,#FFFFFF1F 30%,#FFFFFF17);--glass-line:linear-gradient(#FFFFFF4D,#FFFFFF0F 50%,#FFFFFF24);--glow:none;
-  --seg:linear-gradient(#FFFFFF3D,#FFFFFF24);--tab:#FFFFFF14;--tab-line:#FFFFFF26;--tab-on:#FFFFFF33;
+  --seg:linear-gradient(#FFFFFF3D,#FFFFFF24);--seg-on:#FFFFFF;--tab:#FFFFFF14;--tab-line:#FFFFFF26;--tab-on:#FFFFFF33;
   --bar:#FFFFFF24;--fill:linear-gradient(90deg,#3D5490,#8FACEB);--col:linear-gradient(#8FACEB,#3D5490);--past:#FFFFFF24;--tick:#FFFFFF99;
   --nav-on:#FFFFFFEB;--nav:#FFFFFF8C;--fade:linear-gradient(#0B101E00,#0B101E99 38%,#0B101E 66%);
   --sheet:linear-gradient(#29324DF2,#1E2640EB);--sheet-line:linear-gradient(#FFFFFF40,#FFFFFF14 50%,#FFFFFF24);--dim:#050A1880;--shadow:0 12px 40px #00000066;
@@ -75,15 +75,15 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .days span{position:absolute;top:0;left:50%;width:60px;margin-left:-30px;}
 .days .on{font-weight:500;}
 .days i{display:block;font-style:normal;font-size:14px;line-height:20px;letter-spacing:0;}
-.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:60px;height:44px;padding:0 2px;border-block:2px solid transparent;border-radius:20px/22px;background:#0B1F3A24 padding-box;box-shadow:inset 0 0 0 1px #FFFFFF2E;}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:60px;height:44px;padding:0 2px;border-block:2px solid transparent;border-radius:20px/22px;background:#0B1F3A3D padding-box;box-shadow:inset 0 0 0 1px #FFFFFF2E;}
 .seg::before{content:'';position:absolute;top:2px;left:2px;width:60px;height:36px;border-radius:18px;background:var(--seg);transform:translateX(calc(var(--i,0)*60px));transition:transform .28s ease-out;}
 .seg button,.tabs button{position:relative;text-align:center;font-size:14px;line-height:20px;letter-spacing:0;white-space:nowrap;}
-.seg button{color:#FFFFFFC7;}
 [data-sky=night] .seg button:not(.on){color:var(--sky2);}
-.seg .on{color:var(--sky);font-weight:500;}
+.seg .on{color:var(--seg-on);font-weight:500;}
+.left{display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:20px;letter-spacing:0;}
 .amount{display:flex;align-items:flex-end;gap:4px;height:92px;white-space:nowrap;font-variant-numeric:proportional-nums;}
 .amount b{font-size:min(76px,19.5vw);font-weight:600;line-height:78px;letter-spacing:-.02em;margin-bottom:14px;}
-.amount span{font-size:20px;line-height:26px;letter-spacing:0;opacity:.85;margin-bottom:20px;}
+.amount span{font-size:20px;line-height:26px;letter-spacing:0;margin-bottom:20px;}
 .amount.m{height:72px;}
 .amount.m b{font-size:min(60px,15.4vw);line-height:60px;margin-bottom:12px;}
 .amount.m span{margin-bottom:16px;}
@@ -302,7 +302,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
       <div id="dayRow" role="slider" tabindex="0" aria-label="날짜 고르기"></div>
     </div>
     <div class="seg" id="heroSeg"></div>
-    <div class="amount" id="heroAmt"></div>
+    <div class="left"><span id="heroName"></span><div class="amount" id="heroAmt"></div></div>
     <div class="glass" id="heroBoxes"></div>
   </div>
   <div class="list">
@@ -1455,16 +1455,18 @@ function paintHome(quick){
   }
   for(let n=mid-3;n<=mid+3;n++){
     const u=n-homeAt,far=Math.abs(u),lit=Math.max(0,1-far),y=32-8*u*u,open=n>=homeMin&&n<=0;
-    cells+=`<span${n===near?' class="on"':''} style="opacity:${far>3?0:open?.72+.28*lit:.4};transform:translate(${u*DAY_STEP}px,${y}px)">${homeLabel(n)}</span>`;
+    cells+=`<span${n===near?' class="on"':''} style="opacity:${far>3?0:open?.9+.1*lit:.4};transform:translate(${u*DAY_STEP}px,${y}px)">${homeLabel(n)}</span>`;
     beads+=`<g transform="translate(${195+u*DAY_STEP} ${y+45})" opacity="${far>3?0:1-.18*far}"><circle r="16" fill="url(#string-halo)" opacity="${lit}"/><circle r="${2+1.5*lit}" fill="#FFFFFF" opacity="${open?.6+.4*lit:.45}"/></g>`;
   }
   put('dayRow',cells);put('dayBeads',beads);
   document.getElementById('tab-home').classList.toggle('turn',!!(homeRaf||homeHold&&homeHold.moved));
-  bigAmt('heroAmt',v?v.budget-v.spent:null,quick);
+  const left=v?v.budget-v.spent:null,leftName=left<0?'초과 금액':'남은 금액';
+  document.getElementById('heroName').textContent=leftName;
+  bigAmt('heroAmt',v?Math.abs(left):null,quick);
   put('heroBoxes',boxes([[`${{day:'일',week:'주',month:'월'}[homePeriod]} 예산`,v?wonBal(v.budget):'—'],['지출',v?wonBal(-v.spent):'—']]));
   renderPace(v,homePeriod==='day'||near<0);
   const row=document.getElementById('dayRow');
-  for(const[k,x]of[['min',homeMin],['max',0],['now',near],['text',v?`${v.name} 남은 돈 ${wonBal(v.budget-v.spent)}`:'']])row.setAttribute('aria-value'+k,x);
+  for(const[k,x]of[['min',homeMin],['max',0],['now',near],['text',v?`${v.name} ${leftName} ${wonBal(Math.abs(left))}`:'']])row.setAttribute('aria-value'+k,x);
   const cards=homeTab+homePeriod+near;
   if(cards!==homeCards){homeCards=cards;barSel=null;if(homeTab==='week')renderWeekBars();if(homeTab==='cat')renderHomeCats();}
 }
@@ -1476,7 +1478,7 @@ function renderHome(){
   for(const t of['pace','week','cat'])document.getElementById(t+'Card').classList.toggle('hidden',t!==homeTab);
   paintHome(!!homeHold);
   const due=fxSorted((S.fixed||[]).filter(f=>!f.paid&&f.type!=='income'));
-  put('dueCard',due.length?`<div class="ln">나갈 예정<span class="r">-${won(due.reduce((a,f)=>a+fxCost(f),0))}</span></div><div class="rule"></div>${due.map(f=>{const d=fxWhen(f);return`<div class="cat"><div><div class="nm">${escapeHtml(f.name)}</div>${d?`<span class="s">${mmdd(d)} 예정</span>`:''}</div><span class="r">-${won(fxCost(f))}</span></div>`;}).join('')}`:'');
+  put('dueCard',due.length?`<div class="ln">지출 예정<span class="r">-${won(due.reduce((a,f)=>a+fxCost(f),0))}</span></div><div class="rule"></div>${due.map(f=>{const d=fxWhen(f);return`<div class="cat"><div><div class="nm">${escapeHtml(f.name)}</div>${d?`<span class="s">${mmdd(d)} 예정</span>`:''}</div><span class="r">-${won(fxCost(f))}</span></div>`;}).join('')}`:'');
 }
 function goHome(to){
   stopHome();
@@ -1669,7 +1671,7 @@ function renderFixed(){
   const sum=l=>l.reduce((a,f)=>a+fxCost(f),0),isInc=f=>f.type==='income';
   const out=all.filter(f=>!isInc(f)),paid=out.filter(f=>f.paid),total=sum(out),gone=sum(paid);
   monthTabs('fxMonths',p,'selectFxPeriod');
-  sumCard('fxSum',p,p.c?'나간 돈':'나갈 예정',p.c?gone:total-gone,lineOf('총 고정지출',minus(total))+lineOf('나간 돈',minus(gone),' minor'));
+  sumCard('fxSum',p,p.c?'나간 돈':'지출 예정',p.c?gone:total-gone,lineOf('총 고정지출',minus(total))+lineOf('나간 돈',minus(gone),' minor'));
   document.getElementById('fxAdd').classList.toggle('hidden',!!p.c);
   fxIds=[];
   const row=f=>{
@@ -1680,7 +1682,7 @@ function renderFixed(){
     return`<div class="acc${on?' on':''}" id="fx-${i}"><div class="ln fx-row" onclick="selFx(${id})"><button class="ck${f.paid?' on':''}" role="checkbox" aria-checked="${!!f.paid}" aria-label="${name}" onclick="event.stopPropagation();toggleFixed(${id})"></button><button class="nm" id="fxn-${i}" aria-expanded="${on}">${name}</button>${tail}</div><div class="fold"><div><div class="nt-acts fx-acts"><button class="nt-act" onclick="openEditFixed(${id})">수정하기</button><button class="nt-act" onclick="delFixed(${id})">빼기</button></div></div></div></div>`;
   };
   const group=(title,list)=>list.length?`<div class="grp"><div class="day">${title}</div>${fxSorted(list).map(row).join('')}</div>`:'';
-  put('fxList',group('나갈 예정',out.filter(f=>!f.paid))+group('들어올 예정',all.filter(f=>isInc(f)&&!f.paid))+group('나감',paid)+group('들어옴',all.filter(f=>isInc(f)&&f.paid))||(p.c?'<div class="empty">나간 고정지출이 없어요</div>':''));
+  put('fxList',group('지출 예정',out.filter(f=>!f.paid))+group('들어올 예정',all.filter(f=>isInc(f)&&!f.paid))+group('나감',paid)+group('들어옴',all.filter(f=>isInc(f)&&f.paid))||(p.c?'<div class="empty">나간 고정지출이 없어요</div>':''));
 }
 function onMoneyInput(el){
   const raw=el.value.replace(/[^0-9]/g,'');
