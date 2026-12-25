@@ -24,6 +24,13 @@ t('manifest 이름을 바꾸면 index 제목과 아이폰 이름이 따라가야
   assert.deepStrictEqual(brand.problems(fixed), []);
 });
 
+t('폰이 띄우는 첫 화면과 앱의 시작 화면은 같은 파랑이고, 움직임 줄이기에서는 시작 화면이 앱을 가리지 않음', () => {
+  const blue = JSON.parse(files.manifest).background_color;
+  assert.strictEqual(blue, '#1B78E6');
+  assert.ok(files.index.match(/#boot\{[^}]*/)?.[0].includes(`background:${blue}`));
+  assert.ok(/prefers-reduced-motion:reduce\)\{[^\n]*#boot\{display:none;\}/.test(files.index));
+});
+
 t('절대 경로가 들어오면 잡음(저장소 이름이 바뀌면 깨짐)', () => {
   const abs = { ...files, manifest: files.manifest.replace('"scope": "./"', '"scope": "/old/"') };
   assert.ok(brand.problems(abs).some((p) => p.includes('/old/')));

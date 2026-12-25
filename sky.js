@@ -72,11 +72,12 @@ void main() {
 
   const cv = document.getElementById('sky'), themeColor = document.querySelector('meta[name="theme-color"]');
   const nowHour = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
-  let up = false, draw = null, last = 0;
+  const boot = document.getElementById('boot');
+  let up = false, draw = null, last = 0, closed = !!boot?.offsetWidth;
   function dress() {
     const theme = themeOf(nowHour()), [high, low] = TOP[theme];
     document.documentElement.dataset.sky = theme;
-    themeColor.content = up ? low : high;
+    themeColor.content = closed ? '#1B78E6' : up ? low : high;
     cv.style.background = `linear-gradient(${high},${low} 50%,var(--page))`;
   }
   api.home = (on) => {
@@ -85,6 +86,7 @@ void main() {
     dress();
   };
   dress();
+  if (closed) boot.addEventListener('animationstart', (e) => { if (e.target === boot) { closed = false; dress(); } });
 
   function start() {
     const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });

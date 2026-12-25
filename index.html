@@ -54,6 +54,12 @@ button:active:not(:disabled){transform:scale(.97);}
 button:focus-visible,input:focus-visible{outline:2px solid var(--arrow);outline-offset:2px;border-radius:4px;}
 .hidden{display:none!important;}
 main{padding:55px 20px 0;animation:fade .2s ease-out;}
+#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#1B78E6;pointer-events:none;animation:clear .24s .34s ease-in-out both;}
+#boot svg{width:160px;height:160px;animation:leave .22s .36s ease-in-out both;}
+#boot .pen{stroke-dasharray:1;animation:write .32s .02s ease-in-out both;}
+@keyframes clear{to{opacity:0;visibility:hidden;}}
+@keyframes leave{to{opacity:0;transform:scale(1.12);}}
+@keyframes write{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
 @keyframes fade{from{opacity:0;}}
 @keyframes rise{from{opacity:0;transform:translateY(12px);}}
 @keyframes grow{from{transform:scaleY(0);}}
@@ -260,7 +266,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .cal button{position:relative;width:36px;height:36px;margin:2px 0;border-radius:18px;text-align:center;}
 .cal button::after{content:'';position:absolute;inset:-4px;}
 .cal .on{background:var(--pick);font-weight:500;}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}#boot{display:none;}}
 </style>
 </head>
 <body>
@@ -287,6 +293,11 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 <symbol id="ct-11" viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="20" ry="20" style="fill:var(--ib)"/><rect x="11.8" y="11.8" width="7.4" height="7.4" rx="2.2" fill="#BAC3D1"/><rect x="20.8" y="11.8" width="7.4" height="7.4" rx="2.2" fill="#BAC3D1"/><rect x="11.8" y="20.8" width="7.4" height="7.4" rx="2.2" fill="#BAC3D1"/><rect x="20.8" y="20.8" width="7.4" height="7.4" rx="2.2" fill="#BAC3D1"/></symbol>
 </defs></svg>
 </div>
+<div id="boot" aria-hidden="true"><svg viewBox="0 0 1024 1024"><defs>
+<linearGradient id="boot-ink" gradientUnits="userSpaceOnUse" x1="292" y1="512" x2="774" y2="754"><stop offset=".1" stop-color="#FFFFFF" stop-opacity=".5"/><stop offset=".94" stop-color="#FFFFFF" stop-opacity=".85"/></linearGradient>
+<mask id="boot-pen" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><g fill="none" stroke="#FFFFFF" stroke-width="200"><path d="M712.5 350.4A241.5 241.5 0 1 0 712.5 673.6" opacity=".22"/><path class="pen" pathLength="1" d="M712.5 350.4A241.5 241.5 0 1 0 712.5 673.6"/></g></mask></defs>
+<g mask="url(#boot-pen)"><path fill="url(#boot-ink)" d="M533 848A336 336 0 0 0 770.59 749.59L636.94 615.94A147 147 0 1 1 533 365A241.5 241.5 0 0 0 533 848Z"/><path fill="#FFFFFF" d="M770.59 274.41A336 336 0 1 0 533 848A241.5 241.5 0 0 1 533 365A147 147 0 0 1 636.94 408.06Z"/></g></svg></div>
+<script>if(performance.getEntriesByType('navigation')[0]?.type!=='navigate')document.getElementById('boot').remove();</script>
 <canvas id="sky" aria-hidden="true"></canvas>
 <script src="sky.js"></script>
 <main id="tab-home">
@@ -393,6 +404,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
   <button class="nb" onclick="showTab('settings')" id="nav-settings" aria-label="설정"><svg class="ni"><use href="#ic-set"></use></svg><i class="bell-dot"></i></button>
 </div>
 <div class="toast edge" id="toast"></div>
+<script>if(document.getElementById('boot')?.offsetWidth)for(const[s,from]of[['#tab-home',{opacity:0,translate:'0 24px'}],['.bnav',{opacity:0}]])document.querySelector(s).animate([from,{}],{duration:360,delay:520,easing:'ease-out',fill:'backwards'});</script>
 
 <script src="supabase/functions/_shared/txparse.js"></script>
 <script src="payday.js"></script>
