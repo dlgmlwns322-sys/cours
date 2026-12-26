@@ -29,6 +29,19 @@ if('serviceWorker' in navigator){
   --sheet:linear-gradient(#FFFFFFEB,#FFFFFFD6);--sheet-line:linear-gradient(#FFFFFF,#FFFFFF47 50%,#FFFFFF99);--dim:#0B1F3A47;--shadow:0 12px 40px #1B4F9633;
   --field:#3B7DD80D;--pick:#3B7DD81F;--ck-line:#C9D4E4;--ck-on:#C944441F;
 }
+[data-sky=day]{
+  --text:#0B1F3A;--sub:#0B1F3AB3;--in:#1763C4;
+  --page:#D3E5FB;--card:linear-gradient(#FFFFFF8C,#FFFFFF66);--line:#0B1F3A1F;--arrow:#0B1F3A73;
+  --glass:linear-gradient(#FFFFFF99,#FFFFFF73 30%,#FFFFFF59);--glass-line:linear-gradient(#FFFFFFF2,#FFFFFF59 50%,#FFFFFFA6);
+  --seg:linear-gradient(#FFFFFF4D,#FFFFFF2E);--seg-on:#FFFFFF;--tab:#FFFFFF59;--tab-line:#FFFFFF99;--tab-on:#FFFFFFD9;
+  --bar:#0B1F3A1F;--fill:linear-gradient(90deg,#8DBBF5,#2F7BE0);--col:linear-gradient(#2F7BE0,#8DBBF5);--past:#2F7BE04D;
+  --nav-on:#0B1F3A;--nav:#0B1F3AA6;--fade:linear-gradient(#D3E5FB00,#D3E5FB99 38%,#D3E5FB 66%);--ck-line:#0B1F3A4D;
+}
+[data-sky=day] .top.plain+.list{--tab:#FFFFFF8C;}
+[data-sky=day] .top.plain+.list>:is(.card:first-child,.tabs+.card,button.card+.set,.sum:not(:has(.rule))+.card){--card:linear-gradient(#FFFFFFC7,#FFFFFF99);}
+[data-sky=day] .seg button:not(.on){color:#FFFFFFD9;}
+[data-sky=day] .amount{text-shadow:0 2px 12px #0B1F3A33;}
+[data-sky=day] .left>span{text-shadow:0 1px 6px #0B1F3A33;}
 [data-sky=dawn]{--tab:#F4EFF8CC;--tab-line:#8E78D026;--card:linear-gradient(#F7F5FB,#FBFAFD);--fill:linear-gradient(90deg,#E4DAF5,#9C8BD6);}
 [data-sky=sunset]{--tab:#FAEDE9CC;--tab-line:#E2766C26;--card:linear-gradient(#FAF5F5,#FCFAFA);--fill:linear-gradient(90deg,#F9D2C8,#EC8078);}
 [data-sky=dusk]{--tab:#FCF1DFCC;--tab-line:#E07A2E26;--card:linear-gradient(#FBF7F1,#FDFBF8);--fill:linear-gradient(90deg,#FCD79C,#EE7A3C);}

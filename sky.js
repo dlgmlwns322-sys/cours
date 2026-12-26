@@ -34,7 +34,7 @@ vec3 dawnSky(float y) {
   return ramp(y, vec3[](vec3(56, 72, 156), vec3(66, 80, 166), vec3(88, 90, 172), vec3(112, 98, 172), vec3(122, 100, 170), vec3(166, 110, 162), vec3(178, 116, 162), vec3(232, 180, 190), vec3(248, 220, 214), vec3(254, 244, 239), vec3(255)));
 }
 vec3 daySky(float y) {
-  return ramp(y, vec3[](vec3(16, 88, 186), vec3(20, 94, 193), vec3(27, 103, 202), vec3(34, 111, 209), vec3(38, 115, 212), vec3(52, 127, 219), vec3(58, 131, 222), vec3(150, 192, 243), vec3(202, 223, 250), vec3(240, 246, 254), vec3(255)));
+  return ramp(y, vec3[](vec3(16, 88, 186), vec3(20, 94, 193), vec3(27, 103, 202), vec3(34, 111, 209), vec3(38, 115, 212), vec3(52, 127, 219), vec3(58, 131, 222), vec3(150, 192, 243), vec3(177, 209, 247), vec3(200, 222, 250), vec3(211, 229, 251)));
 }
 vec3 sunsetSky(float y) {
   return ramp(y, vec3[](vec3(40, 92, 138), vec3(50, 98, 144), vec3(76, 104, 148), vec3(114, 104, 144), vec3(130, 102, 140), vec3(196, 100, 104), vec3(208, 104, 100), vec3(246, 168, 148), vec3(251, 204, 188), vec3(254, 238, 231), vec3(255)));
@@ -54,7 +54,8 @@ void main() {
   vec3 c = dawnSky(p.y) * dawn + daySky(p.y) * day + sunsetSky(p.y) * sunset + duskSky(p.y) * dusk + nightSky(p.y) * night;
   vec3 puff = vec3(255, 236, 230) / 255. * dawn + vec3(1.) * day + vec3(255, 206, 192) / 255. * sunset + vec3(255, 138, 66) / 255. * dusk + vec3(150, 172, 218) / 255. * night;
   vec3 deep = (vec3(108, 90, 170) * dawn + vec3(44, 118, 214) * day + vec3(150, 82, 116) * sunset + vec3(206, 66, 50) * dusk + vec3(34, 58, 118) * night) / 255.;
-  c = mix(c, vec3(1.), .16 * smoothstep(0., 1., x) * (day + .6 * dawn + .3 * sunset + .15 * dusk));
+  c += (vec3(211, 229, 251) / 255. - 1.) * (step(8.0, hour) * (1. - step(16.5, hour)) - day) * smoothstep(366., 606., p.y);
+  c = mix(c, vec3(1.), .16 * smoothstep(0., 1., x) * (day * (1. - smoothstep(380., 600., p.y)) + .6 * dawn + .3 * sunset + .15 * dusk));
   vec2 q = vec2(p.x + p.y * .35, p.y * 2.6 - p.x * .5) / 260.;
   vec2 bend = vec2(cloud(q + vec2(t * .035, 0.)), cloud(q + vec2(5.2, t * .03)));
   float w = smoothstep(.42, .8, cloud(q + bend * 1.3 + vec2(-t * .05, t * .012)));

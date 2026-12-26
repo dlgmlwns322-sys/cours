@@ -17,6 +17,18 @@ t('밤이 아닌 때는 셰이더에 밤이 섞이지 않음(아래가 흰 바�
   }
 });
 
+t('낮 하늘의 맨 아래가 화면 바탕과 같은 색이고, 새벽/해 질 녘과 섞이는 동안에도 그 시간대 바탕으로 이어짐', () => {
+  const src = fs.readFileSync(path.join(root, 'sky.js'), 'utf8'), html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const page = html.match(/\[data-sky=day\]\{[^}]*--page:#(\w{6});/)[1].match(/../g).map((x) => parseInt(x, 16)).join(', ');
+  assert.strictEqual([...src.match(/vec3 daySky[^}]*/)[0].matchAll(/vec3\((\d+, \d+, \d+)\)/g)].pop()[1], page);
+  const fix = src.match(/c \+= \(vec3\((\d+, \d+, \d+)\) \/ 255\. - 1\.\) \* \(step\((\d+\.\d*), hour\) \* \(1\. - step\((\d+\.\d*), hour\)\) - day\)/);
+  assert.strictEqual(fix[1], page);
+  for (const [i, inside] of [[2, 0.01], [3, -0.01]]) {
+    assert.strictEqual(Sky.themeOf(+fix[i] + inside), 'day');
+    assert.notStrictEqual(Sky.themeOf(+fix[i] - inside), 'day');
+  }
+});
+
 t('시간대마다 위 상태 줄 색이 있음', () => {
   for (const x of ['dawn', 'day', 'sunset', 'dusk', 'night']) assert.strictEqual(Sky.TOP[x].length, 2);
 });
