@@ -30,17 +30,21 @@ vec3 ramp(float y, vec3 c[11]) {
   for (int i = 1; i < 11; i++) o = mix(o, c[i], clamp((y - at[i - 1]) / (at[i] - at[i - 1]), 0., 1.));
   return o / 255.;
 }
+const vec3 DAWN = vec3(232, 223, 246);
+const vec3 DAY = vec3(211, 229, 251);
+const vec3 SUNSET = vec3(251, 224, 216);
+const vec3 DUSK = vec3(252, 231, 198);
 vec3 dawnSky(float y) {
-  return ramp(y, vec3[](vec3(56, 72, 156), vec3(66, 80, 166), vec3(88, 90, 172), vec3(112, 98, 172), vec3(122, 100, 170), vec3(166, 110, 162), vec3(178, 116, 162), vec3(232, 180, 190), vec3(248, 220, 214), vec3(254, 244, 239), vec3(255)));
+  return ramp(y, vec3[](vec3(56, 72, 156), vec3(66, 80, 166), vec3(88, 90, 172), vec3(112, 98, 172), vec3(122, 100, 170), vec3(166, 110, 162), vec3(178, 116, 162), vec3(224, 180, 200), vec3(228, 197, 219), vec3(230, 212, 236), DAWN));
 }
 vec3 daySky(float y) {
-  return ramp(y, vec3[](vec3(16, 88, 186), vec3(20, 94, 193), vec3(27, 103, 202), vec3(34, 111, 209), vec3(38, 115, 212), vec3(52, 127, 219), vec3(58, 131, 222), vec3(150, 192, 243), vec3(177, 209, 247), vec3(200, 222, 250), vec3(211, 229, 251)));
+  return ramp(y, vec3[](vec3(16, 88, 186), vec3(20, 94, 193), vec3(27, 103, 202), vec3(34, 111, 209), vec3(38, 115, 212), vec3(52, 127, 219), vec3(58, 131, 222), vec3(150, 192, 243), vec3(177, 209, 247), vec3(200, 222, 250), DAY));
 }
 vec3 sunsetSky(float y) {
-  return ramp(y, vec3[](vec3(40, 92, 138), vec3(50, 98, 144), vec3(76, 104, 148), vec3(114, 104, 144), vec3(130, 102, 140), vec3(196, 100, 104), vec3(208, 104, 100), vec3(246, 168, 148), vec3(251, 204, 188), vec3(254, 238, 231), vec3(255)));
+  return ramp(y, vec3[](vec3(40, 92, 138), vec3(50, 98, 144), vec3(76, 104, 148), vec3(114, 104, 144), vec3(130, 102, 140), vec3(196, 100, 104), vec3(208, 104, 100), vec3(246, 168, 148), vec3(249, 192, 176), vec3(250, 211, 199), SUNSET));
 }
 vec3 duskSky(float y) {
-  return ramp(y, vec3[](vec3(78, 50, 86), vec3(98, 58, 88), vec3(150, 68, 80), vec3(200, 78, 62), vec3(214, 82, 56), vec3(232, 110, 50), vec3(234, 116, 50), vec3(250, 190, 104), vec3(254, 226, 160), vec3(255, 241, 208), vec3(255)));
+  return ramp(y, vec3[](vec3(78, 50, 86), vec3(98, 58, 88), vec3(150, 68, 80), vec3(200, 78, 62), vec3(214, 82, 56), vec3(232, 110, 50), vec3(234, 116, 50), vec3(250, 190, 104), vec3(251, 207, 139), vec3(252, 221, 172), DUSK));
 }
 vec3 nightSky(float y) {
   return ramp(y, vec3[](vec3(6, 9, 24), vec3(8, 13, 33), vec3(12, 21, 50), vec3(17, 29, 64), vec3(19, 32, 69), vec3(21, 35, 74), vec3(20, 33, 70), vec3(15, 24, 50), vec3(14, 21, 43), vec3(12, 18, 35), vec3(11, 16, 30)));
@@ -54,8 +58,9 @@ void main() {
   vec3 c = dawnSky(p.y) * dawn + daySky(p.y) * day + sunsetSky(p.y) * sunset + duskSky(p.y) * dusk + nightSky(p.y) * night;
   vec3 puff = vec3(255, 236, 230) / 255. * dawn + vec3(1.) * day + vec3(255, 206, 192) / 255. * sunset + vec3(255, 138, 66) / 255. * dusk + vec3(150, 172, 218) / 255. * night;
   vec3 deep = (vec3(108, 90, 170) * dawn + vec3(44, 118, 214) * day + vec3(150, 82, 116) * sunset + vec3(206, 66, 50) * dusk + vec3(34, 58, 118) * night) / 255.;
-  c += (vec3(211, 229, 251) / 255. - 1.) * (step(8.0, hour) * (1. - step(16.5, hour)) - day) * smoothstep(366., 606., p.y);
-  c = mix(c, vec3(1.), .16 * smoothstep(0., 1., x) * (day * (1. - smoothstep(380., 600., p.y)) + .6 * dawn + .3 * sunset + .15 * dusk));
+  vec3 ground = hour < 8. ? DAWN : hour < 16.5 ? DAY : hour < 18.25 ? SUNSET : DUSK;
+  c += (ground - DAWN * dawn - DAY * day - SUNSET * sunset - DUSK * dusk) / 255. * (1. - night) * smoothstep(366., 606., p.y);
+  c = mix(c, vec3(1.), .16 * smoothstep(0., 1., x) * (day + .6 * dawn + .3 * sunset + .15 * dusk) * (1. - smoothstep(380., 600., p.y)));
   vec2 q = vec2(p.x + p.y * .35, p.y * 2.6 - p.x * .5) / 260.;
   vec2 bend = vec2(cloud(q + vec2(t * .035, 0.)), cloud(q + vec2(5.2, t * .03)));
   float w = smoothstep(.42, .8, cloud(q + bend * 1.3 + vec2(-t * .05, t * .012)));

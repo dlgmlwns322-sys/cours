@@ -20,36 +20,27 @@ if('serviceWorker' in navigator){
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 :root{
-  --text:#333333;--sub:#11111199;--sky:#FFFFFF;--sky2:#FFFFFF99;--red:#C94444;--green:#25C087;--in:#1A72DC;
-  --page:#FFFFFF;--card:linear-gradient(#F7F9FD,#FBFCFE);--inner:#FFFFFF;--line:#1A3A6A14;--arrow:#A3ACBC;
-  --glass:linear-gradient(#FFFFFFD1,#FFFFFFB8);--glass-line:linear-gradient(#FFFFFF99,#FFFFFF1F 50%,#FFFFFF47);--glow:0 0 14px #FFFFFF2E;
-  --seg:#FFFFFFEB;--seg-on:#0B1F3A;--tab:#EDF2FBCC;--tab-line:#4A8FE626;--tab-on:#FFFFFF;
-  --bar:#E3E8EC;--fill:linear-gradient(90deg,#CFE3FB,#5C9FEE);--col:linear-gradient(#5C9FEE,#A9CDF8);--past:#D3E4F8;--tick:#33333380;
-  --nav-on:#333333;--nav:#767676;--fade:linear-gradient(#FFFFFF00,#FFFFFF99 38%,#FFFFFF 66%);
+  --text:#0B1F3A;--sub:#0B1F3AB3;--sky:#FFFFFF;--sky2:#FFFFFF99;--red:#C94444;--green:#25C087;--in:#1763C4;
+  --page:#D3E5FB;--card:linear-gradient(#FFFFFF8C,#FFFFFF66);--inner:#FFFFFF;--line:#0B1F3A1F;--arrow:#0B1F3A73;
+  --glass:linear-gradient(#FFFFFF99,#FFFFFF73 30%,#FFFFFF59);--glass-line:linear-gradient(#FFFFFFF2,#FFFFFF59 50%,#FFFFFFA6);--glow:0 0 14px #FFFFFF2E;
+  --seg:linear-gradient(#FFFFFF4D,#FFFFFF2E);--seg-on:#FFFFFF;--seg-off:#FFFFFFD9;--tab:#FFFFFF59;--tab-line:#FFFFFF99;--tab-on:#FFFFFFD9;
+  --bar:#0B1F3A1F;--fill:linear-gradient(90deg,#8DBBF5,#2F7BE0);--col:linear-gradient(#2F7BE0,#8DBBF5);--past:#2F7BE04D;--tick:#33333380;
+  --nav-on:#0B1F3A;--nav:#0B1F3AA6;--fade:linear-gradient(#D3E5FB00,#D3E5FB99 38%,#D3E5FB 66%);
   --sheet:linear-gradient(#FFFFFFEB,#FFFFFFD6);--sheet-line:linear-gradient(#FFFFFF,#FFFFFF47 50%,#FFFFFF99);--dim:#0B1F3A47;--shadow:0 12px 40px #1B4F9633;
-  --field:#3B7DD80D;--pick:#3B7DD81F;--ck-line:#C9D4E4;--ck-on:#C944441F;
+  --field:#3B7DD80D;--pick:#3B7DD81F;--ck-line:#0B1F3A4D;--ck-on:#C944441F;
 }
-[data-sky=day]{
-  --text:#0B1F3A;--sub:#0B1F3AB3;--in:#1763C4;
-  --page:#D3E5FB;--card:linear-gradient(#FFFFFF8C,#FFFFFF66);--line:#0B1F3A1F;--arrow:#0B1F3A73;
-  --glass:linear-gradient(#FFFFFF99,#FFFFFF73 30%,#FFFFFF59);--glass-line:linear-gradient(#FFFFFFF2,#FFFFFF59 50%,#FFFFFFA6);
-  --seg:linear-gradient(#FFFFFF4D,#FFFFFF2E);--seg-on:#FFFFFF;--tab:#FFFFFF59;--tab-line:#FFFFFF99;--tab-on:#FFFFFFD9;
-  --bar:#0B1F3A1F;--fill:linear-gradient(90deg,#8DBBF5,#2F7BE0);--col:linear-gradient(#2F7BE0,#8DBBF5);--past:#2F7BE04D;
-  --nav-on:#0B1F3A;--nav:#0B1F3AA6;--fade:linear-gradient(#D3E5FB00,#D3E5FB99 38%,#D3E5FB 66%);--ck-line:#0B1F3A4D;
-}
-[data-sky=day] .top.plain+.list{--tab:#FFFFFF8C;}
-[data-sky=day] .top.plain+.list>:is(.card:first-child,.tabs+.card,button.card+.set,.sum:not(:has(.rule))+.card){--card:linear-gradient(#FFFFFFC7,#FFFFFF99);}
-[data-sky=day] .seg button:not(.on){color:#FFFFFFD9;}
-[data-sky=day] .amount{text-shadow:0 2px 12px #0B1F3A33;}
-[data-sky=day] .left>span{text-shadow:0 1px 6px #0B1F3A33;}
-[data-sky=dawn]{--tab:#F4EFF8CC;--tab-line:#8E78D026;--card:linear-gradient(#F7F5FB,#FBFAFD);--fill:linear-gradient(90deg,#E4DAF5,#9C8BD6);}
-[data-sky=sunset]{--tab:#FAEDE9CC;--tab-line:#E2766C26;--card:linear-gradient(#FAF5F5,#FCFAFA);--fill:linear-gradient(90deg,#F9D2C8,#EC8078);}
-[data-sky=dusk]{--tab:#FCF1DFCC;--tab-line:#E07A2E26;--card:linear-gradient(#FBF7F1,#FDFBF8);--fill:linear-gradient(90deg,#FCD79C,#EE7A3C);}
+[data-sky=dawn]{--page:#E8DFF6;--fade:linear-gradient(#E8DFF600,#E8DFF699 38%,#E8DFF6 66%);--fill:linear-gradient(90deg,#BBA8EA,#7A63CB);--col:linear-gradient(#7A63CB,#BBA8EA);--past:#7A63CB4D;}
+[data-sky=sunset]{--page:#FBE0D8;--fade:linear-gradient(#FBE0D800,#FBE0D899 38%,#FBE0D8 66%);--fill:linear-gradient(90deg,#F4AD9E,#E0665C);--col:linear-gradient(#E0665C,#F4AD9E);--past:#E0665C4D;}
+[data-sky=dusk]{--page:#FCE7C6;--fade:linear-gradient(#FCE7C600,#FCE7C699 38%,#FCE7C6 66%);--fill:linear-gradient(90deg,#F6BC6E,#E56E2B);--col:linear-gradient(#E56E2B,#F6BC6E);--past:#E56E2B4D;}
+html:not([data-sky=night]) .top.plain+.list{--tab:#FFFFFF8C;}
+html:not([data-sky=night]) .top.plain+.list>:is(.card:first-child,.tabs+.card,button.card+.set,.sum:not(:has(.rule))+.card){--card:linear-gradient(#FFFFFFC7,#FFFFFF99);}
+html:not([data-sky=night]) .amount{text-shadow:0 2px 12px #0B1F3A33;}
+html:not([data-sky=night]) .left>span{text-shadow:0 1px 6px #0B1F3A33;}
 [data-sky=night]{
   --text:#FFFFFF;--sub:#FFFFFF99;--red:#F27878;--in:#9CBCF5;
   --page:#0B101E;--card:linear-gradient(#FFFFFF14,#FFFFFF0D);--inner:#FFFFFF14;--line:#FFFFFF29;--arrow:#FFFFFF73;
   --glass:linear-gradient(#FFFFFF30,#FFFFFF1F 30%,#FFFFFF17);--glass-line:linear-gradient(#FFFFFF4D,#FFFFFF0F 50%,#FFFFFF24);--glow:none;
-  --seg:linear-gradient(#FFFFFF3D,#FFFFFF24);--seg-on:#FFFFFF;--tab:#FFFFFF14;--tab-line:#FFFFFF26;--tab-on:#FFFFFF33;
+  --seg:linear-gradient(#FFFFFF3D,#FFFFFF24);--seg-off:#FFFFFF99;--tab:#FFFFFF14;--tab-line:#FFFFFF26;--tab-on:#FFFFFF33;
   --bar:#FFFFFF24;--fill:linear-gradient(90deg,#3D5490,#8FACEB);--col:linear-gradient(#8FACEB,#3D5490);--past:#FFFFFF24;--tick:#FFFFFF99;
   --nav-on:#FFFFFFEB;--nav:#FFFFFF8C;--fade:linear-gradient(#0B101E00,#0B101E99 38%,#0B101E 66%);
   --sheet:linear-gradient(#29324DF2,#1E2640EB);--sheet-line:linear-gradient(#FFFFFF40,#FFFFFF14 50%,#FFFFFF24);--dim:#050A1880;--shadow:0 12px 40px #00000066;
@@ -98,7 +89,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 .seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:60px;height:44px;padding:0 2px;border-block:2px solid transparent;border-radius:20px/22px;background:#0B1F3A3D padding-box;box-shadow:inset 0 0 0 1px #FFFFFF2E;}
 .seg::before{content:'';position:absolute;top:2px;left:2px;width:60px;height:36px;border-radius:18px;background:var(--seg);transform:translateX(calc(var(--i,0)*60px));transition:transform .28s ease-out;}
 .seg button,.tabs button{position:relative;text-align:center;font-size:14px;line-height:20px;letter-spacing:0;white-space:nowrap;}
-[data-sky=night] .seg button:not(.on){color:var(--sky2);}
+.seg button:not(.on){color:var(--seg-off);}
 .seg .on{color:var(--seg-on);font-weight:500;}
 .left{display:flex;flex-direction:column;align-items:center;font-size:14px;line-height:20px;letter-spacing:0;}
 .amount{display:flex;align-items:flex-end;gap:4px;height:92px;white-space:nowrap;font-variant-numeric:proportional-nums;}
