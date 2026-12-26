@@ -15,6 +15,15 @@ t('아이콘 그림을 바꿨는데 주소 버전이 그대로면 잡음', () =>
   assert.deepStrictEqual(brand.problems(brand.want(stale)), []);
 });
 
+t('화면이 부르는 코드 파일은 모두 내용 버전이 붙어, 배포 직후 폰이 새 화면에 옛 하늘을 섞지 못함', () => {
+  const srcs = [...files.index.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(srcs.some((s) => s.startsWith('sky.js')));
+  for (const s of srcs) assert.match(s, /^[\w/.-]+\.js\?v=[0-9a-f]{8}$/);
+  const stale = { ...files, index: files.index.replace(/sky\.js\?v=\w+/, 'sky.js?v=00000000') };
+  assert.ok(brand.problems(stale).some((p) => p.startsWith('index')));
+  assert.strictEqual(brand.want(stale).index, files.index);
+});
+
 t('manifest 이름을 바꾸면 index 제목과 아이폰 이름이 따라가야 함', () => {
   const m = JSON.parse(files.manifest); m.name = 'Next'; m.short_name = '넥스트';
   const renamed = { ...files, manifest: JSON.stringify(m, null, 2) };

@@ -17,7 +17,9 @@ const COLORS = `#33333380 #C94444 #C944441F #25C087 #1058BA #1B78E6 #559FF2 #8FC
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const local = () => ({ index: read('index.html'), manifest: read('manifest.json') });
 const ver = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
-const bump = (text) => text.replace(/(icon-\d+\.png)(\?v=[\w-]*)?/g, (_, f) => `${f}?v=${ver(f)}`);
+const codeVer = (f) => crypto.createHash('sha1').update(read(f).replace(/\r/g, '')).digest('hex').slice(0, 8);
+const bump = (text) => text.replace(/(icon-\d+\.png)(\?v=[\w-]*)?/g, (_, f) => `${f}?v=${ver(f)}`)
+  .replace(/(<script src=")([\w/.-]+\.js)(\?v=[\w-]*)?/g, (_, a, f) => `${a}${f}?v=${codeVer(f)}`);
 
 function want(files) {
   const m = JSON.parse(files.manifest);
@@ -29,7 +31,7 @@ function want(files) {
 
 function problems(files) {
   const w = want(files);
-  const out = ['index', 'manifest'].filter((k) => w[k] !== files[k]).map((k) => `${k}: 이름이나 아이콘 버전이 manifest, 그림 파일과 다름 — node brand.js 로 맞춤`);
+  const out = ['index', 'manifest'].filter((k) => w[k] !== files[k]).map((k) => `${k}: 이름이나 아이콘, 코드 파일 버전이 실제 파일과 다름 — node brand.js 로 맞춤`);
   const abs = [...(files.index + files.manifest).matchAll(/(?:href|src|start_url|scope)"?\s*[:=]\s*"(\/[^"]*)"/g)].map((x) => x[1]);
   if (abs.length) out.push(`절대 경로 ${abs.join(', ')} — 저장소 이름이 바뀌면 깨짐, 상대 경로로`);
   const bad = [...new Set([...files.index.matchAll(/(?<!&)#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|\b(?:rgb|hsl)a?\([^)]*\)/gi)].map((x) => x[0]))].filter((c) => !COLORS.includes(c.toUpperCase()));

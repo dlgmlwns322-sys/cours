@@ -304,7 +304,7 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 <g mask="url(#boot-pen)"><path fill="url(#boot-ink)" d="M533 848A336 336 0 0 0 770.59 749.59L636.94 615.94A147 147 0 1 1 533 365A241.5 241.5 0 0 0 533 848Z"/><path fill="#FFFFFF" d="M770.59 274.41A336 336 0 1 0 533 848A241.5 241.5 0 0 1 533 365A147 147 0 0 1 636.94 408.06Z"/></g></svg></div>
 <script>if(performance.getEntriesByType('navigation')[0]?.type!=='navigate')document.getElementById('boot').remove();</script>
 <canvas id="sky" aria-hidden="true"></canvas>
-<script src="sky.js"></script>
+<script src="sky.js?v=f690e39e"></script>
 <main id="tab-home">
   <div class="top" id="homeTop">
     <div class="days" id="days">
@@ -411,9 +411,9 @@ main{padding:55px 20px 0;animation:fade .2s ease-out;}
 <div class="toast edge" id="toast"></div>
 <script>if(document.getElementById('boot')?.offsetWidth)for(const[s,from]of[['#tab-home',{opacity:0,translate:'0 24px'}],['.bnav',{opacity:0}]])document.querySelector(s).animate([from,{}],{duration:500,delay:1100,easing:'ease-out',fill:'backwards'});</script>
 
-<script src="supabase/functions/_shared/txparse.js"></script>
-<script src="payday.js"></script>
-<script src="category.js"></script>
+<script src="supabase/functions/_shared/txparse.js?v=de52f070"></script>
+<script src="payday.js?v=df9730e0"></script>
+<script src="category.js?v=29e2d05e"></script>
 <script>
 function defState(){return{budget:700000,budgetStart:'',budgetEnd:'',balances:{kakao:0,kb:0},fixed:[],supabaseUrl:'',supabaseKey:'',txReadSecret:'',ownerNames:'',txOverrides:{},txSince:'',balanceAt:{}};}
 let S=(()=>{try{const r=localStorage.getItem('mp_v6');if(r)return{...defState(),...JSON.parse(r)};}catch(e){}return defState();})();
